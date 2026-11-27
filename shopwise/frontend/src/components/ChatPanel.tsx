@@ -16,8 +16,12 @@ import { EASE_OUT } from "@/lib/motion";
 export const OPEN_CHAT = "shopwise:open-chat";
 
 type ChatProduct = Product & { reason?: string | null };
-type Reply = { text: string; products: ChatProduct[]; actions: { label: string; href: string }[]; suggestions: string[]; source: string };
-type Message = { id: number; role: "user" | "bot"; text: string; reply?: Reply; error?: boolean };
+// A real-world pick: from the customer's carts/purchases/views, or a popular pick, with a real link to buy it.
+type ChatLink = { name: string; price: string | null; currency: string; merchant: string | null; reason: string | null; kind: string;
+  url: string; label: string; link_kind: string; product?: ChatProduct };
+type Reply = { text: string; products: ChatProduct[]; links?: ChatLink[]; actions: { label: string; href: string }[]; suggestions: string[];
+  source: string; web_pending?: boolean; sources?: { title: string; url: string }[] };
+type Message = { id: number; role: "user" | "bot"; text: string; reply?: Reply; error?: boolean; searching?: boolean };
 
 const STARTERS = ["What should I buy?", "What am I into right now?", "What do I buy regularly?", "How's my budget next month?", "Find running shoes"];
 
@@ -57,6 +61,16 @@ export default function ChatPanel() {
     try {
       const reply = await api<Reply>("/chat", { method: "POST", json: { message: message.slice(0, 500) } });
       setMessages((m) => [...m, { id: nextId.current++, role: "bot", text: reply.text, reply }]);
+      if (reply.web_pending) {
+        // Real-world picks from Gemini + Google Search take a few seconds: show them as a follow-up.
+        const id = nextId.current++;
+        setMessages((m) => [...m, { id, role: "bot", text: "Searching the web for real products…", searching: true }]);
+        api<Reply>("/chat/web-picks")
+          .then((web) => setMessages((m) => web.links?.length
+            ? m.map((x) => (x.id === id ? { id, role: "bot", text: web.text, reply: { ...web, products: [], actions: [], suggestions: [] } } : x))
+            : m.filter((x) => x.id !== id)))
+          .catch(() => setMessages((m) => m.filter((x) => x.id !== id)));
+      }
     } catch (e) {
       setMessages((m) => [...m, { id: nextId.current++, role: "bot", text: `Sorry, I couldn’t reach ShopWise (${(e as Error).message}). Is the backend running?`, error: true }]);
     } finally {
@@ -109,7 +123,48 @@ export default function ChatPanel() {
               ) : (
                 <motion.div key={m.id} initial={{ opacity: 0, transform: "translateY(6px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }}
                   transition={{ duration: 0.25, ease: EASE_OUT }} className="max-w-[92%]">
-                  <div className={`rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3 text-sm leading-relaxed ${m.error ? "text-bad" : ""}`}>{m.text}</div>
+                  <div className={`rounded-2xl rounded-bl-md bg-surface-2 px-4 py-3 text-sm leading-relaxed ${m.error ? "text-bad" : ""} ${m.searching ? "animate-pulse text-muted" : ""}`}
+                    role={m.searching ? "status" : undefined}>{m.text}</div>
+                  {!!m.reply?.links?.length && (
+                    <ul className="mt-2 space-y-2">
+                      {m.reply.links.map((l) => (
+                        <li key={l.url + l.name} className="rounded-2xl border border-line p-3">
+                          <div className="flex items-center gap-3">
+                            {l.product ? <ProductArt product={l.product} size="sm" /> : (
+                              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-lg">↗</span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium">{l.name}</p>
+                              <p className="truncate text-xs text-muted">
+                                {[l.price && inr(l.price), l.reason].filter(Boolean).join(" · ")}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <a href={l.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary !px-3 !py-1.5 text-xs"
+                              aria-label={`${l.label}: ${l.name} (opens in a new tab)`}>{l.label} ↗</a>
+                            {l.product && (
+                              <button className="btn btn-ghost !px-3 !py-1.5 text-xs" onClick={() => addToCart(l.product!)}>
+                                {added === l.product.id ? "Added ✓" : "Add to ShopWise cart"}
+                              </button>
+                            )}
+                          </div>
+                          {l.link_kind !== "product_page" && (
+                            <p className="mt-1 text-[11px] text-muted">{l.link_kind === "merchant_search" ? "Opens a search for this product on that shop." : "Opens a Google Shopping search for this product."}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {!!m.reply?.sources?.length && (
+                    <p className="mt-2 text-[11px] text-muted">
+                      Found with Google Search by Gemini. Sources:{" "}
+                      {m.reply.sources.map((src, i) => (
+                        <span key={src.url}>{i ? " · " : ""}<a href={src.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{src.title}</a></span>
+                      ))}. Check price and availability on the shop.
+                    </p>
+                  )}
+                  {!!m.reply?.links?.length && !!m.reply?.products.length && <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Also on ShopWise</p>}
                   {!!m.reply?.products.length && (
                     <ul className="mt-2 space-y-2">
                       {m.reply.products.map((p) => (

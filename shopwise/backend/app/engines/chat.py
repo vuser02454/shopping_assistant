@@ -18,6 +18,7 @@ from decimal import Decimal
 import httpx
 
 from app.engines.insights import NUMBER
+from app.engines.shopping_links import shopping_link
 
 log = logging.getLogger("shopwise.chat")
 
@@ -89,22 +90,32 @@ def _join(items: list[str]) -> str:
 
 
 def compose(intent: str, data: dict, query: str | None = None) -> dict:
-    """Returns {"text", "products", "actions", "suggestions"}. `data` holds what the backend computed."""
-    reply = {"text": "", "products": [], "actions": [], "suggestions": []}
+    """Returns {"text", "products", "links", "actions", "suggestions"}. `data` holds what the backend computed."""
+    reply = {"text": "", "products": [], "links": [], "actions": [], "suggestions": []}
 
     if intent == "recommend":
+        # 1) Real products from the customer's own history (carts, restocks, views, purchases), with real links.
+        # 2) Otherwise popular picks. Either way, ShopWise products keep their Add-to-cart cards.
+        history = data.get("history", [])[:4]
         items = data.get("items", [])
-        if not items:
-            reply["text"] = "I don’t have recommendations yet. Browse a few products and ask me again."
-        else:
+        if history:
+            reply["text"] = "Based on your carts and purchases, here’s what to get next:"
+            reply["links"] = history
+        elif items:
             strategy = data.get("strategy")
-            lead = {
-                "personalized": "Picked for you from what you’ve been looking at:",
-                "cold_start": "I don’t know your taste yet, so here are popular picks to start with:",
-                "opted_out": "Personalisation is off, so these are general best-sellers:",
-            }.get(strategy, "Popular on ShopWise right now:")
-            reply["text"] = lead
-            reply["products"] = [{**i["product"], "reason": i.get("reason")} for i in items[:4]]
+            reply["text"] = {
+                "personalized": "Picked for you from what you’ve been looking at, with links to buy them online:",
+                "opted_out": "Personalisation is off, so these are general best-sellers. Each has a link to buy it online:",
+            }.get(strategy, "I don’t have your shopping history yet, so here are popular picks with links to buy them online:")
+            reply["links"] = [
+                {"name": i["product"]["name"], "price": i["product"]["price"], "currency": "INR", "merchant": None,
+                 "reason": i.get("reason"), "kind": "popular", "product": i["product"], **shopping_link(i["product"]["name"])}
+                for i in items[:4]
+            ]
+        else:
+            reply["text"] = "I don’t have recommendations yet. Browse a few products and ask me again."
+        if items:
+            reply["products"] = [{**i["product"], "reason": i.get("reason")} for i in items[:4]] if history else []
         reply["actions"] = [{"label": "Open the shop", "href": "/shop"}]
 
     elif intent == "interests":

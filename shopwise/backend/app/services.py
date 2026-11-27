@@ -17,6 +17,8 @@ from app.engines import chat as chat_engine
 from app.engines import expenses as expenses_engine
 from app.engines import recurring_expenses as recurring_expenses_engine
 from app.engines import screen_activity
+from app.engines import shopping_links
+from app.engines import web_picks
 from app.engines import insights as insights_engine
 from app.engines import recommend as rec_engine
 from app.engines.interest import InterestEvent, compute_profile
@@ -1210,12 +1212,67 @@ def search_products(db: Session, query: str, limit: int = 6) -> list[dict]:
     return [product_dict(p) for p in db.scalars(stmt.order_by(Product.rating.desc(), Product.id).limit(limit))]
 
 
+def shopping_history_picks(db: Session, customer: Customer, limit: int = 4) -> list[dict]:
+    """Real products from the customer's own history, most actionable first, each with a real link:
+    still in a cart → due for a restock → looked at recently → bought before. Never invented: every pick is a product
+    the customer put in a cart, bought, or viewed (on ShopWise or, via screen recording, on another site)."""
+    picks: list[dict] = []
+    seen: set[str] = set()
+
+    def add(name, *, reason, kind, price=None, currency="INR", merchant=None, site=None, product_url=None):
+        key = " ".join(name.lower().split())
+        if key in seen or len(picks) >= limit:
+            return
+        seen.add(key)
+        picks.append({"name": name, "price": str(price) if price is not None else None, "currency": currency or "INR",
+                      "merchant": merchant, "reason": reason, "kind": kind,
+                      **shopping_links.shopping_link(name, site=site, product_url=product_url)})
+
+    detections = {d.id: d for d in db.scalars(select(ScreenDetection).where(
+        ScreenDetection.customer_id == customer.id, ScreenDetection.status != "rejected"))}
+    # 1. Still in a cart (screen-recorded carts on other sites, then the ShopWise cart)
+    for c in screen_cart(db, customer):
+        if c["status"] == "ACTIVE":
+            d = detections.get(c["detection_id"])
+            add(c["name"], reason=f"Still in your cart at {c['merchant'] or 'another shop'}", kind="in_cart",
+                price=c["unit_price"], currency=c["currency"], merchant=c["merchant"], site=d.site if d else None,
+                product_url=d.product_url if d else None)
+    for item in db.scalars(select(CartItem).where(CartItem.customer_id == customer.id).order_by(CartItem.added_at.desc())):
+        add(item.product.name, reason="Still in your ShopWise cart", kind="in_cart", price=item.product.price)
+    # 2. Due for a restock (confirmed or likely buying rhythm, expected within two weeks or overdue)
+    soon = now() + timedelta(days=14)
+    for r in recurring_view(db, customer):
+        nxt = r.get("next_expected_at")
+        if r["classification"] in ("confirmed", "likely") and nxt and datetime.fromisoformat(nxt) <= soon:
+            days = round(r["median_interval_days"]) if r.get("median_interval_days") else None
+            add(r["product"]["name"], kind="restock", price=r["product"]["price"],
+                reason=f"You buy this about every {days} days; due {datetime.fromisoformat(nxt).date().isoformat()}" if days
+                else "Due for a restock")
+    # 3. Real products looked at recently on other sites (not bought)
+    recent = now() - timedelta(days=14)
+    for d in sorted(detections.values(), key=lambda d: d.created_at, reverse=True):
+        if d.action in ("viewed", "wishlisted") and d.created_at >= recent:
+            add(d.detected_name, reason=f"You {'saved' if d.action == 'wishlisted' else 'looked at'} this on {d.merchant or d.site or 'another site'}",
+                kind="viewed", price=d.detected_price, currency=d.currency, merchant=d.merchant, site=d.site, product_url=d.product_url)
+    # 4. Bought before (confirmed purchases)
+    for d in sorted(detections.values(), key=lambda d: d.created_at, reverse=True):
+        if d.action == "bought" and d.status == "confirmed":
+            add(d.detected_name, reason=f"You bought this on {d.merchant or d.site or 'another site'}", kind="bought_before",
+                price=d.detected_price, currency=d.currency, merchant=d.merchant, site=d.site, product_url=d.product_url)
+    return picks
+
+
 def chat(db: Session, customer: Customer, settings: Settings, exp: Experimentation, message: str) -> dict:
     """Answers one chat message from the customer's own data. Read-only: it records no browsing events."""
     intent, query = chat_engine.classify(message)
     data: dict = {}
+    web_pending = False
     if intent == "recommend":
-        data = recommendations(db, customer, settings, exp, limit=4)
+        history = shopping_history_picks(db, customer)
+        data = {**recommendations(db, customer, settings, exp, limit=4), "history": history}
+        # Real-world picks from Gemini + Google Search are slow (~10 s the first time), so the client fetches them
+        # afterwards from GET /chat/web-picks, which answers from a 6-hour cache when it can.
+        web_pending = bool(settings.gemini_api_key)
     elif intent == "interests":
         data = {**profile_summary(refresh_profile(db, customer, settings)),
                 "personalization_enabled": customer.personalization_enabled}
@@ -1237,4 +1294,39 @@ def chat(db: Session, customer: Customer, settings: Settings, exp: Experimentati
     reply = chat_engine.compose(intent, data, query)
     reply["text"], reply["source"] = chat_engine.rephrase(message, reply["text"], settings.gemini_api_key, settings.gemini_model)
     reply["intent"] = intent
+    reply["web_pending"] = web_pending
     return reply
+
+
+# Gemini web picks are cached per customer and per what they're based on, for 6 hours.
+_WEB_CACHE: dict[tuple, tuple[datetime, dict]] = {}
+WEB_CACHE_TTL = timedelta(hours=6)
+
+
+def _web_key(customer: Customer, history: list[dict], profile: dict) -> tuple:
+    seeds = tuple(h["name"] for h in history)
+    interests = tuple(profile.get("primary", []) + profile.get("secondary", [])) if customer.personalization_enabled else ()
+    return (customer.id, seeds, interests)
+
+
+def _web_cache_get(key: tuple) -> dict | None:
+    hit = _WEB_CACHE.get(key)
+    return hit[1] if hit and now() - hit[0] < WEB_CACHE_TTL else None
+
+
+def chat_web_picks(db: Session, customer: Customer, settings: Settings) -> dict:
+    """Real-world products found by Gemini with Google Search: related to the customer's carts and purchases, or popular
+    right now in their interest categories. Returns a chat reply (no prices; sources included)."""
+    history = shopping_history_picks(db, customer)
+    profile = profile_summary(refresh_profile(db, customer, settings))
+    key = _web_key(customer, history, profile)
+    result = _web_cache_get(key)
+    if result is None:
+        result = web_picks.find(list(key[1]), list(key[2]), settings.gemini_api_key, settings.gemini_model)
+        if result["picks"]:
+            _WEB_CACHE[key] = (now(), result)
+    if not result["picks"]:
+        return {"text": "", "links": [], "sources": [], "source": "none"}
+    text = ("I also searched the web for products that go with your recent items:" if history
+            else "Popular right now on the web:")
+    return {"text": text, "links": result["picks"], "sources": result["sources"], "source": "gemini_search"}

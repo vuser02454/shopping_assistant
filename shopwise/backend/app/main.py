@@ -404,6 +404,10 @@ def register(app: FastAPI) -> None:
     def chat(body: ChatIn, db: DB, customer: Me):
         return services.chat(db, customer, state.settings, state.experiment, body.message.strip())
 
+    @app.get("/chat/web-picks")
+    def chat_web_picks(db: DB, customer: Me):
+        return services.chat_web_picks(db, customer, state.settings)
+
     # old experience
     @app.get("/experience/choices")
     def choices(db: DB, customer: Me):

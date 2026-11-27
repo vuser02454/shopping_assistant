@@ -110,3 +110,98 @@ def test_chat_api__is_read_only__records_no_events(client, database):
 def test_chat_api__validates_message(client):
     assert client.post("/chat", headers=anon(), json={"message": ""}).status_code == 422
     assert client.post("/chat", headers=anon(), json={"message": "x" * 501}).status_code == 422
+
+
+# ---------------------------------------------------------------- real-world links for "What should I buy?"
+from app.engines.shopping_links import safe_product_url, shopping_link  # noqa: E402
+
+
+def test_links__exact_product_page_only_when_safe():
+    assert shopping_link("Aurora Headphones", site="www.amazon.in", product_url="https://www.amazon.in/dp/B0ABC")["link_kind"] == "product_page"
+    assert safe_product_url("http://www.amazon.in/dp/B0ABC", "amazon.in") is None          # not https
+    assert safe_product_url("https://evil.example/dp/B0ABC", "amazon.in") is None           # another site
+    assert safe_product_url("https://www.amazon.in/dp/B0 ABC", "amazon.in") is None         # OCR garbage
+
+
+def test_links__merchant_search_then_google_shopping():
+    a = shopping_link("Aurora Wireless Headphones", site="www.amazon.in")
+    assert a == {"url": "https://www.amazon.in/s?k=Aurora+Wireless+Headphones", "label": "Search on amazon.in", "link_kind": "merchant_search"}
+    g = shopping_link("Toned Milk 1 L", site="shop.example.com")
+    assert g["link_kind"] == "google_shopping" and g["url"] == "https://www.google.com/search?tbm=shop&q=Toned+Milk+1+L"
+
+
+def test_chat_recommend__screen_cart_item_comes_first_with_real_link(client):
+    h = anon()
+    client.post("/screen-detections", headers=h, json={"name": "Aurora Wireless Headphones", "price": "4999", "site": "www.amazon.in",
+                                                      "action": "added_to_cart", "confirmation": "auto"})
+    r = client.post("/chat", headers=h, json={"message": "What should I buy?"}).json()
+    first = r["links"][0]
+    assert first["name"] == "Aurora Wireless Headphones" and first["kind"] == "in_cart"
+    assert first["reason"] == "Still in your cart at Amazon"
+    assert first["url"] == "https://www.amazon.in/s?k=Aurora+Wireless+Headphones"
+    assert "carts and purchases" in r["text"]
+
+
+def test_chat_recommend__restock_for_customer_with_purchase_history(client):
+    h = {**anon(), "X-Customer-Id": "demo_asha"}
+    r = client.post("/chat", headers=h, json={"message": "What should I buy?"}).json()
+    kinds = {l["kind"] for l in r["links"]}
+    assert kinds & {"restock", "in_cart"}, r["links"]
+    assert all(l["url"].startswith("https://") for l in r["links"])
+
+
+def test_chat_recommend__new_visitor_gets_popular_picks_with_links(client):
+    r = client.post("/chat", headers=anon(), json={"message": "What should I buy?"}).json()
+    assert r["links"] and all(l["kind"] == "popular" and l["url"].startswith("https://www.google.com/search?tbm=shop&q=") for l in r["links"])
+    assert all(l["product"]["id"] for l in r["links"])          # ShopWise product attached for "Add"
+    assert "popular picks" in r["text"]
+
+
+# ---------------------------------------------------------------- Gemini + Google Search web picks (simulated responses)
+from app.engines import web_picks  # noqa: E402
+
+
+def _grounded(text, chunks=({"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x", "title": "bigbasket.com"}},)):
+    def handler(request):
+        body = request.read().decode()
+        assert '"google_search"' in body  # the search tool is requested
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]},
+                                                         "groundingMetadata": {"groundingChunks": list(chunks), "webSearchQueries": ["q"]}}]})
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_web_picks__grounded_answer_becomes_linked_picks_without_prices():
+    text = 'Here you go: [{"name": "Philips Milk Frother", "why": "Lattes at home for ₹1,299"}, {"name": "Kellogg\'s Muesli", "why": "Breakfast"}]'
+    r = web_picks.find(["Toned Milk"], [], "key", "m", client=_grounded(text))
+    assert [p["name"] for p in r["picks"]] == ["Philips Milk Frother", "Kellogg's Muesli"]
+    assert all(p["price"] is None and p["kind"] == "web" for p in r["picks"])
+    assert "1,299" not in r["picks"][0]["reason"]                       # a price in the reason is stripped
+    assert r["picks"][0]["url"] == "https://www.google.com/search?tbm=shop&q=Philips+Milk+Frother"
+    assert r["sources"] == [{"title": "bigbasket.com", "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/x"}]
+
+
+def test_web_picks__ungrounded_answer_is_ignored():
+    r = web_picks.find(["Toned Milk"], [], "key", "m", client=_grounded('[{"name": "Made Up Gadget Pro", "why": "x"}]', chunks=()))
+    assert r["picks"] == []
+
+
+def test_web_picks__names_with_prices_or_links_are_dropped():
+    text = '[{"name": "Gadget ₹499 deal", "why": "x"}, {"name": "https://shop.example/x item", "why": "y"}, {"name": "Real Product Name", "why": "z"}]'
+    assert [p["name"] for p in web_picks.find([], [], "key", "m", client=_grounded(text))["picks"]] == ["Real Product Name"]
+
+
+def test_web_picks__no_key_or_failure__empty():
+    assert web_picks.find([], [], "", "m")["picks"] == []
+    failing = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+    assert web_picks.find([], [], "key", "m", client=failing)["picks"] == []
+
+
+def test_web_picks__prompt_uses_history_or_interests():
+    assert "Toned Milk" in web_picks.build_prompt(["Toned Milk"], [])
+    assert "popular best-sellers right now in India in these categories: Fitness" in web_picks.build_prompt([], ["Fitness"])
+
+
+def test_chat_api__without_gemini_key__no_web_search_pending(client):
+    r = client.post("/chat", headers=anon(), json={"message": "What should I buy?"}).json()
+    assert r["web_pending"] is False
+    assert client.get("/chat/web-picks", headers=anon()).json()["links"] == []
