@@ -7,12 +7,13 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import db as dbmod
 from app.config import Settings
 from app.engines import budget as budget_engine
+from app.engines import chat as chat_engine
 from app.engines import insights as insights_engine
 from app.engines import recommend as rec_engine
 from app.engines.interest import InterestEvent, compute_profile
@@ -933,3 +934,47 @@ def recent_screen_detections(db: Session, customer: Customer, limit: int = 20, a
         stmt = stmt.where(ScreenDetection.action == action)
     rows = db.scalars(stmt.order_by(ScreenDetection.created_at.desc()).limit(limit))
     return [screen_detection_dict(d) for d in rows]
+
+
+# ---------------------------------------------------------------- chat
+def search_products(db: Session, query: str, limit: int = 6) -> list[dict]:
+    """Every word must match the name, brand, category or category group."""
+    words = [w for w in query.lower().split() if len(w) > 1][:6]
+    if not words:
+        return []
+    stmt = select(Product).join(ProductCategory).where(and_(*[
+        or_(func.lower(Product.name).like(f"%{w}%"), func.lower(Product.brand).like(f"%{w}%"),
+            func.lower(ProductCategory.name).like(f"%{w}%"), func.lower(ProductCategory.group).like(f"%{w}%"))
+        for w in words
+    ]))
+    return [product_dict(p) for p in db.scalars(stmt.order_by(Product.rating.desc(), Product.id).limit(limit))]
+
+
+def chat(db: Session, customer: Customer, settings: Settings, exp: Experimentation, message: str) -> dict:
+    """Answers one chat message from the customer's own data. Read-only: it records no browsing events."""
+    intent, query = chat_engine.classify(message)
+    data: dict = {}
+    if intent == "recommend":
+        data = recommendations(db, customer, settings, exp, limit=4)
+    elif intent == "interests":
+        data = {**profile_summary(refresh_profile(db, customer, settings)),
+                "personalization_enabled": customer.personalization_enabled}
+    elif intent == "recurring":
+        data = {"rows": recurring_view(db, customer)}
+    elif intent == "budget":
+        latest = db.scalar(select(BudgetPrediction).where(BudgetPrediction.customer_id == customer.id,
+                                                          BudgetPrediction.status == "completed")
+                           .order_by(BudgetPrediction.created_at.desc()).limit(1))
+        pref = db.get(BudgetPreference, customer.id)
+        data = {"prediction": prediction_dict(db, latest) if latest else None,
+                "monthly_budget": str(pref.monthly_budget) if pref and pref.monthly_budget else None}
+    elif intent == "cart":
+        data = cart_view(db, customer)
+    elif intent == "activity":
+        data = {"rows": recent_screen_detections(db, customer, limit=50)}
+    elif intent == "search" and query:
+        data = {"products": search_products(db, query)}
+    reply = chat_engine.compose(intent, data, query)
+    reply["text"], reply["source"] = chat_engine.rephrase(message, reply["text"], settings.gemini_api_key, settings.gemini_model)
+    reply["intent"] = intent
+    return reply

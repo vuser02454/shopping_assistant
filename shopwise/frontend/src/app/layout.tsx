@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif, Inter, Inter_Tight } from "next/font/google";
 import AppTheme from "@/components/AppTheme";
+import ChatPanel from "@/components/ChatPanel";
 import Header from "@/components/Header";
 import Motion from "@/components/Motion";
 import ScreenAssistant from "@/components/ScreenAssistant";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Header />
               {children}
               <ScreenAssistant />
+              <ChatPanel />
             </AppTheme>
           </ShopProvider>
         </Motion>

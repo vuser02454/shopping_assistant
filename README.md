@@ -4,7 +4,8 @@
 
 ShopWise AI is a shopping-intelligence demo: a web app with a scroll-driven landing story, a shop, a customer dashboard
 and admin analytics, plus a desktop app (macOS and Windows) that opens the website and can record shopping on other sites
-from your screen, on your device, only when you start it.
+from your screen, on your device, only when you start it. An **Ask ShopWise** chat on every page answers questions
+from your own shopping data.
 
 **Full documentation, set-up and troubleshooting: [shopwise/README.md](shopwise/README.md).**
 

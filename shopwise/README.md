@@ -13,7 +13,12 @@ ShopWise AI is an e-commerce demo that:
    Everything recorded is listed in that same section, with Undo,
 5. ships a **desktop app**, ShopWise AI for macOS and Windows (`desktop/`). It opens the full ShopWise website in its own
    window; the screen assistant is an extra feature inside it (a panel docked on the right of the screen, started from the
-   site). It uses the same session and customer as the website on screen. See [desktop/README.md](desktop/README.md).
+   site). It uses the same session and customer as the website on screen. See [desktop/README.md](desktop/README.md),
+6. has a **chat assistant, Ask ShopWise** (the *Ask* button in the top bar, on every page). It answers from the customer's
+   own data: what to buy, current interests, what they buy regularly, next month's budget, the cart, what was recorded
+   from the screen, privacy, and product search, with product cards that can be added to the cart. It works without any
+   AI key (template answers); with `GEMINI_API_KEY` set, Gemini rewords the answer but a rewrite that changes any number is
+   rejected.
 
 The landing page (`/`) is **only** the animated story, in six scroll-driven scenes. The app itself lives on separate pages
 reached from the top navigation: **Shop** (`/shop`), **My ShopWise** (`/me`) and **Admin** (`/admin`).
@@ -89,7 +94,7 @@ Discover → Understand → Predict → Plan → Save
 shopwise/
 ├── backend/
 │   ├── app/
-│   │   ├── engines/        interest.py · recommend.py · recurring.py · budget.py · insights.py (pure, unit-tested)
+│   │   ├── engines/        interest.py · recommend.py · recurring.py · budget.py · insights.py · chat.py (pure, unit-tested)
 │   │   ├── services.py     database-backed business logic
 │   │   ├── main.py         FastAPI routes
 │   │   ├── experiment.py   Flagsmith SDK wrapper (variants, events)
@@ -102,7 +107,8 @@ shopwise/
 │   ├── app/                / (landing story) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
 │   ├── components/         ScrollVideoHero.tsx (scene 1) · LandingStory.tsx (scenes 2–6) · Reveal.tsx (scroll fade-in)
 │   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
-│   │                       Split.tsx (split backgrounds + crossing headlines) · AppTheme.tsx · Header.tsx
+│   │                       Split.tsx (split backgrounds + crossing headlines) · ChatPanel.tsx (Ask ShopWise)
+│   │                       AppTheme.tsx · Header.tsx
 │   │                       OldExperience.tsx · NewExperience.tsx
 │   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
 ├── frontend/public/media/  hero-app.mp4 (desktop) · hero-app-sm.mp4 (phones) · hero-app-poster.jpg · hero-app-final.jpg
@@ -223,7 +229,7 @@ Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers fo
 ## Tests
 
 ```bash
-make test                  # 55 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
+make test                  # 70 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
 make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
 cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, real OCR on screenshots (not part of make test)
 ```
@@ -239,6 +245,9 @@ cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, r
 - Experiment results are read from Flagsmith. A winner is shown only when Flagsmith's inference gives ≥95% chance to win and a
   95% interval above zero on the primary metric.
 - Simulated shoppers are flagged `is_simulated` and labelled in the admin dashboard. Demo accounts are labelled "(demo)".
+- Chat (`POST /chat`, `engines/chat.py`) is read-only and answers only from the customer's data; it says so when there
+  is nothing to report (no forecast yet, one purchase is not a pattern) instead of guessing. Gemini may only reword
+  the computed answer, and any rewrite containing a number that isn't in it is discarded.
 - Recording starts only when the customer presses *Start recording* (or the assistant button). Nothing runs at launch.
 - Screen assistant (browser): the browser's own screen-share prompt grants access, and ShopWise's own tab is excluded from the picker.
   Text recognition (Tesseract.js) runs on the device from `/tesseract`, and screenshots are never uploaded. Only the name, price, site and matched
@@ -253,6 +262,8 @@ cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, r
 
 - The screen assistant needs a desktop browser with screen sharing (Chrome, Edge or Firefox). On macOS the browser also needs
   Screen Recording permission. Reading text from a screen image is approximate, so the popup always asks the customer to confirm.
+- The chat understands questions with keyword rules (no AI needed); unusual phrasing falls back to a product search and
+  then to suggestions. It answers one message at a time and doesn't remember earlier turns.
 - Product images are emoji illustrations on neutral grey tiles. The design brief asks for real product photography; that
   needs licensed photos for the 52 catalogue products, which the project doesn't have yet.
 - The desktop app shows the website from a locally running frontend (:3000); it does not bundle the website.

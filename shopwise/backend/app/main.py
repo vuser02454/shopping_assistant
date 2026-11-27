@@ -107,6 +107,10 @@ class ScreenDetectionIn(BaseModel):
     action: Literal["viewed", "added_to_cart", "bought"] = "viewed"
 
 
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
 class CartIn(BaseModel):
     product_id: int
     quantity: int = Field(1, ge=1, le=50)
@@ -294,6 +298,11 @@ def register(app: FastAPI) -> None:
     def screen_detections(db: DB, customer: Me, action: Literal["viewed", "added_to_cart", "bought"] | None = None,
                           limit: Annotated[int, Query(ge=1, le=100)] = 20):
         return services.recent_screen_detections(db, customer, limit, action)
+
+    # chat: answers from the customer's own data; read-only
+    @app.post("/chat")
+    def chat(body: ChatIn, db: DB, customer: Me):
+        return services.chat(db, customer, state.settings, state.experiment, body.message.strip())
 
     # old experience
     @app.get("/experience/choices")

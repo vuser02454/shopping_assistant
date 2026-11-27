@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { api, inr } from "@/lib/api";
+import { OPEN_CHAT } from "./ChatPanel";
 import { useShop } from "./ShopProvider";
 import { ProductArt } from "./ui";
 
@@ -24,7 +25,7 @@ export default function Header() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-sm font-bold text-white">S</span>
-            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight">
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight max-[419px]:sr-only">
               ShopWise <span className="text-accent">AI</span>
             </span>
           </Link>
@@ -37,6 +38,10 @@ export default function Header() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <button className="btn btn-ghost !px-3 !py-2 text-xs" onClick={() => window.dispatchEvent(new Event(OPEN_CHAT))} aria-label="Ask ShopWise">
+              <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+              <span className="hidden sm:inline">Ask</span>
+            </button>
             <div className="relative">
               <button className="btn btn-ghost max-w-[9.5rem] !px-3 !py-2 text-xs sm:max-w-none" onClick={() => setMenu((m) => !m)} aria-haspopup="menu">
                 <span className="h-2 w-2 rounded-full" style={{ background: customer?.kind === "registered" ? "var(--accent)" : "var(--muted)" }} />

@@ -48,6 +48,16 @@ When `source` is `recommendation` and `variant` is set, the API sends `recommend
 | POST | `/screen-detections` | `{name (2–200 chars), price?, currency?, site?, keywords[] (≤20), action: viewed\|added_to_cart\|bought}`. `bought` + a catalogue match scoring ≥0.75 also writes a `purchase_history` row with source `screen` (`recorded_as_purchase: true`). Text only; images are never accepted. Matches the catalogue by token overlap; records a `view` (matched product) or `category_view` (matched category) with source `screen`. Returns `matched_product`, `category`, `similar`, `price_comparison`. 409 when personalisation is off |
 | GET | `/screen-detections?action=&limit=` | The customer's recent confirmed detections, optionally one category (`added_to_cart`, `bought`) |
 
+## Chat (Ask ShopWise)
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/chat` | `{"message": "<1–500 chars>"}` | `{intent, text, products[], actions[{label, href}], suggestions[], source}` |
+
+Read-only: answers from the customer's own data and records no browsing events. `intent` is one of `help`,
+`recommend`, `interests`, `recurring`, `budget`, `cart`, `activity`, `privacy`, `search`. Every number comes from the
+backend; `source` is `gemini` only when an optional Gemini rewrite kept exactly the computed numbers, else `template`.
+
 ## Old Experience
 
 `GET /experience/choices`: shopping identity, interests, category distribution, monthly activity, interest changes over time,
