@@ -1,0 +1,4 @@
+[submodule "flagsmith"]
+	path = flagsmith
+	url = https://github.com/Flagsmith/flagsmith.git
+	branch = main

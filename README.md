@@ -13,7 +13,7 @@ from your screen, on your device, only when you start it.
 | Path | What it is |
 |---|---|
 | [`shopwise/`](shopwise/) | The application: `frontend/` (Next.js 16), `backend/` (FastAPI + PostgreSQL), `desktop/` (Electron), `docs/`, `Makefile` |
-| `flagsmith/` | A local checkout of self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith), used for the A/B experiment. It is recorded as a link to that repository (no `.gitmodules`), so clone Flagsmith into `flagsmith/` yourself; see *Set-up* in the ShopWise README |
+| `flagsmith/` | Self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith) as a git submodule (pinned version), used for the A/B experiment |
 | `kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` | Source video for the landing page intro (re-encoded into `shopwise/frontend/public/media/`) |
 | `shopping_trends.csv` | Kaggle "Customer Purchase Behavior" dataset (3,900 rows), kept for the planned ML work |
 | `archive/` | Archived earlier project (ShipSafe AI); parts of its Flagsmith client are reused |
@@ -23,6 +23,8 @@ from your screen, on your device, only when you start it.
 Needs Docker Desktop, Python 3.11+ and Node 20+.
 
 ```bash
+git clone --recurse-submodules https://github.com/vuser02454/shopping_assistant.git
+cd shopping_assistant                                     # already cloned? run: git submodule update --init
 cd shopwise
 make install && make db-up && make migrate && make seed   # first time (fill in backend/.env.local first, see the README)
 make backend      # API → http://localhost:8300
