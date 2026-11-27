@@ -1,0 +1,348 @@
+@import "tailwindcss";
+
+/* pin: desktop screens tall enough to hold a pinned (sticky, one-screen) scene without cutting it off. */
+@custom-variant pin (@media (min-width: 1024px) and (min-height: 800px));
+
+:root {
+  /* ShopWise design system: black and white only.
+     White / off-white surfaces carry black type; black / charcoal / dark grey carry white type. */
+  --white: #ffffff;
+  --black: #000000;
+  --off-white: #f7f7f7;
+  --charcoal: #111111;
+  --dark-grey: #1a1a1a;
+  --light-grey: #e5e5e5;
+  --medium-grey: #777777;
+
+  --bg: var(--white);
+  --surface: var(--white);
+  --surface-2: var(--off-white);
+  --ink: var(--black);
+  --ink-2: var(--charcoal);
+  --muted: #6e6e6e; /* medium grey, darkened just enough for 4.5:1 on white and off-white */
+  --line: var(--light-grey);
+  --line-strong: rgba(0, 0, 0, 0.2);
+  --accent: var(--black); /* emphasis is black on light, white on dark (see .night) */
+  --accent-soft: var(--off-white);
+  --lime: var(--white); /* legacy name: the highlight on dark surfaces */
+  --accent-2: var(--medium-grey);
+  --night: var(--black);
+  --night-2: var(--charcoal);
+  --night-3: var(--dark-grey);
+  --night-ink: var(--white);
+  --night-muted: #a3a3a3; /* 8:1 on black */
+  --violet: var(--medium-grey);
+  --blue: var(--medium-grey);
+  --ok: var(--black);
+  --warn: var(--black);
+  --bad: #c2413b; /* errors and over-budget only */
+  /* Categories: a grey ramp (each is always labelled in text, so grey alone never carries meaning) */
+  --g-electronics: #000000;
+  --g-fitness: #404040;
+  --g-groceries: #6e6e6e;
+  --g-gaming: #9a9a9a;
+  --g-personal: #c4c4c4;
+  --tile: linear-gradient(160deg, #f7f7f7 0%, #ececec 100%);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-violet: var(--violet);
+  --color-lime: var(--lime);
+  --color-blue: var(--blue);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-inter);
+  --font-tight: var(--font-inter-tight);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display-serif);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Landing intro: nudging arrow under "Scroll". */
+@keyframes scroll-hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+.scroll-hint {
+  animation: scroll-hint 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint { animation: none; }
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+/* Inter Tight: bold headings, metric titles and every number. Instrument Serif: .display. */
+:is(h1, h2, h3, h4, h5):not(.display),
+.num {
+  font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.display {
+  font-family: var(--font-display-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--ink);
+  color: white;
+}
+.btn-primary:hover {
+  background: #23252c;
+}
+.btn-accent {
+  background: var(--black);
+  color: var(--white);
+}
+.btn-accent:hover {
+  background: var(--charcoal);
+}
+.night .btn-accent,
+.night .btn-primary {
+  background: var(--white);
+  color: var(--black);
+}
+.night .btn-accent:hover,
+.night .btn-primary:hover {
+  background: var(--light-grey);
+}
+.night .text-accent {
+  color: var(--white);
+}
+.btn-ghost {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--surface-2);
+}
+
+input,
+select {
+  outline: none;
+}
+.field {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.night {
+  /* On black, emphasis turns white and the category ramp runs the other way. */
+  --accent: var(--white);
+  --ok: var(--white);
+  --warn: var(--white);
+  --violet: #a3a3a3;
+  --g-electronics: #ffffff;
+  --g-fitness: #cfcfcf;
+  --g-groceries: #a3a3a3;
+  --g-gaming: #777777;
+  --g-personal: #4d4d4d;
+}
+.night .card {
+  background: var(--charcoal);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+/* A white card on black keeps black type (contrast rule). */
+.night .card-invert {
+  background: var(--white);
+  color: var(--black);
+}
+.night .chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--night-ink);
+}
+.night .field {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--night-ink);
+}
+.night .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--night-ink);
+}
+.night .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Global header follows the dark chapter of the dashboard. */
+body[data-theme="night"] {
+  background: var(--night);
+}
+body[data-theme="night"] > div > header,
+body[data-theme="night"] header {
+  background: rgba(0, 0, 0, 0.8);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--night-ink);
+}
+body[data-theme="night"] header .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+body[data-theme="night"] header nav a:not(.bg-ink) {
+  color: var(--night-muted);
+}
+body[data-theme="night"] header .btn-primary {
+  background: white;
+  color: var(--night);
+}
+body[data-theme="night"] header a.bg-ink {
+  background: white;
+  color: var(--night);
+}
+
+/* Capture indicator: a slow pulse says "live" without pulling focus. */
+@keyframes live-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot {
+  animation: live-dot 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+/* ------------------------------------------------------------------ App theme
+   Internal app pages (dashboard, admin, shop): monochrome backgrounds and
+   Inter (interface) · Instrument Serif (.display headlines) · Inter Tight (heavy headings, figures).
+   White backgrounds carry black type; black backgrounds carry white type. Accents are unchanged. */
+.app-theme {
+  background: var(--bg);
+  color: var(--ink);
+}
+.btn-primary:hover {
+  background: var(--charcoal);
+}
+/* Header: solid white; over dark sections the dark-chapter rule above (more specific) turns it black. */
+header.app-theme {
+  background: var(--bg); /* solid, so it reads the same over white and black halves */
+}
+/* Page navigation scrolls the new page's first element to the top; keep it clear of the sticky header (h-16). */
+.app-theme > header ~ * {
+  scroll-margin-top: 4rem;
+}
+/* Over a dark section the header turns black, so its emphasis (the "AI" in the logo) turns white. */
+body[data-theme="night"] header .text-accent {
+  color: var(--white);
+}
+
+/* ------------------------------------------------------------------ Split compositions (components/Split.tsx)
+   One background for the whole composition so headlines can cross the boundary. */
+.split {
+  isolation: isolate; /* cross headings blend only with this background */
+}
+.split-cell-left {
+  background: var(--split-left);
+  color: var(--split-left-ink);
+}
+.split-cell-right {
+  background: var(--split-right);
+  color: var(--split-right-ink);
+}
+/* Cards set their own text colour, so a white card on a black half keeps black type (and vice versa). */
+.card {
+  color: var(--ink);
+}
+.night .card {
+  color: var(--night-ink);
+}
+@media (min-width: 1024px) {
+  .split {
+    display: grid;
+    grid-template-columns: var(--split-cols);
+    background: linear-gradient(90deg, var(--split-left) var(--split), var(--split-right) var(--split));
+  }
+  .split-cell-left,
+  .split-cell-right {
+    background: transparent;
+  }
+  .cross-heading {
+    grid-column: 1 / -1;
+    color: #ffffff;
+    mix-blend-mode: difference; /* white → black over white, stays white over black */
+  }
+  .cross-heading * {
+    color: inherit !important;
+  }
+}

@@ -1,0 +1,77 @@
+@import url("fonts/fonts.css");
+
+:root {
+  /* Same monochrome app theme as the website's internal pages. Accents unchanged. */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f7;
+  --ink: #000000;
+  --ink-2: #111111;
+  --muted: #737373;
+  --line: #e5e5e5;
+  --accent: #000000;
+  --accent-soft: #f7f7f7;
+  --lime: #000000; /* legacy name: the emphasis colour (black on light, white on dark) */
+  --cart: #000000;
+  --bought: #000000;
+  --warn: #000000;
+  --bad: #c2413b;
+  --violet: #777777;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-ui: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-heavy: "Inter Tight", "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Instrument Serif", "New York", Georgia, serif;
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #111111;
+    --surface-2: #1a1a1a;
+    --ink: #ffffff;
+    --ink-2: #e5e5e5;
+    --muted: #9a9a9a;
+    --line: rgba(255, 255, 255, 0.14);
+    --accent: #ffffff;
+    --accent-soft: rgba(255, 255, 255, 0.1);
+    --lime: #ffffff;
+    --cart: #ffffff;
+    --bought: #ffffff;
+    --warn: #ffffff;
+  }
+}
+h1, h2, h3, .title, .num { font-family: var(--font-heavy); letter-spacing: -0.01em; }
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-size: 13px; line-height: 1.45; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; transition: transform .12s ease, opacity .12s ease; }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.primary { background: var(--ink); color: var(--bg); }
+.accent { background: var(--ink); color: var(--bg); }
+.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+input, select { font: inherit; width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label { display: block; font-size: 11px; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.muted { color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; }
+.grow { flex: 1; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 11px/1.4 ui-monospace, "SF Mono", Consolas, monospace; background: var(--surface-2); border-radius: 10px; padding: 10px; max-height: 180px; overflow: auto; }
+/* Entrance: content rises in once, staggered with --i. */
+.rise { opacity: 0; transform: translateY(14px); animation: rise 0.7s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rise { to { opacity: 1; transform: translateY(0); } }
+/* A new detection slides in from the panel edge. */
+.slide-in { animation: slide-in 0.45s var(--ease-out); }
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+/* Live capture indicator. */
+.live { animation: live 1.8s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; opacity: 1; transform: none; }
+  * { animation: none !important; transition: none !important; }
+}

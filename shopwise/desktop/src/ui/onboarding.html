@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>ShopWise Assistant: set up</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: var(--bg); padding: 36px 40px; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: 36px; letter-spacing: -0.02em; margin-top: 18px; }
+  .lead { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+  .steps { margin-top: 22px; display: grid; gap: 12px; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .step h2 { font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .num { width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .step p { color: var(--ink-2); margin-top: 6px; }
+  .actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); }
+  .footer { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; }
+  .ok { color: var(--bought); } .no { color: var(--bad); } .wait { color: var(--warn); }
+</style>
+</head>
+<body>
+  <div class="logo rise" style="--i:0">S</div>
+  <h1 class="rise" style="--i:1">ShopWise Assistant</h1>
+  <p class="lead rise" style="--i:2">A small panel on the right of your screen. When it sees <b>Buy</b> or <b>Add to cart</b> in any app or browser, it follows what you do (view a product, add it to cart, place the order) and files it under <b>Added to cart</b> or <b>Bought</b> in ShopWise for you.</p>
+
+  <div class="steps">
+    <section class="step rise" style="--i:3">
+      <h2><span class="num">1</span> What it does with your screen</h2>
+      <ul>
+        <li>Reads the text on your main screen every few seconds, <b>on this computer</b>. Screenshots are never uploaded or saved.</li>
+        <li>When it sees an <b>Added to cart</b> or <b>Order placed</b> screen, it saves the product to ShopWise by itself: only the name, price, site and action are sent. Every save shows in the panel with <b>Undo</b>, and you can switch to asking first.</li>
+        <li>Pause or quit it from the panel at any time.</li>
+      </ul>
+      <div class="actions">
+        <label class="row" style="font-size:13px;color:var(--ink)"><input id="consent" type="checkbox" style="width:auto"> I understand and want ShopWise to read my screen.</label>
+      </div>
+    </section>
+
+    <section class="step rise" style="--i:4" id="permission-step">
+      <h2><span class="num">2</span> <span id="perm-title">Grant screen permission</span></h2>
+      <p id="perm-text">Checking…</p>
+      <div class="actions" id="perm-actions"></div>
+    </section>
+
+    <section class="step rise" style="--i:5">
+      <h2><span class="num">3</span> Start</h2>
+      <p>The panel docks on the right edge and stays on top of other windows.</p>
+      <div class="actions">
+        <button class="accent" id="start" disabled>Start ShopWise Assistant</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <span class="muted" id="api"></span>
+    <button class="ghost" id="quit">Quit</button>
+  </div>
+<script src="onboarding.js"></script>
+</body>
+</html>

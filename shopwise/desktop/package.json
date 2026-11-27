@@ -1,0 +1,77 @@
+{
+  "name": "shopwise-desktop",
+  "productName": "ShopWise Assistant",
+  "version": "1.0.0",
+  "description": "ShopWise screen shopping assistant: a side panel that spots add-to-cart and purchases on screen",
+  "main": "src/main.cjs",
+  "private": true,
+  "scripts": {
+    "assets": "node scripts/copy-assets.cjs",
+    "prestart": "node scripts/copy-assets.cjs",
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist:mac": "node scripts/copy-assets.cjs && node scripts/dist-mac.cjs",
+    "dist:win": "node scripts/copy-assets.cjs && electron-builder --win"
+  },
+  "dependencies": {
+    "pngjs": "7.0.0",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "electron-builder": "26.18.1",
+    "electron": "45.3.1"
+  },
+  "build": {
+    "appId": "com.shopwise.assistant",
+    "productName": "ShopWise Assistant",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/tesseract",
+        "to": "tesseract"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.shopping",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "ShopWise reads on-screen text on this Mac to spot Buy and Add to cart. Screenshots never leave your computer."
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "asarUnpack": [
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**"
+    ]
+  }
+}

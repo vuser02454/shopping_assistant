@@ -1,0 +1,260 @@
+# ShopWise AI
+
+**Understand your interests. Predict your needs. Plan your budget.**
+
+ShopWise AI is an e-commerce demo that:
+
+1. learns what a customer is interested in *right now* from their behaviour and recommends products to match,
+2. finds products they buy repeatedly and predicts next month's shopping budget as an editable plan,
+3. runs a real **Flagsmith Experimentation** A/B test: *Real-Time Personalization vs Traditional Recommendations*,
+4. records shopping on other sites with an **on-screen shopping assistant**, started from the website (**My ShopWise →
+   Shopping activity → Start recording**). With the customer's permission it reads the screen on the device, notices shopping
+   (words like "add to cart", "buy now" or a price) and saves the product under **Interested**, **Added to cart** or **Bought**.
+   Everything recorded is listed in that same section, with Undo,
+5. ships a **desktop app**, ShopWise AI for macOS and Windows (`desktop/`). It opens the full ShopWise website in its own
+   window; the screen assistant is an extra feature inside it (a panel docked on the right of the screen, started from the
+   site). It uses the same session and customer as the website on screen. See [desktop/README.md](desktop/README.md).
+
+The landing page (`/`) is **only** the animated story, in six scroll-driven scenes. The app itself lives on separate pages
+reached from the top navigation: **Shop** (`/shop`), **My ShopWise** (`/me`) and **Admin** (`/admin`).
+
+1. **Discover**: a scroll-scrubbed product video (plays forward and backward with scroll), "Shopping happens everywhere."
+2. **Understand**: a live interest profile re-weighing as searches, views and cart signals arrive.
+3. **Detect**: ShopWise Assistant spotting a product on a shared window and asking before saving.
+4. **Predict**: confirmed purchases on a timeline with estimated restock dates (one purchase is never a pattern).
+5. **Plan**: an interactive budget: change quantities, remove items, switch the budget; totals are calculated live.
+6. **Save**: "Shop smarter. Spend wiser." and **Explore ShopWise AI**, which opens `/shop`.
+
+Scenes 2–5 use an illustrative example, labelled on screen; a customer's real data lives in `/me`. With *reduce motion*
+switched on, every scene shows its finished state and the video becomes a still frame.
+
+The customer dashboard (`/me`) opens with **Shopping activity**, then a scroll-driven story in two chapters:
+**Old Experience** (My Shopping Choices) and **New Experience** (AI Budget Prediction).
+
+### Look and feel
+
+One black-and-white design system across every page and the desktop windows.
+
+| Token | Colour | Text on it |
+|---|---|---|
+| White / off-white | `#FFFFFF` / `#F7F7F7` | Black `#000000` |
+| Black / charcoal / dark grey | `#000000` / `#111111` / `#1A1A1A` | White `#FFFFFF` |
+| Lines | Light grey `#E5E5E5` | — |
+| Muted text | `#6E6E6E` on light (the brief's `#777777`, darkened to pass 4.5:1), `#A3A3A3` on dark | — |
+
+- **Type:** **Inter** for all interface text, **Inter Tight** for bold headings, metric titles and every number,
+  **Instrument Serif** (`.display`) for large editorial headlines.
+- **Split sections:** white for information, black for statements and highlights, meeting edge to edge. Landing scenes 2–5
+  alternate 40/60 white|black and black|white; `/shop` opens 60/40 black|off-white; `/me` Shopping activity is 50/50;
+  `/admin` opens 60/40. On phones the halves stack and keep their own colours.
+- **Headlines cross the split.** Large editorial headlines span the whole composition instead of one column, and turn
+  black over the white half and white over the black half mid-sentence. `components/Split.tsx` paints one background for
+  the whole composition (`<Split left right at>`); `<CrossHeading>` is a single text layer with `mix-blend-mode: difference`,
+  so letters stay aligned and nothing is duplicated or clipped. The headline's supporting paragraph (Inter) sits directly
+  under it in the same block and crosses the split the same way; cards stay together on the right below it. Buttons and
+  forms stay on their own half. Keep cross headings over plain background, not over cards. Landing scenes pin to one
+  screen only on screens at least 800px tall (Tailwind `pin:` variant in `globals.css`); shorter screens scroll normally.
+  Used on landing scenes 2–5, the `/shop` opening, `/me` Shopping activity and both `/admin` screens. On phones the halves
+  stack and the headline sits on the first half's colour.
+- **Contrast rules:** cards set their own text colour, so a white card on black stays black text; anything inside `.night` (a black section) switches its
+  emphasis, buttons and category ramp to white automatically.
+- **No colour accents.** Categories use a grey ramp (always labelled in text). Red is kept only for errors, over-budget
+  warnings and the recording dot.
+
+Tokens live at the top of `frontend/src/app/globals.css` (`--white`, `--black`, `--off-white`, `--charcoal`,
+`--dark-grey`, `--light-grey`, `--medium-grey`, and the semantic `--bg`, `--ink`, `--muted`, `--line`, …). The desktop windows
+use the same values in `desktop/src/ui/styles.css`, with the three fonts bundled in `desktop/src/ui/fonts/`.
+
+```
+Discover → Understand → Predict → Plan → Save
+```
+
+## Stack
+
+| Layer | Tech |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Recharts, Tesseract.js (web screen assistant) |
+| Desktop | Electron 45, Tesseract.js (on-device OCR), electron-builder |
+| Type | Inter, Inter Tight, Instrument Serif (Google Fonts via `next/font`; bundled woff2 in the desktop app) |
+| Backend | Python 3.11+, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 |
+| AI | Google Gemini (optional, explanations only), deterministic engines for every number |
+| Experimentation | Flagsmith Python SDK (`get_experiment_flag`, `track_event`) + Flagsmith Admin API |
+
+## Layout
+
+```
+shopwise/
+├── backend/
+│   ├── app/
+│   │   ├── engines/        interest.py · recommend.py · recurring.py · budget.py · insights.py (pure, unit-tested)
+│   │   ├── services.py     database-backed business logic
+│   │   ├── main.py         FastAPI routes
+│   │   ├── experiment.py   Flagsmith SDK wrapper (variants, events)
+│   │   ├── flagsmith_admin.py  Flagsmith Admin API client (reused from the archived ShipSafe AI project)
+│   │   └── models.py       SQLAlchemy schema
+│   ├── alembic/            migrations
+│   ├── scripts/            seed.py · bootstrap_flagsmith.py · simulate_traffic.py
+│   └── tests/              engine, API and live Flagsmith tests
+├── frontend/src/
+│   ├── app/                / (landing story) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
+│   ├── components/         ScrollVideoHero.tsx (scene 1) · LandingStory.tsx (scenes 2–6) · Reveal.tsx (scroll fade-in)
+│   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
+│   │                       AppTheme.tsx (monochrome app theme) · Header.tsx · OldExperience.tsx · NewExperience.tsx
+│   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
+├── frontend/public/media/  hero-scrub.mp4 (desktop) · hero-scrub-sm.mp4 (phones) · hero-poster.jpg · hero-final.jpg
+├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
+│   └── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · ui/
+├── docker/                 PostgreSQL for ShopWise (:5434)
+└── docs/                   ARCHITECTURE.md · API.md · DEMO.md · FLAGSMITH.md
+```
+
+## Set-up
+
+Requirements: Docker Desktop, Python 3.11+, Node 20+. Flagsmith runs from `../flagsmith` (self-hosted, experimentation enabled).
+
+Start **Docker Desktop** first. Both databases and Flagsmith run in Docker containers.
+
+```bash
+cd shopwise
+make install              # Python venv + npm packages
+make db-up                # ShopWise Postgres on :5434
+cp backend/.env.example backend/.env.local   # then fill in Flagsmith + ADMIN_TOKEN (+ optional GEMINI_API_KEY)
+make migrate              # alembic upgrade head
+make seed                 # catalogue (52 products) + 2 labelled demo accounts
+make flagsmith-up         # if Flagsmith is not already running on :8000
+make bootstrap            # creates flag, variation, 5 metrics and the experiment; writes keys to .env.local
+cp frontend/.env.example frontend/.env.local
+```
+
+Run (one terminal each):
+
+```bash
+make backend              # API on http://localhost:8300 (OpenAPI docs at /docs)
+make frontend             # app on http://localhost:3000
+```
+
+Pages: `/` landing story · `/shop` shop (recommendations, live interest engine, catalogue) · `/me` dashboard
+(Shopping activity + Old/New chapters) · `/admin` analytics (enter `ADMIN_TOKEN`). The logo goes back to `/`.
+
+`/me` opens with **Shopping activity**: a *Start recording* button (the native assistant in the desktop app, the web
+screen assistant in a browser), *Recording · Pause · Stop* while it runs, and everything recorded so far under
+**Interested**, **Added to cart** and **Bought** (name, price, site, time), each with Undo. It refreshes as new items are saved.
+
+### Desktop app
+
+Needs the frontend (:3000) and backend (:8300) running.
+
+```bash
+cd desktop
+npm start                 # run from source
+npm run dist:mac          # build + sign the Mac app → desktop/dist/mac-arm64/ShopWise Assistant.app (and a .dmg)
+npm run dist:win          # Windows installer + portable .exe (built on macOS, not yet run on Windows)
+```
+
+What happens when it opens: a welcome screen ("Your shopping intelligence starts here."), then the ShopWise website.
+Recording starts only from the site. The first time, a consent window explains what is read and, on macOS, asks for
+**Screen Recording** (System Settings → Privacy & Security → Screen Recording → ShopWise Assistant, then restart the app).
+
+**A copy of the app (for example on the Desktop or in Applications) does not update itself.** After changing anything in
+`desktop/`, run `npm run dist:mac` again and replace the copy with `desktop/dist/mac-arm64/ShopWise Assistant.app`.
+`dist:mac` signs with the local certificate in `desktop/.signing/`, so the Screen Recording permission survives rebuilds.
+
+### Starting again later
+
+After a restart or reboot, bring the services up in this order:
+
+```bash
+open -a Docker            # 1. Docker Desktop (wait until it is running)
+make db-up                # 2. ShopWise Postgres on :5434
+make flagsmith-up         # 3. Flagsmith on :8000 (check: curl http://localhost:8000/health/ → 200)
+make migrate              # 4. only needed after pulling new migrations; safe to re-run
+make backend              # 5. API on :8300
+make frontend             # 6. app on :3000
+```
+
+The desktop app (`desktop/`, `npm start`) shows the website from :3000 and its assistant talks to the API on :8300, so start
+the frontend and backend before opening it. If the website isn't running, the app shows a "Try again" screen.
+
+To stop Flagsmith: `cd ../flagsmith && docker compose down`. To stop the ShopWise database:
+`docker compose -f docker/docker-compose.yml -p shopwise down` (data is kept in the `shopwise-db` volume).
+
+### Updating the landing video
+
+The intro is scrubbed by scroll, so every frame must be a keyframe (`-g 1`), or seeking stutters. To replace the video:
+
+```bash
+cd frontend/public/media
+ffmpeg -i NEW.mp4 -an -vf scale=1600:-2 -c:v libx264 -preset slow -crf 23 -g 1 -pix_fmt yuv420p -movflags +faststart hero-scrub.mp4
+ffmpeg -i NEW.mp4 -an -vf scale=960:-2  -c:v libx264 -preset slow -crf 25 -g 1 -pix_fmt yuv420p -movflags +faststart hero-scrub-sm.mp4
+ffmpeg -ss 1.0 -i NEW.mp4 -frames:v 1 -vf scale=1600:-2 -q:v 4 hero-poster.jpg   # opening frame
+ffmpeg -sseof -0.1 -i NEW.mp4 -frames:v 1 -vf scale=1600:-2 -q:v 4 hero-final.jpg  # reduce-motion still
+```
+
+Timing lives at the top of `ScrollVideoHero.tsx`: `START_AT` (seconds skipped at the start), `BEATS` (when each headline
+shows, as a share of the scroll) and `VIDEO_END`. The section height (`h-[400vh]`) sets how long the intro scrolls.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Red banner "The ShopWise API is not reachable" | Backend not running on :8300 | `make backend` |
+| Desktop app: `Error invoking remote method 'detections:list': TypeError: fetch failed` | Same: the desktop app can't reach the API on :8300 | Start Docker Desktop, `make db-up`, `make backend`, then reopen the panel |
+| Backend logs a connection error mentioning port 5434 | Docker Desktop closed, so Postgres on :5434 is down | `open -a Docker`, then `make db-up` |
+| `failed to connect to the docker API ... docker.sock` | Docker Desktop not running | `open -a Docker` |
+| Shop shows "Flagsmith not configured" next to the experiment variation | Flagsmith not running on :8000, or keys missing from `backend/.env.local` | `make flagsmith-up`; if keys are missing, `make bootstrap` |
+| Landing video looks choppy when scrolling | Video re-encoded without all-keyframes | Re-encode with `-g 1` (see *Updating the landing video*) |
+| Style changes (colours, fonts) don't show up | The dev server sometimes stops rebuilding `globals.css` (seen four times; likely the custom `@tailwindcss/turbopack` loader in `next.config.ts`) | Stop and rerun `make frontend`, then hard-reload the tab (Cmd+Shift+R) |
+| Opening the desktop app goes straight to "read my screen" set-up instead of the website | It is an old build from before the website window | Rebuild (`cd desktop && npm run dist:mac`) and replace the copy you open |
+| Desktop app shows "Can't reach the ShopWise website" | Frontend not running on :3000 | `make frontend`, then **Try again** |
+| Desktop assistant says screen permission is needed | macOS Screen Recording is off for the app | System Settings → Privacy & Security → Screen Recording → switch on ShopWise Assistant (shown as Electron from source), restart the app |
+
+Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers for the experiment.
+`make fresh-experiment` completes the current experiment and starts a clean one (use before a demo).
+
+## Tests
+
+```bash
+make test                  # 55 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
+make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
+cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, real OCR on screenshots (not part of make test)
+```
+
+## Accuracy and honesty rules (enforced in code)
+
+- A product bought once is never recurring; two purchases are at most *uncertain* (`engines/recurring.py`).
+- Only checkouts create purchases; carts, wishlists and browsing never do. Checkout needs `confirm: true`. Nothing is bought automatically.
+- Every number (intervals, quantities, prices, totals, % changes, savings) is computed by the backend. Gemini only rephrases
+  computed facts; any sentence containing a number not present in its fact is discarded and replaced by the template (`engines/insights.py`).
+- Prices: last price the customer paid, else catalogue price; anything else is marked *estimate*.
+- Predictions are stored separately from purchases (`budget_predictions`, `predicted_shopping_items` vs `purchase_history`).
+- Experiment results are read from Flagsmith. A winner is shown only when Flagsmith's inference gives ≥95% chance to win and a
+  95% interval above zero on the primary metric.
+- Simulated shoppers are flagged `is_simulated` and labelled in the admin dashboard. Demo accounts are labelled "(demo)".
+- Recording starts only when the customer presses *Start recording* (or the assistant button). Nothing runs at launch.
+- Screen assistant (browser): the browser's own screen-share prompt grants access, and ShopWise's own tab is excluded from the picker.
+  Text recognition (Tesseract.js) runs on the device from `/tesseract`, and screenshots are never uploaded. Only the name, price, site and matched
+  keywords the customer confirms in the popup are sent (`POST /screen-detections`). It is off when personalisation is off, cleared by
+  *Clear activity*, and the same product isn't asked about again for 10 minutes. Text recognition can't read "₹", so a price recovered from a
+  misread is labelled "Read approximately. Please check."
+- Desktop app: the website window can only switch the assistant on or off and read its status line; it never receives screen
+  text or images. Each call is checked to come from the ShopWise site, and other sites open in the normal browser.
+- Customers can switch personalisation off (no behaviour tracked, not enrolled in the experiment) and delete their activity history.
+
+## Known limitations
+
+- The screen assistant needs a desktop browser with screen sharing (Chrome, Edge or Firefox). On macOS the browser also needs
+  Screen Recording permission. Reading text from a screen image is approximate, so the popup always asks the customer to confirm.
+- Product images are emoji illustrations on neutral grey tiles. The design brief asks for real product photography; that
+  needs licensed photos for the 52 catalogue products, which the project doesn't have yet.
+- The desktop app shows the website from a locally running frontend (:3000); it does not bundle the website.
+- The desktop assistant reads the primary display only (no single-window choice yet), and saves cart and order screens
+  automatically by default (each with Undo). Switch that off in the panel to confirm every save.
+- The Windows builds were produced on macOS and haven't been run on a Windows PC.
+- The landing video is 6.1 MB on desktop and 2.5 MB on phones, loaded up front so scrolling can seek instantly. On slow
+  connections the opening frame (`hero-poster.jpg`) shows until the video is ready.
+- Demo sign-in is a picker for seeded accounts, not real authentication.
+- Without `GEMINI_API_KEY`, insights are deterministic templates (the UI says so).
+- The self-hosted Flagsmith free plan allows one project, so the bootstrap reuses and renames the existing project and
+  creates a separate `ShopWise Development` environment.
+- Flagsmith's `mean` metric over `order_value` averages across all enrolled customers (non-buyers count as ₹0). The admin
+  dashboard labels it "order value per enrolled customer" and shows true average order value from ShopWise's event copy.

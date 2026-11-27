@@ -1,0 +1,5 @@
+node_modules/
+dist/
+
+# local code-signing identity (keeps macOS Screen Recording permission across rebuilds)
+.signing/

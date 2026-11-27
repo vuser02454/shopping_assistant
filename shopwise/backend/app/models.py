@@ -1,0 +1,335 @@
+"""ShopWise AI database schema.
+
+Actual purchases (`purchase_history`) are stored separately from predictions
+(`budget_predictions`, `predicted_shopping_items`) and from browsing activity
+(`customer_activity_events`). Every visitor maps to a `customers` row: demo
+accounts sign in with a persistent ID, anonymous visitors get an anonymous
+customer bound to their session.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime, timezone
+from decimal import Decimal
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+
+EVENT_TYPES = (
+    "view", "search", "category_view", "click", "add_to_cart", "remove_from_cart",
+    "wishlist", "purchase", "dwell", "skip", "impression",
+)
+CLASSIFICATIONS = ("confirmed", "likely", "uncertain", "one_time")
+EVENT_TYPE_CHECK = "event_type IN (" + ", ".join(f"'{t}'" for t in EVENT_TYPES) + ")"
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex
+
+
+class ProductCategory(Base):
+    __tablename__ = "product_categories"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    group: Mapped[str] = mapped_column(String(64))  # Groceries, Fitness, Electronics, Gaming, Personal Care...
+    related: Mapped[list] = mapped_column(JSON, default=list)  # related category slugs
+
+
+class Product(Base):
+    __tablename__ = "products"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sku: Mapped[str] = mapped_column(String(64), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    brand: Mapped[str] = mapped_column(String(120))
+    category_id: Mapped[int] = mapped_column(ForeignKey("product_categories.id"), index=True)
+    price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    unit: Mapped[str] = mapped_column(String(40))
+    tags: Mapped[list] = mapped_column(JSON, default=list)
+    rating: Mapped[float] = mapped_column(Float)
+    rating_count: Mapped[int] = mapped_column(Integer, default=0)
+    units_sold: Mapped[int] = mapped_column(Integer, default=0)
+    image: Mapped[str] = mapped_column(String(300))
+    is_consumable: Mapped[bool] = mapped_column(Boolean, default=False)
+    category: Mapped[ProductCategory] = relationship(lazy="joined")
+    __table_args__ = (
+        CheckConstraint("price >= 0"),
+        CheckConstraint("rating >= 0 AND rating <= 5"),
+        CheckConstraint("units_sold >= 0"),
+    )
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    kind: Mapped[str] = mapped_column(String(16))
+    display_name: Mapped[str] = mapped_column(String(120), default="Guest")
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)  # seeded demo account
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, index=True)  # traffic simulator
+    personalization_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    __table_args__ = (
+        CheckConstraint("kind IN ('registered','anonymous')"),
+    )
+
+
+class CustomerSession(Base):
+    __tablename__ = "customer_sessions"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ActivityEvent(Base):
+    __tablename__ = "customer_activity_events"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"))
+    session_id: Mapped[str | None] = mapped_column(String(64))
+    event_type: Mapped[str] = mapped_column(
+        String(24))
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("product_categories.id"))
+    query: Mapped[str | None] = mapped_column(String(200))
+    dwell_seconds: Mapped[float | None] = mapped_column(Float)
+    source: Mapped[str | None] = mapped_column(String(32))  # catalog | search | recommendation | cart
+    attributes: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    __table_args__ = (
+        CheckConstraint(EVENT_TYPE_CHECK),
+        Index("ix_events_customer_time", "customer_id", "created_at"),)
+
+
+class InterestProfile(Base):
+    __tablename__ = "customer_interest_profiles"
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), primary_key=True)
+    profile: Mapped[dict] = mapped_column(JSON)
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
+    source: Mapped[str | None] = mapped_column(String(32))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    product: Mapped[Product] = relationship(lazy="joined")
+    __table_args__ = (
+        CheckConstraint("quantity > 0"),
+        UniqueConstraint("customer_id", "product_id"),)
+
+
+class WishlistItem(Base):
+    __tablename__ = "wishlist_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    product: Mapped[Product] = relationship(lazy="joined")
+    __table_args__ = (UniqueConstraint("customer_id", "product_id"),)
+
+
+class Purchase(Base):
+    """A completed purchase line. Written by ShopWise checkouts, by purchases made elsewhere that the customer
+    confirmed in the screen assistant (source 'screen'), or by labelled seed/simulation data."""
+
+    __tablename__ = "purchase_history"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"))
+    order_id: Mapped[str] = mapped_column(String(32), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    quantity: Mapped[int] = mapped_column(Integer)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    purchased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    source: Mapped[str] = mapped_column(
+        String(16), default="checkout"
+    )
+    product: Mapped[Product] = relationship(lazy="joined")
+    __table_args__ = (
+        CheckConstraint("quantity > 0"),
+        CheckConstraint("unit_price >= 0"),
+        CheckConstraint("source IN ('checkout','seed_demo','simulated','screen')"),
+        Index("ix_purchases_customer_time", "customer_id", "purchased_at"),)
+
+
+class RecurringPattern(Base):
+    __tablename__ = "recurring_purchase_patterns"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    classification: Mapped[str] = mapped_column(String(16))
+    purchase_count: Mapped[int] = mapped_column(Integer)
+    median_interval_days: Mapped[float | None] = mapped_column(Float)
+    interval_cv: Mapped[float | None] = mapped_column(Float)
+    median_quantity: Mapped[float] = mapped_column(Float)
+    last_purchased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    next_expected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confidence: Mapped[float] = mapped_column(Float)
+    evidence: Mapped[dict] = mapped_column(JSON)
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    product: Mapped[Product] = relationship(lazy="joined")
+    __table_args__ = (UniqueConstraint("customer_id", "product_id"),)
+
+
+class BudgetPrediction(Base):
+    __tablename__ = "budget_predictions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(
+        String(16), default="running"
+    )
+    current_step: Mapped[str | None] = mapped_column(String(64))
+    steps: Mapped[list] = mapped_column(JSON, default=list)  # [{key,label,started_at,finished_at,detail}]
+    month: Mapped[date] = mapped_column(Date)  # first day of the forecast month
+    total_predicted: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    actual_last_month: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    category_totals: Mapped[dict] = mapped_column(JSON, default=dict)
+    facts: Mapped[dict] = mapped_column(JSON, default=dict)
+    insights: Mapped[list] = mapped_column(JSON, default=list)
+    insight_source: Mapped[str | None] = mapped_column(String(16))  # gemini | template
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    items: Mapped[list[PredictedItem]] = relationship(
+        back_populates="prediction", cascade="all, delete-orphan", order_by="PredictedItem.id"
+    )
+    __table_args__ = (
+        CheckConstraint("status IN ('running','completed','failed')"),
+    )
+
+
+class PredictedItem(Base):
+    __tablename__ = "predicted_shopping_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    prediction_id: Mapped[str] = mapped_column(ForeignKey("budget_predictions.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    classification: Mapped[str] = mapped_column(String(16))
+    expected_quantity: Mapped[float] = mapped_column(Float)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    price_source: Mapped[str] = mapped_column(String(16))  # last_paid | catalog | estimate
+    estimated_cost: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    expected_dates: Mapped[list] = mapped_column(JSON, default=list)
+    confidence: Mapped[float] = mapped_column(Float)
+    included: Mapped[bool] = mapped_column(Boolean, default=True)
+    evidence: Mapped[dict] = mapped_column(JSON, default=dict)
+    savings: Mapped[dict | None] = mapped_column(JSON)
+    prediction: Mapped[BudgetPrediction] = relationship(back_populates="items")
+    product: Mapped[Product] = relationship(lazy="joined")
+
+
+class BudgetPreference(Base):
+    __tablename__ = "customer_budget_preferences"
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), primary_key=True)
+    monthly_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    category_limits: Mapped[dict] = mapped_column(JSON, default=dict)  # {group: amount}
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    __table_args__ = (
+        CheckConstraint("monthly_budget >= 0"),
+    )
+
+
+class ShoppingPlan(Base):
+    __tablename__ = "shopping_plans"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    prediction_id: Mapped[str | None] = mapped_column(ForeignKey("budget_predictions.id", ondelete="SET NULL"))
+    month: Mapped[date] = mapped_column(Date)
+    budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    items: Mapped[list[ShoppingPlanItem]] = relationship(
+        back_populates="plan", cascade="all, delete-orphan", order_by="ShoppingPlanItem.id"
+    )
+    __table_args__ = (UniqueConstraint("customer_id", "month"),)
+
+
+class ShoppingPlanItem(Base):
+    __tablename__ = "shopping_plan_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plan_id: Mapped[str] = mapped_column(ForeignKey("shopping_plans.id", ondelete="CASCADE"), index=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    category_group: Mapped[str] = mapped_column(String(64))
+    quantity: Mapped[float] = mapped_column(Float)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    price_is_estimate: Mapped[bool] = mapped_column(Boolean, default=False)
+    source: Mapped[str] = mapped_column(String(16))  # predicted | manual
+    plan: Mapped[ShoppingPlan] = relationship(back_populates="items")
+    __table_args__ = (
+        CheckConstraint("quantity > 0"),
+        CheckConstraint("unit_price >= 0"),
+    )
+
+
+class RecommendationLog(Base):
+    __tablename__ = "recommendation_logs"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    variant: Mapped[str] = mapped_column(String(32))  # traditional | personalized
+    strategy: Mapped[str] = mapped_column(String(32))  # popular | personalized | cold_start | opted_out
+    product_ids: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class ExperimentEvent(Base):
+    """Local copy of every event sent to Flagsmith, for audit and the admin dashboard."""
+
+    __tablename__ = "experiment_events"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    identifier: Mapped[str] = mapped_column(String(64))
+    variant: Mapped[str] = mapped_column(String(32))
+    event_name: Mapped[str] = mapped_column(String(64))
+    value: Mapped[float | None] = mapped_column(Float)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    sent_to_flagsmith: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class ScreenDetection(Base):
+    """Product details the customer confirmed after the on-screen assistant spotted them.
+    Only confirmed text is stored; screenshots never leave the browser."""
+
+    __tablename__ = "screen_detections"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    action: Mapped[str] = mapped_column(String(16), default="viewed")  # viewed | added_to_cart | bought
+    detected_name: Mapped[str] = mapped_column(String(200))
+    detected_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str | None] = mapped_column(String(8))
+    site: Mapped[str | None] = mapped_column(String(120))
+    keywords: Mapped[list] = mapped_column(JSON, default=list)
+    matched_product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("product_categories.id"))
+    match_score: Mapped[float] = mapped_column(Float, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    matched_product: Mapped[Product | None] = relationship(lazy="joined")
+    purchase_id: Mapped[int | None] = mapped_column(ForeignKey("purchase_history.id", ondelete="SET NULL"))
+    __table_args__ = (
+        CheckConstraint("detected_price IS NULL OR detected_price >= 0"),
+        CheckConstraint("action IN ('viewed','added_to_cart','bought')", name="ck_screen_detections_action"),
+    )

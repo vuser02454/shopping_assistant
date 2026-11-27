@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>ShopWise Assistant</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  html, body { background: transparent; height: 100%; overflow: hidden; }
+  .shell { height: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow .3s ease, border-color .3s ease; }
+  .shell.active { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); animation: pulse 1.4s ease-out 2; }
+  @keyframes pulse { 0% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 0 rgba(127,127,127,.45); } 100% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 14px rgba(127,127,127,0); } }
+  header { -webkit-app-region: drag; padding: 14px 16px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+  header button { -webkit-app-region: no-drag; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .title { font-weight: 700; font-size: 14px; }
+  main { flex: 1; overflow-y: auto; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border-radius: 12px; padding: 4px; }
+  .seg button { border-radius: 9px; background: transparent; color: var(--ink-2); padding: 8px; }
+  .seg button[aria-pressed="true"].cart { background: var(--ink); color: var(--bg); }
+  .seg button[aria-pressed="true"].bought { background: var(--ink); color: var(--bg); }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; background: var(--surface-2); color: var(--ink-2); padding: 6px; font-size: 12px; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  ul.list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 190px; overflow-y: auto; }
+  ul.list li { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 6px 8px; border-radius: 8px; background: var(--surface-2); }
+  footer { border-top: 1px solid var(--line); padding: 10px 16px; display: flex; gap: 8px; align-items: center; }
+  /* collapsed: slim tab on the screen edge */
+  .collapsed { display: none; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 22px; cursor: pointer; padding: 12px 6px; text-align: center; }
+  body.is-collapsed .collapsed { display: flex; }
+  body.is-collapsed .shell { display: none; }
+  .vertical { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 600; color: var(--ink-2); }
+  .live { animation: blink 1.6s infinite; } @keyframes blink { 50% { opacity: .3; } }
+  .error { color: var(--bad); font-size: 12px; }
+</style>
+</head>
+<body class="is-collapsed">
+  <button class="collapsed" id="expand" aria-label="Open ShopWise Assistant">
+    <span class="logo">S</span>
+    <span class="dot live" id="c-dot"></span>
+    <span class="vertical" id="c-status">ShopWise</span>
+  </button>
+
+  <div class="shell" id="shell">
+    <header>
+      <span class="logo">S</span>
+      <div class="grow">
+        <div class="title">ShopWise Assistant</div>
+        <div class="row muted" style="font-size:11px"><span class="dot" id="dot"></span><span id="status">…</span></div>
+      </div>
+      <button class="ghost" id="collapse" aria-label="Collapse panel" title="Collapse">⟩</button>
+    </header>
+
+    <main>
+      <section class="card" id="detection" hidden aria-live="assertive">
+        <p class="chip" id="d-chip"></p>
+        <h2 style="font-size:16px;margin-top:8px" id="d-title"></h2>
+        <p class="muted" style="margin-top:4px" id="d-sub"></p>
+        <div class="seg" style="margin-top:12px" role="group" aria-label="What did you do?">
+          <button class="cart" id="act-cart" aria-pressed="false">🛒 Added to cart</button>
+          <button class="bought" id="act-bought" aria-pressed="false">✓ Bought</button>
+        </div>
+        <div style="display:grid;gap:8px;margin-top:12px">
+          <label>Product name <input id="f-name" placeholder="e.g. Wireless gaming mouse"></label>
+          <div class="row">
+            <label class="grow">Price <input id="f-price" inputmode="decimal" placeholder="optional"></label>
+            <label class="grow">Website <input id="f-site" placeholder="optional"></label>
+          </div>
+          <p class="error" id="f-hint" hidden></p>
+        </div>
+        <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">JSON record</summary><pre id="json"></pre></details>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="ignore">Not now</button>
+          <button class="accent grow" id="save">Save to ShopWise</button>
+        </div>
+        <p class="error" id="d-error" hidden></p>
+      </section>
+
+      <section class="card" id="result" hidden></section>
+
+      <section class="card">
+        <div class="row">
+          <div class="grow">
+            <p style="font-weight:600" id="w-title">Watching</p>
+            <p class="muted" style="font-size:11px" id="w-last"></p>
+          </div>
+          <button class="primary" id="toggle">Pause</button>
+        </div>
+        <label class="row" style="font-size:12px;margin-top:10px;color:var(--ink)"><input id="auto-save" type="checkbox" style="width:auto"> Save cart and order screens automatically</label>
+        <p class="muted" style="font-size:11px;margin-top:6px" id="privacy-note"></p>
+      </section>
+
+      <section class="card">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-cart" aria-selected="true">Added to cart</button>
+          <button role="tab" id="tab-bought" aria-selected="false">Bought</button>
+        </div>
+        <ul class="list" id="list"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <select id="account" aria-label="ShopWise account" class="grow"></select>
+      <button class="ghost" id="open-web" title="Open ShopWise">↗</button>
+      <button class="ghost" id="quit" title="Quit">⏻</button>
+    </footer>
+  </div>
+<script src="panel.js"></script>
+</body>
+</html>
