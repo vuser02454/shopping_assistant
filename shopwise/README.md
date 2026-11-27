@@ -20,21 +20,15 @@ ShopWise AI is an e-commerce demo that:
    AI key (template answers); with `GEMINI_API_KEY` set, Gemini rewords the answer but a rewrite that changes any number is
    rejected.
 
-The landing page (`/`) is **only** the animated story, in six scroll-driven scenes. The app itself lives on separate pages
-reached from the top navigation: **Shop** (`/shop`), **My ShopWise** (`/me`) and **Admin** (`/admin`).
+The landing page (`/`) is **the ShopWise film**: your product video playing full-screen on a loop with its own
+soundtrack, one headline per loop ("Every product you look at, *wherever you shop.*" → "Spotted on your screen, *saved
+only with your OK.*" → "Your interests, *connected in real time.*" → "Next month's needs, *planned and budgeted.*"), and
+**Explore ShopWise AI** (→ `/shop`) / **See my shopping story** (→ `/me`). There is no scroll animation.
 
-1. **Discover**: the ShopWise product video, scrubbed by scroll (forward and backward). Four headlines land with its moments:
-   a phone and products → "Every product you look at, *wherever you shop.*"; a laptop recognising headphones → "Spotted on
-   your screen, *saved only with your OK.*"; products linked in a network → "Your interests, *connected in real time.*";
-   rising bars → "Next month's needs, *planned and budgeted.*"
-2. **Understand**: a live interest profile re-weighing as searches, views and cart signals arrive.
-3. **Detect**: ShopWise Assistant spotting a product on a shared window and asking before saving.
-4. **Predict**: confirmed purchases on a timeline with estimated restock dates (one purchase is never a pattern).
-5. **Plan**: an interactive budget: change quantities, remove items, switch the budget; totals are calculated live.
-6. **Save**: "Shop smarter. Spend wiser." and **Explore ShopWise AI**, which opens `/shop`.
-
-Scenes 2–5 use an illustrative example, labelled on screen; a customer's real data lives in `/me`. With *reduce motion*
-switched on, every scene shows its finished state and the video becomes a still frame.
+Sound: browsers only autoplay muted video, so on the website the soundtrack starts with one click on **🔊 Sound on**;
+the desktop app plays it straight away. With *reduce motion* switched on, nothing plays: a still frame with all four
+lines. The app itself lives on separate pages reached from the top navigation: **Shop** (`/shop`), **My ShopWise**
+(`/me`) and **Admin** (`/admin`).
 
 The customer dashboard (`/me`) opens with **Shopping activity**, then a scroll-driven story in two chapters:
 **Old Experience** (My Shopping Choices) and **New Experience** (AI Budget Prediction).
@@ -52,17 +46,15 @@ One black-and-white design system across every page and the desktop windows.
 
 - **Type:** **Inter** for all interface text, **Inter Tight** for bold headings, metric titles and every number,
   **Instrument Serif** (`.display`) for large editorial headlines.
-- **Split sections:** white for information, black for statements and highlights, meeting edge to edge. Landing scenes 2–5
-  alternate 40/60 white|black and black|white; `/shop` opens 60/40 black|off-white; `/me` Shopping activity is 50/50;
+- **Split sections:** white for information, black for statements and highlights, meeting edge to edge. `/shop` opens 60/40 black|off-white; `/me` Shopping activity is 50/50;
   `/admin` opens 60/40. On phones the halves stack and keep their own colours.
 - **Headlines cross the split.** Large editorial headlines span the whole composition instead of one column, and turn
   black over the white half and white over the black half mid-sentence. `components/Split.tsx` paints one background for
   the whole composition (`<Split left right at>`); `<CrossHeading>` is a single text layer with `mix-blend-mode: difference`,
   so letters stay aligned and nothing is duplicated or clipped. The headline's supporting paragraph (Inter) sits directly
   under it in the same block and crosses the split the same way; cards stay together on the right below it. Buttons and
-  forms stay on their own half. Keep cross headings over plain background, not over cards. Landing scenes pin to one
-  screen only on screens at least 800px tall (Tailwind `pin:` variant in `globals.css`); shorter screens scroll normally.
-  Used on landing scenes 2–5, the `/shop` opening, `/me` Shopping activity and both `/admin` screens. On phones the halves
+  forms stay on their own half. Keep cross headings over plain background, not over cards.
+  Used on the `/shop` opening, `/me` Shopping activity and both `/admin` screens. On phones the halves
   stack and the headline sits on the first half's colour.
 - **Contrast rules:** cards set their own text colour, so a white card on black stays black text; anything inside `.night` (a black section) switches its
   emphasis, buttons and category ramp to white automatically.
@@ -104,14 +96,14 @@ shopwise/
 │   ├── scripts/            seed.py · bootstrap_flagsmith.py · simulate_traffic.py
 │   └── tests/              engine, API and live Flagsmith tests
 ├── frontend/src/
-│   ├── app/                / (landing story) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
-│   ├── components/         ScrollVideoHero.tsx (scene 1) · LandingStory.tsx (scenes 2–6) · Reveal.tsx (scroll fade-in)
+│   ├── app/                / (landing film) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
+│   ├── components/         LandingVideo.tsx (landing film + headlines + sound) · Reveal.tsx (fade-in on scroll)
 │   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
 │   │                       Split.tsx (split backgrounds + crossing headlines) · ChatPanel.tsx (Ask ShopWise)
 │   │                       AppTheme.tsx · Header.tsx
 │   │                       OldExperience.tsx · NewExperience.tsx
 │   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
-├── frontend/public/media/  hero-app.mp4 (desktop) · hero-app-sm.mp4 (phones) · hero-app-poster.jpg · hero-app-final.jpg
+├── frontend/public/media/  landing.mp4 (desktop) · landing-sm.mp4 (phones), both with sound · hero-app-poster.jpg · hero-app-final.jpg
 ├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
 │   └── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · ui/
 ├── supabase/               accounts + privacy migration (profiles, history, RLS) and its tests; see supabase/README.md
@@ -144,7 +136,7 @@ make backend              # API on http://localhost:8300 (OpenAPI docs at /docs)
 make frontend             # app on http://localhost:3000
 ```
 
-Pages: `/` landing story · `/shop` shop (recommendations, live interest engine, catalogue) · `/me` dashboard
+Pages: `/` landing film · `/shop` shop (recommendations, live interest engine, catalogue) · `/me` dashboard
 (Shopping activity + Old/New chapters) · `/admin` analytics (enter `ADMIN_TOKEN`). The logo goes back to `/`.
 
 `/me` opens with **Shopping activity**: a *Start recording* button (the native assistant in the desktop app, the web
@@ -216,23 +208,21 @@ To stop Flagsmith: `cd ../flagsmith && docker compose down`. To stop the ShopWis
 
 ### Updating the landing video
 
-Source: `../kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` (5 s, 1280×720). The intro is scrubbed by scroll, so every frame
-must be a keyframe (`-g 1`), or seeking stutters. The crop trims the outer edges so the generator's watermark in the
-bottom-right corner doesn't show. Use **new file names** when replacing the video (and update `ScrollVideoHero.tsx`), so
-browsers and the desktop app don't keep a cached copy of the old one.
+Source: `../kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` (5 s, 1280×720, with its soundtrack). The crop trims the outer
+edges so the generator's watermark in the bottom-right corner doesn't show. Use **new file names** when replacing the
+video (and update `LandingVideo.tsx`), so browsers and the desktop app don't keep a cached copy of the old one.
 
 ```bash
 SRC=../kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4
 CROP="crop=iw*0.84:ih*0.84:iw*0.08:ih*0.04"
 cd frontend/public/media
-ffmpeg -i ../../../$SRC -an -vf "$CROP,scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 21 -g 1 -pix_fmt yuv420p -movflags +faststart hero-app.mp4
-ffmpeg -i ../../../$SRC -an -vf "$CROP,scale=960:-2:flags=lanczos"  -c:v libx264 -preset slow -crf 24 -g 1 -pix_fmt yuv420p -movflags +faststart hero-app-sm.mp4
-ffmpeg -ss 0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-poster.jpg      # opening frame
+ffmpeg -i ../../../$SRC -vf "$CROP,scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart landing.mp4
+ffmpeg -i ../../../$SRC -vf "$CROP,scale=960:-2:flags=lanczos"  -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -c:a aac -b:a 96k  -movflags +faststart landing-sm.mp4
+ffmpeg -ss 0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-poster.jpg      # shown while loading
 ffmpeg -sseof -0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-final.jpg   # reduce-motion still
 ```
 
-Timing lives at the top of `ScrollVideoHero.tsx`: `START_AT` (seconds skipped at the start), `BEATS` (when each headline
-shows, as a share of the scroll) and `VIDEO_END`. The section height (`h-[400vh]`) sets how long the intro scrolls.
+The headlines are the `LINES` list at the top of `LandingVideo.tsx`; one is shown per loop of the clip.
 
 ## Troubleshooting
 
@@ -243,7 +233,7 @@ shows, as a share of the scroll) and `VIDEO_END`. The section height (`h-[400vh]
 | Backend logs a connection error mentioning port 5434 | Docker Desktop closed, so Postgres on :5434 is down | `open -a Docker`, then `make db-up` |
 | `failed to connect to the docker API ... docker.sock` | Docker Desktop not running | `open -a Docker` |
 | Shop shows "Flagsmith not configured" next to the experiment variation | Flagsmith not running on :8000, or keys missing from `backend/.env.local` | `make flagsmith-up`; if keys are missing, `make bootstrap` |
-| Landing video looks choppy when scrolling | Video re-encoded without all-keyframes | Re-encode with `-g 1` (see *Updating the landing video*) |
+| Landing film plays without sound in the browser | Browsers block autoplaying sound | Click **🔊 Sound on** (the desktop app plays sound straight away) |
 | Style changes (colours, fonts) don't show up | The dev server sometimes stops rebuilding `globals.css` (seen four times; likely the custom `@tailwindcss/turbopack` loader in `next.config.ts`) | Stop and rerun `make frontend`, then hard-reload the tab (Cmd+Shift+R) |
 | Opening the desktop app goes straight to "read my screen" set-up instead of the website | It is an old build from before the website window | Rebuild (`cd desktop && npm run dist:mac`) and replace the copy you open |
 | Desktop app shows "Can't reach the ShopWise website" | Frontend not running on :3000 | `make frontend`, then **Try again** |
@@ -299,8 +289,8 @@ supabase/tests/run.sh      # 45 SQL checks: Supabase migrations, RLS between cus
 - Screen activity is classified with keyword rules on OCR text; the screen-recording dataset has no labels yet, so no
   trained model is used (see the ML pipeline once it is added).
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
-- The landing video is 2.5 MB on desktop and 1.2 MB on phones, loaded up front so scrolling can seek instantly. On slow
-  connections the opening frame (`hero-app-poster.jpg`) shows until the video is ready.
+- The landing film is 1.2 MB on desktop and 0.6 MB on phones; on slow connections the opening frame
+  (`hero-app-poster.jpg`) shows until it is ready. Its soundtrack is the 5-second one generated with the clip, looping.
 - Demo sign-in is a picker for seeded accounts, not real authentication.
 - Without `GEMINI_API_KEY`, insights are deterministic templates (the UI says so).
 - The self-hosted Flagsmith free plan allows one project, so the bootstrap reuses and renames the existing project and

@@ -2,7 +2,7 @@
 
 **Understand your interests. Predict your needs. Plan your budget.**
 
-ShopWise AI is a shopping-intelligence demo: a web app with a scroll-driven landing story, a shop, a customer dashboard
+ShopWise AI is a shopping-intelligence demo: a web app with a landing film (video, headlines and soundtrack), a shop, a customer dashboard
 and admin analytics, plus a desktop app (macOS and Windows) that opens the website and can record shopping on other sites
 from your screen, on your device, only when you start it. An **Ask ShopWise** chat on every page answers questions
 from your own shopping data.
@@ -15,7 +15,7 @@ from your own shopping data.
 |---|---|
 | [`shopwise/`](shopwise/) | The application: `frontend/` (Next.js 16), `backend/` (FastAPI + PostgreSQL), `desktop/` (Electron), `docs/`, `Makefile` |
 | `flagsmith/` | Self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith) as a git submodule (pinned version), used for the A/B experiment |
-| `kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` | Source video for the landing page intro (re-encoded into `shopwise/frontend/public/media/`) |
+| `kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` | Source video for the landing film, with its soundtrack (re-encoded into `shopwise/frontend/public/media/`) |
 | `shopping_trends.csv` | Kaggle "Customer Purchase Behavior" dataset (3,900 rows), kept for the planned ML work |
 | `archive/` | Archived earlier project (ShipSafe AI); parts of its Flagsmith client are reused |
 
@@ -33,7 +33,7 @@ make frontend     # web → http://localhost:3000
 cd desktop && npm start                                    # optional: the desktop app
 ```
 
-Pages: `/` landing story · `/shop` · `/me` (dashboard and Shopping activity) · `/admin`.
+Pages: `/` landing film · `/shop` · `/me` (dashboard and Shopping activity) · `/admin`.
 
 ## Design
 

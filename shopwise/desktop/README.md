@@ -1,7 +1,7 @@
 # ShopWise AI desktop app (macOS and Windows)
 
 The app opens the **ShopWise website** in its own window: a short welcome screen ("Your shopping intelligence starts
-here."), then the landing story, shop and dashboard, the same as in a browser. The **screen assistant** is an extra feature
+here."), then the landing film (playing with its soundtrack), shop and dashboard, the same as in a browser. The **screen assistant** is an extra feature
 inside it. Start it from the website (**My ShopWise → Shopping activity → Start recording**, or the *Start shopping
 assistant* button); everything it records is listed in that same section under **Interested**, **Added to cart** and
 **Bought**, with Undo. It saves to the same session and customer as the website on screen.

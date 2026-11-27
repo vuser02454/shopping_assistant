@@ -160,7 +160,9 @@ async function loadWebsite(pathname = "/") {
 function createMain() {
   mainWin = new BrowserWindow({
     width: 1320, height: 860, minWidth: 380, minHeight: 560, title: "ShopWise AI", backgroundColor: "#0b0c10", show: false,
-    webPreferences: { preload: path.join(__dirname, "web-preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true },
+    // The landing film plays with its soundtrack straight away in the app (browsers need a click first).
+    webPreferences: { preload: path.join(__dirname, "web-preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true,
+                      autoplayPolicy: "no-user-gesture-required" },
   });
   const wc = mainWin.webContents;
   // Only the ShopWise site (and the local splash) may load here; everything else opens in the browser.
