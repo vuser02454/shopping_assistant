@@ -13,6 +13,8 @@ export DATABASE_URL="postgresql+psycopg://shopwise:shopwise@localhost:5434/$DB"
 export PGOPTIONS='-c client_min_messages=warning'   # hide "already exists, skipping" notices, keep errors
 psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/20261128120000_accounts_privacy.sql
 psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/20261128120000_accounts_privacy.sql   # re-run is safe
+psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/20261128130000_screen_activity.sql
+psql -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/20261128130000_screen_activity.sql   # re-run is safe
 unset PGOPTIONS
 psql -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/rls_test.sql 2>&1 | sed -n 's/.*NOTICE:  //p; /ERROR/p; /ALL CHECKS PASSED/p'
 test "${PIPESTATUS[0]}" = 0   # fail the script if any check failed

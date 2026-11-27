@@ -7,6 +7,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { PendingCard, type Detection as ScreenDetection } from "@/components/screen/ScreenDashboard";
 import { useShop } from "@/components/ShopProvider";
 import { CrossHeading, Split, SplitCell } from "@/components/Split";
 import { api, inr } from "@/lib/api";
@@ -14,10 +16,8 @@ import { useDesktopAssistant } from "@/lib/desktop";
 import { EASE_OUT } from "@/lib/motion";
 
 type Action = "viewed" | "added_to_cart" | "bought";
-type Detection = {
-  id: number; action: Action; detected_name: string; detected_price: string | null; currency: string | null;
-  site: string | null; created_at: string; matched_product: { name: string } | null;
-};
+// The shared screen-activity record, plus the catalogue match this page shows.
+type Detection = ScreenDetection & { matched_product: { name: string } | null };
 
 const COLUMNS: { action: Action; title: string; empty: string }[] = [
   { action: "viewed", title: "Interested", empty: "Products you looked at and chose to save." },
@@ -55,7 +55,9 @@ export default function ShoppingActivity() {
   const paused = !!s?.panelOpen && !recording;
   const start = () => (desktop ? desktop.start() : window.dispatchEvent(new Event(OPEN_WEB_ASSISTANT)));
 
-  const count = (a: Action) => (items ?? []).filter((d) => d.action === a).length;
+  const shown = (d: Detection) => d.status !== "rejected" && d.status !== "pending_confirmation";
+  const count = (a: Action) => (items ?? []).filter((d) => d.action === a && shown(d)).length;
+  const pending = (items ?? []).filter((d) => d.status === "pending_confirmation");
 
   return (
     <section id="activity" className="scroll-mt-32">
@@ -102,9 +104,18 @@ export default function ShoppingActivity() {
       </Split>
 
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:pl-48">
+      {!!pending.length && (
+        <div className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Waiting for your confirmation</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">{pending.map((d) => <PendingCard key={d.id} d={d} onDone={bump} />)}</div>
+        </div>
+      )}
+      <div className="mb-4 flex justify-end">
+        <Link href="/dashboard" className="text-sm underline-offset-4 hover:underline">Open the screen-activity dashboard: cart, purchases, recurring payments and expenses →</Link>
+      </div>
       <div className="grid gap-4 md:grid-cols-3">
         {COLUMNS.map((c) => {
-          const list = (items ?? []).filter((d) => d.action === c.action);
+          const list = (items ?? []).filter((d) => d.action === c.action && shown(d));
           return (
             <div key={c.action} className="card flex min-h-48 flex-col p-5">
               <div className="flex items-baseline justify-between">

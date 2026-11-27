@@ -60,11 +60,14 @@ const state = {
   expanded: false,
   apiOk: null,
   customerName: null,
+  pending: null,    // a purchase/payment waiting for the customer's confirmation
+  overview: null,   // GET /screen/overview (month spending, pending, recurring to review, recent activity)
 };
 let mainWin = null;
 let onboarding = null;
 let panel = null;
 let ticker = null;
+let overviewTicker = null;
 let busy = false;
 let lastSig = null;
 let lastViewed = null; // { product, site, at }: the product page on screen most recently
@@ -249,12 +252,27 @@ function remember(record) {
   if (record.product.name) lastViewed = { product: { ...record.product }, site: record.site, at: Date.now() };
 }
 
+const SAVED_AS = {
+  viewed: "Viewed", added_to_cart: "Added to cart", removed_from_cart: "Removed from cart", wishlisted: "Wishlist",
+  checkout_started: "Checkout started", bought: "Bought", subscription: "Subscription", payment: "Payment",
+};
+
 async function handle(found) {
+  if (found.action === "sensitive") {
+    // Card, OTP, password or banking screen: nothing from it is kept, not even as context for the next screen.
+    lastViewed = null;
+    setStatus("Payment or sign-in screen: not read, nothing saved");
+    return;
+  }
   if (found.action === "needs_choice") {
-    // A product page is not an action yet: remember it and wait for the cart or order screen.
+    // A product page is not a purchase: remember it for the cart/order screen and record it as "viewed".
     remember(found);
-    if (!settings.autoSave) return maybeAsk(found);
-    setStatus(found.product.name ? `Seen: ${found.product.name}` : "Watching: product page on screen");
+    const key = snoozeKey({ ...found, action: "viewed" });
+    if (settings.autoSave && found.product.name && (snoozed.get(key) ?? 0) <= Date.now()) {
+      await autoSave({ ...found, action: "viewed" }, { quiet: true });
+    } else {
+      setStatus(found.product.name ? `Seen: ${found.product.name}` : "Watching: product page on screen");
+    }
     return;
   }
   const record = withViewedProduct(found);
@@ -268,14 +286,29 @@ function maybeAsk(record) {
   else activate(record);
 }
 
-async function autoSave(record) {
+async function autoSave(record, { quiet = false } = {}) {
   const key = snoozeKey(record);
   try {
-    const body = toApiBody(record);
+    // "auto": the server confirms a purchase only with an order reference read with high confidence;
+    // otherwise it is kept as pending and the customer is asked.
+    const body = toApiBody(record, { confirmation: "auto" });
     const result = await apiFetch("/screen-detections", { method: "POST", body: JSON.stringify(body) });
-    snoozed.set(key, Date.now() + SAVED_SNOOZE_MS);
+    snoozed.set(key, Date.now() + (record.action === "viewed" ? VIEW_MEMORY_MS : SAVED_SNOOZE_MS));
     remember(record);
-    const where = record.action === "bought" ? "Bought" : "Added to cart";
+    refreshOverview();
+    if (result.requires_confirmation && !result.duplicate) {
+      state.pending = result;
+      setExpanded(true);
+      if (panel) panel.showInactive();
+      if (Notification.isSupported()) {
+        new Notification({ title: "ShopWise: did you buy this?", silent: true,
+          body: `${body.name}${body.price ? ` · ${body.currency ?? ""} ${body.price}` : ""}. Confirm in the panel.` }).show();
+      }
+      setStatus(`Waiting for your confirmation: ${body.name}`);
+      return;
+    }
+    if (quiet) { setStatus(result.duplicate ? `Seen: ${body.name}` : `Viewed: ${body.name}`); return; }
+    const where = SAVED_AS[record.action] ?? "ShopWise";
     state.lastResult = { ...result, sent: body, record, auto: true, undone: false, at: new Date().toISOString() };
     if (!result.duplicate) {
       setExpanded(true);
@@ -348,12 +381,16 @@ async function startWatching() {
   lastSig = null;
   clearInterval(ticker);
   ticker = setInterval(scan, SCAN_MS);
+  clearInterval(overviewTicker);
+  overviewTicker = setInterval(refreshOverview, 15000); // stays in step with changes made on the website
+  refreshOverview();
   setStatus("Watching for buy / add to cart…");
   scan();
 }
 function stopWatching() {
   state.running = false;
   clearInterval(ticker);
+  clearInterval(overviewTicker);
   ticker = null;
   setStatus("Paused");
 }
@@ -416,7 +453,44 @@ ipcMain.handle("settings:auto-save", (_e, v) => {
   saveSettings();
   broadcast();
 });
-ipcMain.handle("detections:list", (_e, action) => apiFetch(`/screen-detections?action=${encodeURIComponent(action)}&limit=30`));
+const LIST_ACTIONS = new Set(["viewed", "added_to_cart", "removed_from_cart", "wishlisted", "checkout_started", "bought", "subscription", "payment"]);
+ipcMain.handle("detections:list", (_e, action) => {
+  const q = new URLSearchParams({ limit: "30" });
+  if (LIST_ACTIONS.has(action)) q.set("action", action);
+  return apiFetch(`/screen-detections?${q}`);
+});
+
+// Confirmation cards, monthly summary and recurring payments (screen activity).
+async function refreshOverview() {
+  try {
+    state.overview = await apiFetch("/screen/overview");
+    if (state.pending && !state.overview.pending_confirmations.some((p) => p.id === state.pending.id)) state.pending = null;
+    if (!state.pending && state.overview.pending_confirmations.length) state.pending = state.overview.pending_confirmations[0];
+    broadcast();
+  } catch { /* backend down: the panel keeps its last overview */ }
+}
+const DECISIONS = new Set(["confirm_purchase", "added_to_cart", "not_purchased", "ignore"]);
+ipcMain.handle("detection:resolve", async (_e, id, decision, price) => {
+  if (!Number.isInteger(id) || !DECISIONS.has(decision)) throw new Error("Invalid choice");
+  const body = { decision };
+  if (price != null && /^\d+(\.\d{1,2})?$/.test(String(price))) body.price = String(price);
+  await apiFetch(`/screen-detections/${id}/resolve`, { method: "POST", body: JSON.stringify(body) });
+  state.pending = null;
+  setStatus(decision === "confirm_purchase" ? "Purchase confirmed" : decision === "added_to_cart" ? "Saved as added to cart" : "Not counted as a purchase");
+  await refreshOverview();
+});
+ipcMain.handle("recurring:decide", async (_e, id, decision) => {
+  if (!Number.isInteger(id) || !["confirmed", "dismissed"].includes(decision)) throw new Error("Invalid choice");
+  await apiFetch(`/screen/recurring/${id}`, { method: "POST", body: JSON.stringify({ decision }) });
+  await refreshOverview();
+});
+ipcMain.handle("overview:refresh", () => refreshOverview());
+ipcMain.handle("app:open-dashboard", (_e, section) => {
+  const path = ["", "activity", "cart", "purchases", "recurring", "expenses"].includes(section) ? `/dashboard${section ? "/" + section : ""}` : "/dashboard";
+  if (!mainWin) createMain();
+  mainWin.show(); mainWin.focus();
+  return loadWebsite(path);
+});
 ipcMain.handle("customers:demo", () => apiFetch("/demo/customers"));
 ipcMain.handle("customers:set", async (_e, id) => {
   settings.customerId = id || null;

@@ -151,6 +151,31 @@ Pages: `/` landing story · `/shop` shop (recommendations, live interest engine,
 screen assistant in a browser), *Recording · Pause · Stop* while it runs, and everything recorded so far under
 **Interested**, **Added to cart** and **Bought** (name, price, site, time), each with Undo. It refreshes as new items are saved.
 
+### Screen activity (screen recording → dashboard)
+
+The screen assistant (desktop app or browser) classifies what it reads into **viewed, added to cart, removed from cart,
+wishlisted, checkout started, purchase, subscription or payment**, and the website shows it at **`/dashboard`**
+(overview, activity, cart, purchases, recurring, expenses; linked from My ShopWise → Shopping activity). Pages refresh
+every 10 seconds, so a desktop detection appears without reloading.
+
+Rules (enforced in `backend/app/engines/screen_activity.py`):
+- A product page, cart or checkout is **never** a purchase, and a displayed price is not proof of payment.
+- A purchase/payment saved automatically is **confirmed** only when an order or transaction reference was read with
+  high confidence (≥ 0.85); otherwise it is **pending** and shown as a *Did you purchase this item?* card
+  (Confirm purchase · Added to cart · Not purchased · Ignore). Pending, cancelled and refunded payments never count.
+- Card, CVV, OTP, UPI PIN, net-banking and password screens are **skipped**: nothing on them is read or saved.
+- The same screen captured again (same product, action and site; or the same order reference) is one event.
+- Recurring payments are found in **confirmed** payments only (`engines/recurring_expenses.py`): 1 payment is never
+  recurring, 2 one billing interval apart are *possible*, 3+ at a steady interval are *likely*; each comes with its
+  evidence, and the next date is last payment + interval (never invented; flagged if the payment seems to have stopped).
+- Expenses (`engines/expenses.py`) count confirmed payments only, per currency (currencies are never added together);
+  recurring commitments, upcoming payments, carts and wishlists are shown separately as forecasts.
+
+Data lives in `screen_detections` (activity log, with confirmation status and confidences), `screen_transactions`
+(money that moved) and `recurring_expenses`; the shop's own cart, wishlist and purchase tables are untouched.
+API: `docs/API.md` → *Screen activity*. "ML-assisted" here means deterministic, documented scoring: there is no labelled
+data yet to train a model on.
+
 ### Desktop app
 
 Needs the frontend (:3000) and backend (:8300) running.
@@ -230,9 +255,10 @@ Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers fo
 ## Tests
 
 ```bash
-make test                  # 70 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
+make test                  # 93 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
 make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
-cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, real OCR on screenshots (not part of make test)
+cd desktop && npm test     # 25 desktop tests: detection rules, sensitive-screen guard, purchase flow, real OCR (not part of make test)
+supabase/tests/run.sh      # 45 SQL checks: Supabase migrations, RLS between customers, history triggers
 ```
 
 ## Accuracy and honesty rules (enforced in code)
@@ -268,8 +294,10 @@ cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, r
 - Product images are emoji illustrations on neutral grey tiles. The design brief asks for real product photography; that
   needs licensed photos for the 52 catalogue products, which the project doesn't have yet.
 - The desktop app shows the website from a locally running frontend (:3000); it does not bundle the website.
-- The desktop assistant reads the primary display only (no single-window choice yet), and saves cart and order screens
-  automatically by default (each with Undo). Switch that off in the panel to confirm every save.
+- The desktop assistant reads the primary display only (no single-window choice yet). It saves shopping activity
+  automatically by default (each with Undo); purchases still wait for confirmation unless an order number is read.
+- Screen activity is classified with keyword rules on OCR text; the screen-recording dataset has no labels yet, so no
+  trained model is used (see the ML pipeline once it is added).
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
 - The landing video is 2.5 MB on desktop and 1.2 MB on phones, loaded up front so scrolling can seek instantly. On slow
   connections the opening frame (`hero-app-poster.jpg`) shows until the video is ready.

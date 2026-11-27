@@ -48,6 +48,33 @@ When `source` is `recommendation` and `variant` is set, the API sends `recommend
 | POST | `/screen-detections` | `{name (2–200 chars), price?, currency?, site?, keywords[] (≤20), action: viewed\|added_to_cart\|bought}`. `bought` + a catalogue match scoring ≥0.75 also writes a `purchase_history` row with source `screen` (`recorded_as_purchase: true`). Text only; images are never accepted. Matches the catalogue by token overlap; records a `view` (matched product) or `category_view` (matched category) with source `screen`. Returns `matched_product`, `category`, `similar`, `price_comparison`. 409 when personalisation is off |
 | GET | `/screen-detections?action=&limit=` | The customer's recent confirmed detections, optionally one category (`added_to_cart`, `bought`) |
 
+## Screen activity
+
+`POST /screen-detections` also accepts `action` = `viewed | added_to_cart | removed_from_cart | wishlisted |
+checkout_started | bought | subscription | payment`, plus `confirmation` (`user` default, or `auto` from the desktop
+assistant), `merchant`, `brand`, `quantity` (1–99), `product_url`, `order_reference`, `detection_confidence`,
+`extraction_confidence`, `source`. Response adds `status` (`recorded | pending_confirmation | confirmed | rejected`) and
+`requires_confirmation`. With `confirmation: auto`, a purchase/payment is confirmed only with an `order_reference` and
+`detection_confidence ≥ 0.85`; otherwise it is pending. Duplicates (same product/action/site in the window, or the same
+order reference) return the existing record with `duplicate: true`.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/screen-detections?action=&status=&before_id=&limit=` | Activity log, newest first; `before_id` pages back |
+| POST | `/screen-detections/{id}/resolve` | `{decision: confirm_purchase\|added_to_cart\|not_purchased\|ignore, price?, quantity?}` |
+| PATCH | `/screen-detections/{id}` | Correct `name`, `price`, `quantity`, `merchant`, `currency` |
+| DELETE | `/screen-detections/{id}` | Delete (also its ledger row, purchase line and interest event) |
+| GET | `/screen/overview` | Month figures, pending confirmations, recurring to review, recent activity, `latest_detection_id` |
+| GET | `/screen/cart` · `/screen/wishlist` | Screen cart (ACTIVE / REMOVED / PURCHASED / EXPIRED) and wishlist |
+| GET | `/screen/transactions?kind=&before_id=&limit=` | Ledger: purchases, subscriptions, payments with status |
+| POST | `/screen/transactions/{id}/status` | `{status: confirmed\|cancelled\|refunded}` |
+| GET | `/screen/recurring` | Recomputes and returns recurring payments with evidence |
+| POST | `/screen/recurring/{id}` | `{decision: confirmed\|dismissed}` (kept across recomputation) |
+| GET | `/screen/expenses?month=YYYY-MM` | Per-currency spending, breakdowns, history, commitments, upcoming, cart/wishlist values |
+| GET | `/screen/insights` | Sentences from computed facts (Gemini may reword; numbers checked) |
+
+All are scoped to the requesting customer; another customer's ids return 404.
+
 ## Chat (Ask ShopWise)
 
 | Method | Path | Body | Returns |

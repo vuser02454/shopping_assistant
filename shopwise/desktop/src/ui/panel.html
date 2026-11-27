@@ -79,6 +79,44 @@
 
       <section class="card" id="result" hidden></section>
 
+      <section class="card" id="pending" hidden aria-live="assertive">
+        <p class="chip" id="p-chip">Waiting for you</p>
+        <h2 style="font-size:16px;margin-top:8px">Did you purchase this item?</h2>
+        <p style="margin-top:6px;font-weight:600" id="p-name"></p>
+        <p class="muted" style="font-size:12px;margin-top:2px" id="p-meta"></p>
+        <label id="p-price-row" hidden style="margin-top:8px">Amount paid <input id="p-price" inputmode="decimal" placeholder="e.g. 4999"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px">
+          <button class="accent" id="p-confirm">Confirm purchase</button>
+          <button class="ghost" id="p-cart">Added to cart</button>
+          <button class="ghost" id="p-no">Not purchased</button>
+          <button class="ghost" id="p-ignore">Ignore</button>
+        </div>
+        <p class="muted" style="font-size:11px;margin-top:8px">Not counted as spending until you confirm it.</p>
+        <p class="error" id="p-error" hidden></p>
+      </section>
+
+      <section class="card" id="recurring" hidden>
+        <p class="chip">Possible recurring payment</p>
+        <p style="margin-top:8px;font-weight:600" id="r-name"></p>
+        <p class="muted" style="font-size:12px;margin-top:2px" id="r-meta"></p>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button class="accent" id="r-yes">Confirm recurring</button>
+          <button class="ghost" id="r-no">Not recurring</button>
+          <button class="ghost" id="r-history">Review history</button>
+        </div>
+      </section>
+
+      <section class="card" id="month" hidden>
+        <div class="row">
+          <div class="grow">
+            <p class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.12em">This month</p>
+            <p class="num" style="font-size:22px;font-weight:700;margin-top:2px" id="m-total"></p>
+          </div>
+          <button class="ghost" id="m-open">Dashboard ↗</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin-top:4px" id="m-meta"></p>
+      </section>
+
       <section class="card">
         <div class="row">
           <div class="grow">
@@ -87,12 +125,13 @@
           </div>
           <button class="primary" id="toggle">Pause</button>
         </div>
-        <label class="row" style="font-size:12px;margin-top:10px;color:var(--ink)"><input id="auto-save" type="checkbox" style="width:auto"> Save cart and order screens automatically</label>
+        <label class="row" style="font-size:12px;margin-top:10px;color:var(--ink)"><input id="auto-save" type="checkbox" style="width:auto"> Save shopping activity automatically</label>
         <p class="muted" style="font-size:11px;margin-top:6px" id="privacy-note"></p>
       </section>
 
       <section class="card">
         <div class="tabs" role="tablist">
+          <button role="tab" id="tab-activity" aria-selected="false">Activity</button>
           <button role="tab" id="tab-cart" aria-selected="true">Added to cart</button>
           <button role="tab" id="tab-bought" aria-selected="false">Bought</button>
         </div>

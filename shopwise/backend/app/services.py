@@ -14,6 +14,9 @@ from app import db as dbmod
 from app.config import Settings
 from app.engines import budget as budget_engine
 from app.engines import chat as chat_engine
+from app.engines import expenses as expenses_engine
+from app.engines import recurring_expenses as recurring_expenses_engine
+from app.engines import screen_activity
 from app.engines import insights as insights_engine
 from app.engines import recommend as rec_engine
 from app.engines.interest import InterestEvent, compute_profile
@@ -43,8 +46,10 @@ from app.models import (
     ProductCategory,
     Purchase,
     RecommendationLog,
+    RecurringExpense,
     RecurringPattern,
     ScreenDetection,
+    ScreenTransaction,
     ShoppingPlan,
     ShoppingPlanItem,
     WishlistItem,
@@ -817,72 +822,121 @@ def prediction_accuracy(db: Session, preds: list[BudgetPrediction]) -> dict:
 # ---------------------------------------------------------------- on-screen shopping assistant
 def screen_detection_dict(d: ScreenDetection) -> dict:
     return {
-        "id": d.id, "action": d.action, "detected_name": d.detected_name,
+        "id": d.id, "action": d.action, "status": d.status, "detected_name": d.detected_name,
         "detected_price": str(d.detected_price) if d.detected_price is not None else None,
-        "currency": d.currency, "site": d.site, "keywords": d.keywords, "match_score": d.match_score,
+        "currency": d.currency, "site": d.site, "merchant": d.merchant, "brand": d.brand, "quantity": d.quantity,
+        "product_url": d.product_url, "order_reference": d.order_reference,
+        "detection_confidence": d.detection_confidence, "extraction_confidence": d.extraction_confidence,
+        "source": d.source, "keywords": d.keywords, "match_score": d.match_score,
         "matched_product": product_dict(d.matched_product) if d.matched_product else None,
-        "created_at": d.created_at.isoformat(),
+        "created_at": d.created_at.isoformat(), "resolved_at": d.resolved_at.isoformat() if d.resolved_at else None,
     }
 
 
-SCREEN_EVENT = {"viewed": "view", "added_to_cart": "add_to_cart", "bought": "purchase"}
+SCREEN_EVENT = {"viewed": "view", "added_to_cart": "add_to_cart", "removed_from_cart": "remove_from_cart",
+                "wishlisted": "wishlist", "checkout_started": "add_to_cart", "bought": "purchase"}
 # A purchase row needs a near-certain match: a similar product from another brand must not become a purchase
 # of ours. Weaker matches still count as interest.
 PURCHASE_MATCH_THRESHOLD = 0.75
 SCREEN_DUPLICATE_WINDOW = timedelta(hours=6)
+LEDGER_KIND = {"bought": "purchase", "subscription": "subscription", "payment": "payment"}
+
+
+def _catalogue_purchase(db: Session, customer: Customer, d: ScreenDetection, product: Product) -> None:
+    """A CONFIRMED purchase of a catalogue product on another site also feeds recurring-purchase detection."""
+    if d.purchase_id is not None:
+        return
+    inr = d.currency in (None, "INR", "₹")
+    purchase = Purchase(customer_id=customer.id, order_id=f"scr-{new_id()[:8]}", product_id=product.id, quantity=d.quantity,
+                        unit_price=d.detected_price if (d.detected_price is not None and inr) else product.price,
+                        source="screen")
+    db.add(purchase)
+    db.flush()
+    d.purchase_id = purchase.id
+
+
+def _ledger_for(db: Session, d: ScreenDetection) -> ScreenTransaction | None:
+    return db.scalar(select(ScreenTransaction).where(ScreenTransaction.detection_id == d.id))
+
+
+def _write_ledger(db: Session, customer: Customer, d: ScreenDetection, status: str, source: str | None) -> None:
+    if d.action not in LEDGER_KIND or d.detected_price is None:
+        return
+    tx = _ledger_for(db, d)
+    amount = (d.detected_price * d.quantity) if d.action == "bought" else d.detected_price
+    if tx is None:
+        tx = ScreenTransaction(customer_id=customer.id, detection_id=d.id, kind=LEDGER_KIND[d.action],
+                               merchant=d.merchant or d.site or "Unknown merchant", description=d.detected_name[:200],
+                               category=d.category_id and db.get(ProductCategory, d.category_id).group,
+                               quantity=d.quantity, amount=amount, currency=(d.currency or "INR")[:8], status=status,
+                               confirmation_source=source, confidence=d.detection_confidence,
+                               order_reference=d.order_reference, occurred_at=d.created_at)
+        db.add(tx)
+    else:
+        tx.status, tx.confirmation_source = status, source or tx.confirmation_source
+        tx.amount, tx.quantity, tx.description = amount, d.quantity, d.detected_name[:200]
+        tx.merchant = d.merchant or d.site or tx.merchant
 
 
 def record_screen_detection(db: Session, customer: Customer, session_id: str, *, name: str, price: Decimal | None,
-                            currency: str | None, site: str | None, keywords: list[str],
-                            action: str = "viewed") -> dict:
-    """Stores a product the customer confirmed from their screen and feeds it to the interest engine.
+                            currency: str | None, site: str | None, keywords: list[str], action: str = "viewed",
+                            confirmation: str = "user", merchant: str | None = None, brand: str | None = None,
+                            quantity: int = 1, product_url: str | None = None, order_reference: str | None = None,
+                            detection_confidence: float | None = None, extraction_confidence: float | None = None,
+                            source: str | None = None) -> dict:
+    """Stores shopping activity spotted on screen and feeds it to the interest engine.
 
-    action: viewed | added_to_cart | bought. A confirmed purchase of a catalogue product made on another site is
-    recorded in purchase_history (source 'screen') so recurring-purchase detection sees it. Unmatched products only
-    record category interest."""
+    confirmation='user': the customer confirmed it (browser popup, desktop Save). confirmation='auto': the desktop
+    assistant saved it on its own; then a purchase/payment is CONFIRMED only with an order/transaction reference read
+    with high confidence, otherwise it waits as pending_confirmation and is not counted as spending. Views, carts,
+    wishlists and checkouts never create a purchase."""
     if not customer.personalization_enabled:
         raise PermissionError("Personalisation is off")
-    # The assistant saves automatically and an order page can stay on screen for a while: the same product, action and
-    # site within the window is the same event, not a second purchase.
-    duplicate = db.scalars(
-        select(ScreenDetection).where(
-            ScreenDetection.customer_id == customer.id, ScreenDetection.action == action,
-            func.lower(ScreenDetection.detected_name) == name.lower(),
-            ScreenDetection.site.is_not_distinct_from(site),
-            ScreenDetection.created_at >= now() - SCREEN_DUPLICATE_WINDOW,
-        ).order_by(ScreenDetection.created_at.desc()).limit(1)
-    ).first()
+    merchant = merchant or screen_activity.merchant_from_site(site)
+    window = screen_activity.DUPLICATE_WINDOW.get(action, SCREEN_DUPLICATE_WINDOW)
+    # The same screen is captured again and again: same product, action and site within the window is one event.
+    dup_filter = [ScreenDetection.customer_id == customer.id, ScreenDetection.action == action,
+                  func.lower(ScreenDetection.detected_name) == name.lower(), ScreenDetection.site.is_not_distinct_from(site),
+                  ScreenDetection.created_at >= now() - window]
+    if order_reference:
+        dup_filter = [ScreenDetection.customer_id == customer.id, ScreenDetection.order_reference == order_reference,
+                      ScreenDetection.merchant.is_not_distinct_from(merchant)]
+    duplicate = db.scalars(select(ScreenDetection).where(*dup_filter).order_by(ScreenDetection.created_at.desc()).limit(1)).first()
     if duplicate is not None:
         return {**screen_detection_dict(duplicate), "category": None, "similar": [], "price_comparison": None,
                 "recorded_as_purchase": duplicate.purchase_id is not None, "duplicate": True}
+
+    decision = screen_activity.decide(action, confirmation=confirmation, detection_confidence=detection_confidence,
+                                      order_reference=order_reference, has_amount=price is not None)
     products = all_products(db)
     catalog = [screen_match.CatalogEntry(p.id, p.name, p.brand, p.category_id, p.category.name, p.category.group,
                                          tuple(p.tags)) for p in products]
     result = screen_match.match(name, catalog)
-    detection = ScreenDetection(customer_id=customer.id, action=action, detected_name=name, detected_price=price,
-                                currency=currency,
-                                site=site, keywords=keywords, matched_product_id=result.product_id,
-                                category_id=result.category_id, match_score=result.score)
+    detection = ScreenDetection(customer_id=customer.id, action=action, status=decision.status, detected_name=name,
+                                detected_price=price, currency=currency, site=site, merchant=merchant, brand=brand,
+                                quantity=quantity, product_url=product_url, order_reference=order_reference,
+                                detection_confidence=detection_confidence, extraction_confidence=extraction_confidence,
+                                source=source or ("user" if confirmation == "user" else "desktop_ocr"),
+                                keywords=keywords, matched_product_id=result.product_id, category_id=result.category_id,
+                                match_score=result.score, resolved_at=now() if decision.status == "confirmed" else None)
     db.add(detection)
+    db.flush()
     recorded_purchase = False
-    if result.product_id:
+    if result.product_id and action in SCREEN_EVENT:
         product = next(p for p in products if p.id == result.product_id)
         event = SCREEN_EVENT[action]
-        if action == "bought" and result.score < PURCHASE_MATCH_THRESHOLD:
+        if action == "bought" and (decision.status != "confirmed" or result.score < PURCHASE_MATCH_THRESHOLD):
             event = "add_to_cart"  # strong intent, but not a confirmed purchase of this exact product
         elif action == "bought":
-            inr = currency in (None, "INR", "₹")
-            purchase = Purchase(customer_id=customer.id, order_id=f"scr-{new_id()[:8]}", product_id=product.id, quantity=1,
-                                unit_price=price if (price is not None and inr) else product.price, source="screen")
-            db.add(purchase)
-            db.flush()
-            detection.purchase_id = purchase.id
+            _catalogue_purchase(db, customer, detection, product)
             recorded_purchase = True
         record_event(db, customer, session_id, event, product_id=product.id, source="screen",
                      attributes={"detected_name": name, "site": site})
-    elif result.category_id:
+    elif result.category_id and action not in ("subscription", "payment"):
         record_event(db, customer, session_id, "category_view", category_id=result.category_id, source="screen",
                      attributes={"detected_name": name, "site": site, "action": action})
+    if decision.ledger_status:
+        _write_ledger(db, customer, detection, decision.ledger_status, decision.confirmation_source)
     db.commit()
     db.refresh(detection)
 
@@ -902,12 +956,66 @@ def record_screen_detection(db: Session, customer: Customer, session_id: str, *,
         "similar": [product_dict(p) for p in similar],
         "price_comparison": comparison,
         "recorded_as_purchase": recorded_purchase,
+        "requires_confirmation": decision.status == "pending_confirmation",
         "duplicate": False,
     }
 
 
+def resolve_screen_detection(db: Session, customer: Customer, detection_id: int, decision: str, *,
+                             price: Decimal | None = None, quantity: int | None = None) -> dict | None:
+    """The customer's answer to a confirmation card. decision: confirm_purchase | added_to_cart | not_purchased | ignore."""
+    d = db.get(ScreenDetection, detection_id)
+    if d is None or d.customer_id != customer.id:
+        return None
+    if price is not None:
+        d.detected_price = price
+    if quantity is not None:
+        d.quantity = quantity
+    tx = _ledger_for(db, d)
+    if decision == "confirm_purchase":
+        if d.action not in LEDGER_KIND:
+            d.action = "bought"
+        if d.detected_price is None:
+            raise ValueError("Enter the amount you paid to confirm this purchase")
+        d.status = "confirmed"
+        _write_ledger(db, customer, d, "confirmed", "user_confirmed")
+        if d.action == "bought" and d.matched_product_id and d.match_score >= PURCHASE_MATCH_THRESHOLD:
+            _catalogue_purchase(db, customer, d, db.get(Product, d.matched_product_id))
+    elif decision == "added_to_cart":
+        d.action, d.status = "added_to_cart", "confirmed"
+        if tx is not None:
+            db.delete(tx)  # it was never a payment
+    elif decision in ("not_purchased", "ignore"):
+        d.status = "rejected"
+        if tx is not None:
+            db.delete(tx)
+    else:
+        raise ValueError("Unknown decision")
+    d.resolved_at = now()
+    db.commit()
+    db.refresh(d)
+    return screen_detection_dict(d)
+
+
+def update_screen_detection(db: Session, customer: Customer, detection_id: int, changes: dict) -> dict | None:
+    """Corrects what was read (name, price, quantity, merchant). The confirmation state is changed only by resolve."""
+    d = db.get(ScreenDetection, detection_id)
+    if d is None or d.customer_id != customer.id:
+        return None
+    for field, column in (("name", "detected_name"), ("price", "detected_price"), ("quantity", "quantity"),
+                          ("merchant", "merchant"), ("currency", "currency")):
+        if changes.get(field) is not None:
+            setattr(d, column, changes[field])
+    tx = _ledger_for(db, d)
+    if tx is not None:
+        _write_ledger(db, customer, d, tx.status, tx.confirmation_source)
+    db.commit()
+    db.refresh(d)
+    return screen_detection_dict(d)
+
+
 def delete_screen_detection(db: Session, customer: Customer, detection_id: int) -> bool:
-    """Undo for an automatic save: removes the detection, the purchase line it created and the interest event it
+    """Undo / delete: removes the detection, its ledger row, the purchase line it created and the interest event it
     recorded (same customer, source 'screen', same detected name, written in the same request)."""
     d = db.get(ScreenDetection, detection_id)
     if d is None or d.customer_id != customer.id:
@@ -919,6 +1027,8 @@ def delete_screen_detection(db: Session, customer: Customer, detection_id: int) 
     for e in events:
         if (e.attributes or {}).get("detected_name") == d.detected_name:
             db.delete(e)
+    if (tx := _ledger_for(db, d)) is not None:
+        db.delete(tx)
     purchase_id = d.purchase_id
     db.delete(d)
     db.flush()
@@ -928,13 +1038,163 @@ def delete_screen_detection(db: Session, customer: Customer, detection_id: int) 
     return True
 
 
-def recent_screen_detections(db: Session, customer: Customer, limit: int = 20, action: str | None = None) -> list[dict]:
+def recent_screen_detections(db: Session, customer: Customer, limit: int = 20, action: str | None = None,
+                             before_id: int | None = None, status: str | None = None) -> list[dict]:
     stmt = select(ScreenDetection).where(ScreenDetection.customer_id == customer.id)
     if action:
         stmt = stmt.where(ScreenDetection.action == action)
-    rows = db.scalars(stmt.order_by(ScreenDetection.created_at.desc()).limit(limit))
+    if status:
+        stmt = stmt.where(ScreenDetection.status == status)
+    if before_id:
+        stmt = stmt.where(ScreenDetection.id < before_id)
+    rows = db.scalars(stmt.order_by(ScreenDetection.id.desc()).limit(limit))
     return [screen_detection_dict(d) for d in rows]
 
+
+# ---------------------------------------------------------------- screen cart, ledger, recurring, expenses
+def _screen_events(db: Session, customer: Customer, actions: tuple[str, ...]) -> list[screen_activity.Event]:
+    rows = db.scalars(select(ScreenDetection).where(ScreenDetection.customer_id == customer.id,
+                                                    ScreenDetection.action.in_(actions)))
+    return [screen_activity.Event(d.id, d.action, d.status, d.detected_name, d.merchant or d.site,
+                                  str(d.detected_price) if d.detected_price is not None else None, d.currency,
+                                  d.quantity, d.created_at) for d in rows]
+
+
+def screen_cart(db: Session, customer: Customer) -> list[dict]:
+    return screen_activity.cart_state(_screen_events(db, customer, ("added_to_cart", "removed_from_cart", "bought")), now())
+
+
+def screen_wishlist(db: Session, customer: Customer) -> list[dict]:
+    seen: dict[str, dict] = {}
+    for e in sorted(_screen_events(db, customer, ("wishlisted",)), key=lambda e: e.at):
+        if e.status != "rejected":
+            seen[screen_activity.product_key(e.name, e.merchant)] = {
+                "detection_id": e.id, "name": e.name, "merchant": e.merchant, "price": e.price, "currency": e.currency,
+                "created_at": e.at.isoformat()}
+    return sorted(seen.values(), key=lambda r: r["created_at"], reverse=True)
+
+
+def screen_transaction_dict(t: ScreenTransaction) -> dict:
+    return {"id": t.id, "detection_id": t.detection_id, "kind": t.kind, "merchant": t.merchant,
+            "description": t.description, "category": t.category, "quantity": t.quantity, "amount": str(t.amount),
+            "currency": t.currency, "status": t.status, "confirmation_source": t.confirmation_source,
+            "confidence": t.confidence, "order_reference": t.order_reference, "occurred_at": t.occurred_at.isoformat()}
+
+
+def screen_transactions(db: Session, customer: Customer, *, kind: str | None = None, limit: int = 50,
+                        before_id: int | None = None) -> list[dict]:
+    stmt = select(ScreenTransaction).where(ScreenTransaction.customer_id == customer.id)
+    if kind:
+        stmt = stmt.where(ScreenTransaction.kind == kind)
+    if before_id:
+        stmt = stmt.where(ScreenTransaction.id < before_id)
+    return [screen_transaction_dict(t) for t in db.scalars(stmt.order_by(ScreenTransaction.occurred_at.desc(),
+                                                                         ScreenTransaction.id.desc()).limit(limit))]
+
+
+def set_transaction_status(db: Session, customer: Customer, tx_id: int, status: str) -> dict | None:
+    """Refund / cancel (excluded from spending) or confirm a pending payment."""
+    t = db.get(ScreenTransaction, tx_id)
+    if t is None or t.customer_id != customer.id:
+        return None
+    if status not in ("confirmed", "cancelled", "refunded"):
+        raise ValueError("Unknown status")
+    t.status = status
+    t.updated_at = now()
+    if t.detection_id and (d := db.get(ScreenDetection, t.detection_id)) is not None and status == "confirmed":
+        d.status, d.resolved_at = "confirmed", now()
+    db.commit()
+    return screen_transaction_dict(t)
+
+
+def refresh_recurring_expenses(db: Session, customer: Customer) -> list[dict]:
+    """Recomputes recurring payments from CONFIRMED ledger rows; the customer's confirm/dismiss decision is kept."""
+    txs = db.scalars(select(ScreenTransaction).where(ScreenTransaction.customer_id == customer.id,
+                                                     ScreenTransaction.status == "confirmed"))
+    found = recurring_expenses_engine.detect(
+        [recurring_expenses_engine.Txn(t.id, t.kind, t.merchant, t.description, t.amount, t.currency,
+                                       t.occurred_at.date(), t.category) for t in txs], now().date())
+    existing = {(r.group_key, r.currency): r for r in db.scalars(
+        select(RecurringExpense).where(RecurringExpense.customer_id == customer.id))}
+    keep = set()
+    for f in found:
+        k = (f["group_key"], f["currency"])
+        keep.add(k)
+        row = existing.get(k) or RecurringExpense(customer_id=customer.id, group_key=f["group_key"], currency=f["currency"])
+        for col in ("merchant", "expense_name", "category", "amount", "billing_interval", "interval_days",
+                    "estimated_next_payment", "last_payment_date", "occurrence_count", "confidence", "detection_status",
+                    "evidence"):
+            setattr(row, col, f[col])
+        row.evidence = {**f["evidence"], "confidence_label": f["confidence_label"]}
+        row.updated_at = now()
+        db.add(row)
+    for k, row in existing.items():
+        if k not in keep and row.user_decision != "confirmed":
+            db.delete(row)  # the pattern no longer holds (e.g. a payment was refunded)
+    db.commit()
+    rows = db.scalars(select(RecurringExpense).where(RecurringExpense.customer_id == customer.id)
+                      .order_by(RecurringExpense.confidence.desc()))
+    return [recurring_expense_dict(r) for r in rows]
+
+
+def recurring_expense_dict(r: RecurringExpense) -> dict:
+    return {"id": r.id, "merchant": r.merchant, "expense_name": r.expense_name, "category": r.category,
+            "amount": str(r.amount), "currency": r.currency, "billing_interval": r.billing_interval,
+            "interval_days": r.interval_days, "estimated_next_payment": r.estimated_next_payment,
+            "last_payment_date": r.last_payment_date, "occurrence_count": r.occurrence_count,
+            "confidence": r.confidence, "confidence_label": (r.evidence or {}).get("confidence_label"),
+            "detection_status": r.detection_status, "user_decision": r.user_decision, "evidence": r.evidence}
+
+
+def decide_recurring_expense(db: Session, customer: Customer, rec_id: int, decision: str) -> dict | None:
+    r = db.get(RecurringExpense, rec_id)
+    if r is None or r.customer_id != customer.id:
+        return None
+    if decision not in ("confirmed", "dismissed"):
+        raise ValueError("Unknown decision")
+    r.user_decision = decision
+    r.updated_at = now()
+    db.commit()
+    return recurring_expense_dict(r)
+
+
+def _values_by_currency(items: list[dict], price_key: str, qty_key: str | None = None) -> dict[str, Decimal]:
+    out: dict[str, Decimal] = defaultdict(Decimal)
+    for i in items:
+        if i.get(price_key) is not None:
+            out[i.get("currency") or "INR"] += Decimal(i[price_key]) * (i.get(qty_key) or 1 if qty_key else 1)
+    return dict(out)
+
+
+def screen_expenses(db: Session, customer: Customer, month: date | None = None) -> dict:
+    recurring = refresh_recurring_expenses(db, customer)
+    txs = [expenses_engine.Tx(t.id, t.kind, t.status, t.merchant, t.category, t.amount, t.currency, t.occurred_at.date())
+           for t in db.scalars(select(ScreenTransaction).where(ScreenTransaction.customer_id == customer.id))]
+    cart = [c for c in screen_cart(db, customer) if c["status"] == "ACTIVE"]
+    summary = expenses_engine.summarize(
+        txs, month or now().date(), now().date(), cart=_values_by_currency(cart, "unit_price", "quantity"),
+        wishlist=_values_by_currency(screen_wishlist(db, customer), "price"), recurring=recurring)
+    summary["recurring"] = recurring
+    return summary
+
+
+def screen_insights(db: Session, customer: Customer, settings: Settings) -> dict:
+    summary = screen_expenses(db, customer)
+    facts = expenses_engine.insight_facts(summary, summary["recurring"])
+    insights, source = insights_engine.generate(facts, settings.gemini_api_key, settings.gemini_model) if facts else ([], "template")
+    return {"insights": insights, "source": source, "month": summary["month"]}
+
+
+def screen_overview(db: Session, customer: Customer) -> dict:
+    """Everything the desktop panel and /dashboard need at a glance (one call, polled while open)."""
+    summary = screen_expenses(db, customer)
+    cur = summary["primary_currency"]
+    pending = recent_screen_detections(db, customer, limit=10, status="pending_confirmation")
+    recurring_to_review = [r for r in summary["recurring"] if r["user_decision"] is None]  # needs the customer's OK
+    latest = db.scalar(select(func.max(ScreenDetection.id)).where(ScreenDetection.customer_id == customer.id))
+    return {"month": summary["month"], "currency": cur, "this_month": summary["currencies"][cur],
+            "pending_confirmations": pending, "recurring_to_review": recurring_to_review[:5],
+            "recent": recent_screen_detections(db, customer, limit=8), "latest_detection_id": latest}
 
 # ---------------------------------------------------------------- chat
 def search_products(db: Session, query: str, limit: int = 6) -> list[dict]:

@@ -9,11 +9,18 @@ let collapseTimer = null;
 let hovering = false;
 
 const LABEL = { added_to_cart: "Added to cart", bought: "Bought", needs_choice: "Needs your choice" };
+const DID = {
+  viewed: "Viewed", added_to_cart: "Added to cart", removed_from_cart: "Removed from cart", wishlisted: "Wishlisted",
+  checkout_started: "Checkout started", bought: "Purchase", subscription: "Subscription", payment: "Payment",
+};
+const STATUS = { pending_confirmation: "awaiting confirmation", confirmed: "confirmed", rejected: "not purchased", recorded: "" };
+const KIND = { bought: "Order confirmation", subscription: "Subscription confirmation", payment: "Payment confirmation" };
+let shownPending = null;
 
 function text(el, value) { el.textContent = value; }
 function money(v, currency) {
   if (!v) return "";
-  try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR" }).format(Number(v)); }
+  try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: currency || "INR", maximumFractionDigits: Number(v) % 1 ? 2 : 0 }).format(Number(v)); }
   catch { return `${currency ?? ""} ${v}`.trim(); }
 }
 
@@ -68,7 +75,7 @@ function render(s) {
   if (!active) $("detection").hidden = true;
   $("auto-save").checked = !!s.autoSave;
   text($("privacy-note"), s.autoSave
-    ? "Text is read on this computer. Only the product name, price, site and action are sent, and you can undo any save."
+    ? "Text is read on this computer; payment and sign-in screens are skipped. Purchases wait for your OK unless an order number is read. Every save can be undone."
     : "Text is read on this computer. Nothing is sent unless you press Save.");
   const r = s.lastResult;
   if (r && `${r.at}|${r.undone}` !== shownResultAt) {
@@ -76,6 +83,41 @@ function render(s) {
     showResult(r);
   }
   if (!r) $("result").hidden = true;
+  renderPending(s.pending);
+  renderOverview(s.overview);
+}
+
+function renderPending(p) {
+  const box = $("pending");
+  box.hidden = !p;
+  if (!p) { shownPending = null; return; }
+  if (shownPending === p.id) return;
+  shownPending = p.id;
+  text($("p-name"), p.detected_name);
+  text($("p-meta"), [money(p.detected_price, p.currency), p.merchant || p.site, `Detected: ${KIND[p.action] ?? DID[p.action]}`].filter(Boolean).join(" · "));
+  $("p-price-row").hidden = !!p.detected_price;
+  $("p-price").value = "";
+  $("p-error").hidden = true;
+  box.classList.remove("slide-in"); void box.offsetWidth; box.classList.add("slide-in");
+}
+
+function renderOverview(o) {
+  $("month").hidden = !o;
+  if (!o) return;
+  const m = o.this_month;
+  text($("m-total"), money(m.total_spending, o.currency) || money("0", o.currency));
+  text($("m-meta"), [`${m.confirmed_count} confirmed`, m.pending_confirmation.count ? `${m.pending_confirmation.count} waiting` : null,
+    Number(m.recurring_monthly_commitment) ? `${money(m.recurring_monthly_commitment, o.currency)}/month recurring` : null,
+    Number(m.cart_value) ? `${money(m.cart_value, o.currency)} in carts` : null].filter(Boolean).join(" · "));
+  const r = o.recurring_to_review?.[0];
+  $("recurring").hidden = !r;
+  if (r) {
+    $("recurring").dataset.id = r.id;
+    const per = { weekly: "week", monthly: "month", quarterly: "quarter", half_yearly: "half-year", yearly: "year" }[r.billing_interval] ?? r.billing_interval;
+    text($("r-name"), `${r.merchant} · ${money(r.amount, r.currency)}/${per}`);
+    text($("r-meta"), `Based on ${r.occurrence_count} similar payment${r.occurrence_count === 1 ? "" : "s"} · ${r.confidence_label ?? ""} confidence` +
+      (r.estimated_next_payment ? ` · next expected ${r.estimated_next_payment}` : ""));
+  }
 }
 
 function showResult(r) {
@@ -133,7 +175,20 @@ function showError(e) {
 async function loadList() {
   const ul = $("list");
   try {
-    const rows = await sw.list(tab);
+    const rows = await sw.list(tab === "activity" ? null : tab);
+    if (tab === "activity") {
+      ul.replaceChildren(...(rows.length ? rows : [null]).map((r) => {
+        const li = document.createElement("li");
+        if (!r) { li.textContent = "No shopping activity recorded yet."; li.className = "muted"; return li; }
+        const time = new Date(r.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        const left = Object.assign(document.createElement("span"), { textContent: `${time} — ${DID[r.action] ?? r.action}: ${r.detected_name}` });
+        const right = Object.assign(document.createElement("span"), { className: "muted",
+          textContent: [money(r.detected_price, r.currency), STATUS[r.status]].filter(Boolean).join(" · ") });
+        li.append(left, right);
+        return li;
+      }));
+      return;
+    }
     ul.replaceChildren(...(rows.length ? rows : [null]).map((r) => {
       const li = document.createElement("li");
       if (!r) { li.textContent = tab === "bought" ? "No purchases saved yet." : "Nothing added to cart yet."; li.className = "muted"; return li; }
@@ -193,12 +248,34 @@ $("open-web").addEventListener("click", () => sw.openShopWise());
 $("quit").addEventListener("click", () => sw.quit());
 
 function selectTab() {
+  $("tab-activity").setAttribute("aria-selected", String(tab === "activity"));
   $("tab-cart").setAttribute("aria-selected", String(tab === "added_to_cart"));
   $("tab-bought").setAttribute("aria-selected", String(tab === "bought"));
   loadList();
 }
+$("tab-activity").addEventListener("click", () => { tab = "activity"; selectTab(); });
 $("tab-cart").addEventListener("click", () => { tab = "added_to_cart"; selectTab(); });
+
+// Confirmation card: nothing counts as spending until the customer answers.
+async function resolve(decision) {
+  const p = state?.pending;
+  if (!p) return;
+  const price = $("p-price").value.trim().replace(/[^\d.]/g, "") || null;
+  if (decision === "confirm_purchase" && !p.detected_price && !price) {
+    $("p-error").hidden = false; text($("p-error"), "Enter the amount you paid first."); return;
+  }
+  try { await sw.resolve(p.id, decision, price); loadList(); }
+  catch (e) { $("p-error").hidden = false; text($("p-error"), e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "")); }
+}
+$("p-confirm").addEventListener("click", () => resolve("confirm_purchase"));
+$("p-cart").addEventListener("click", () => resolve("added_to_cart"));
+$("p-no").addEventListener("click", () => resolve("not_purchased"));
+$("p-ignore").addEventListener("click", () => resolve("ignore"));
+$("r-yes").addEventListener("click", () => sw.decideRecurring(Number($("recurring").dataset.id), "confirmed"));
+$("r-no").addEventListener("click", () => sw.decideRecurring(Number($("recurring").dataset.id), "dismissed"));
+$("r-history").addEventListener("click", () => sw.openDashboard("recurring"));
+$("m-open").addEventListener("click", () => sw.openDashboard("expenses"));
 $("tab-bought").addEventListener("click", () => { tab = "bought"; selectTab(); });
 
 sw.onState(render);
-sw.getState().then((s) => { render(s); loadAccounts(); selectTab(); });
+sw.getState().then((s) => { render(s); loadAccounts(); selectTab(); sw.refreshOverview(); });

@@ -13,7 +13,16 @@ export type Detection = {
   priceIsGuess: boolean; // true when the currency symbol could not be read and the price was inferred
   currency: string | null;
   site: string | null;
+  sensitive?: boolean; // card / OTP / password / banking screen: nothing was read from it
 };
+
+// Screens with payment credentials or secrets are never read (same rule as the desktop assistant).
+const SENSITIVE = /\b(card number|cvv|cvc|expiry date|expiration date|name on card|mm\s*\/\s*yy|upi pin|enter (?:the |your )?otp|one[- ]time password|otp (?:sent|has been sent)|net\s?banking|ifsc|account number|password|passcode|security code)\b/i;
+const CARD_NUMBER = /\b(?:\d{4}[ -]){3}\d{4}\b/;
+
+export function isSensitive(text: string): boolean {
+  return SENSITIVE.test(text) || CARD_NUMBER.test(text);
+}
 
 // Phrases that signal a shopping page. "shopping" itself counts on its own.
 export const SHOPPING_PHRASES = [
@@ -75,6 +84,9 @@ function looksLikeName(text: string): boolean {
  * Product name = the largest readable line that sits above (or near) the first price.
  */
 export function analyse(lines: OcrLine[]): Detection {
+  if (isSensitive(lines.map((l) => l.text).join("\n"))) {
+    return { isShopping: false, keywords: [], name: null, price: null, priceIsGuess: false, currency: null, site: null, sensitive: true };
+  }
   const usable = lines.filter((l) => l.confidence >= 55 && l.text.trim());
   const text = usable.map((l) => l.text).join("\n");
   const keywords = findKeywords(text);

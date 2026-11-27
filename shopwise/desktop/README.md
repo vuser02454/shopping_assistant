@@ -38,9 +38,20 @@ screen doesn't show. Switch off "Save cart and order screens automatically" in t
 
 | On screen | `action` | What the panel does |
 |---|---|---|
+| Card number, CVV, OTP, UPI PIN, net banking, password | `sensitive` | **Nothing is read or saved**; status says so |
+| "Subscription renewed / activated", "membership activated" (+ payment) | `subscription` | Saved; recurring-payment detection uses it |
+| "Payment successful / transaction successful" without an order | `payment` | Saved like a purchase (needs an ID or your OK) |
+| "Removed from cart", "Added to wishlist / saved for later" | `removed_from_cart` / `wishlisted` | Saved |
+| "Review your order", "Select a payment method", "Delivery address" | `checkout_started` | Saved, **never** a purchase |
 | "Order placed", "Thank you for your order", "Payment successful"… | `bought` | Pre-selects **Bought** |
 | "Added to cart", "Added to bag", "Proceed to checkout"… | `added_to_cart` | Pre-selects **Added to cart** |
 | A product page with "Buy now" / "Add to cart" buttons | `needs_choice` | Asks: **Added to cart** or **Bought**? (seeing a button isn't proof you clicked it) |
+
+Automatic saves are sent with `confirmation: "auto"`: a purchase, subscription or payment is then **confirmed only when
+an order/transaction reference was read with high confidence**; otherwise the panel shows *Did you purchase this
+item?* (Confirm purchase · Added to cart · Not purchased · Ignore) and nothing counts as spending until you answer.
+Product pages are recorded as **viewed**. The panel also shows this month's confirmed spending, recurring payments to
+review (Confirm recurring · Not recurring · Review history) and an Activity timeline; *Dashboard ↗* opens `/dashboard`.
 
 On **Save**, the app sends `POST /screen-detections` with `action`. ShopWise then:
 - `added_to_cart`: records an add-to-cart interest event (purchase intent) for the matched catalogue product or category.
@@ -92,7 +103,7 @@ addresses with `SHOPWISE_WEB` and `SHOPWISE_API`; on another computer, point the
 ```bash
 npm install
 npm start                    # run from source (macOS lists it as "Electron" in Screen Recording)
-npm test                     # 17 tests: detection rules, purchase flow, real OCR on screenshots in test/fixtures
+npm test                     # 25 tests: detection rules, sensitive-screen guard, purchase flow, real OCR on test/fixtures
 npx electron . --snapshot=/tmp/shots          # render onboarding + panel to PNG (no permission needed)
 npx electron . --selftest-ocr=test/fixtures/added-to-cart.png   # print the JSON record for an image
 ```

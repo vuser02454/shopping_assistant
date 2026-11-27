@@ -311,25 +311,110 @@ class ExperimentEvent(Base):
 
 
 class ScreenDetection(Base):
-    """Product details the customer confirmed after the on-screen assistant spotted them.
-    Only confirmed text is stored; screenshots never leave the browser."""
+    """Shopping activity spotted on the customer's screen (the screen-recording activity log).
+    Only extracted text is stored; screenshots never leave the device.
+
+    status: recorded (non-money event), pending_confirmation (a purchase/payment that needs the customer's OK),
+    confirmed, rejected (the customer said it didn't happen)."""
 
     __tablename__ = "screen_detections"
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
-    action: Mapped[str] = mapped_column(String(16), default="viewed")  # viewed | added_to_cart | bought
+    action: Mapped[str] = mapped_column(String(24), default="viewed")
+    status: Mapped[str] = mapped_column(String(24), default="confirmed", server_default="confirmed")
     detected_name: Mapped[str] = mapped_column(String(200))
     detected_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     currency: Mapped[str | None] = mapped_column(String(8))
     site: Mapped[str | None] = mapped_column(String(120))
+    merchant: Mapped[str | None] = mapped_column(String(120))
+    brand: Mapped[str | None] = mapped_column(String(80))
+    quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    product_url: Mapped[str | None] = mapped_column(String(500))
+    order_reference: Mapped[str | None] = mapped_column(String(64))
+    detection_confidence: Mapped[float | None] = mapped_column(Float)
+    extraction_confidence: Mapped[float | None] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(24), default="user", server_default="user")
     keywords: Mapped[list] = mapped_column(JSON, default=list)
     matched_product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
     category_id: Mapped[int | None] = mapped_column(ForeignKey("product_categories.id"))
     match_score: Mapped[float] = mapped_column(Float, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     matched_product: Mapped[Product | None] = relationship(lazy="joined")
     purchase_id: Mapped[int | None] = mapped_column(ForeignKey("purchase_history.id", ondelete="SET NULL"))
     __table_args__ = (
         CheckConstraint("detected_price IS NULL OR detected_price >= 0"),
-        CheckConstraint("action IN ('viewed','added_to_cart','bought')", name="ck_screen_detections_action"),
+        CheckConstraint("action IN ('viewed','added_to_cart','removed_from_cart','wishlisted','checkout_started',"
+                        "'bought','subscription','payment')", name="ck_screen_detections_action"),
+        CheckConstraint("status IN ('recorded','pending_confirmation','confirmed','rejected')", name="ck_screen_detections_status"),
+        CheckConstraint("quantity BETWEEN 1 AND 99", name="ck_screen_detections_quantity"),
+        CheckConstraint("source IN ('user','desktop_ocr','browser_ocr')", name="ck_screen_detections_source"),
+        Index("ix_screen_detections_customer_created", "customer_id", "created_at"),
+        Index("ix_screen_detections_customer_action", "customer_id", "action"),
+    )
+
+
+class ScreenTransaction(Base):
+    """Money that moved, found on screen (purchase, subscription or other payment). Only `confirmed` rows count as
+    spending; pending rows wait for the customer, refunded/cancelled rows are kept but excluded."""
+
+    __tablename__ = "screen_transactions"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"))
+    detection_id: Mapped[int | None] = mapped_column(ForeignKey("screen_detections.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(16))
+    merchant: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str | None] = mapped_column(String(60))
+    quantity: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(8), default="INR", server_default="INR")
+    status: Mapped[str] = mapped_column(String(24))
+    confirmation_source: Mapped[str | None] = mapped_column(String(32))
+    confidence: Mapped[float | None] = mapped_column(Float)
+    order_reference: Mapped[str | None] = mapped_column(String(64))
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    __table_args__ = (
+        CheckConstraint("kind IN ('purchase','subscription','payment')", name="ck_screen_tx_kind"),
+        CheckConstraint("status IN ('pending_confirmation','confirmed','cancelled','refunded')", name="ck_screen_tx_status"),
+        CheckConstraint("amount > 0", name="ck_screen_tx_amount"),
+        CheckConstraint("quantity BETWEEN 1 AND 99", name="ck_screen_tx_quantity"),
+        Index("ix_screen_tx_customer_time", "customer_id", "occurred_at"),
+        Index("ix_screen_tx_customer_merchant", "customer_id", "merchant"),
+        Index("uq_screen_tx_order", "customer_id", "merchant", "order_reference", unique=True,
+              postgresql_where="order_reference IS NOT NULL"),
+    )
+
+
+class RecurringExpense(Base):
+    """A subscription or regular payment found in the customer's confirmed screen transactions."""
+
+    __tablename__ = "recurring_expenses"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    group_key: Mapped[str] = mapped_column(String(200))
+    merchant: Mapped[str] = mapped_column(String(120))
+    expense_name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str | None] = mapped_column(String(60))
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(8))
+    billing_interval: Mapped[str] = mapped_column(String(16))
+    interval_days: Mapped[float] = mapped_column(Float)
+    estimated_next_payment: Mapped[date | None] = mapped_column(Date)
+    last_payment_date: Mapped[date] = mapped_column(Date)
+    occurrence_count: Mapped[int] = mapped_column(Integer)
+    confidence: Mapped[float] = mapped_column(Float)
+    detection_status: Mapped[str] = mapped_column(String(16))
+    user_decision: Mapped[str | None] = mapped_column(String(16))
+    evidence: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    __table_args__ = (
+        CheckConstraint("billing_interval IN ('weekly','monthly','quarterly','half_yearly','yearly','custom')",
+                        name="ck_recurring_exp_interval"),
+        CheckConstraint("detection_status IN ('possible','likely')", name="ck_recurring_exp_status"),
+        CheckConstraint("user_decision IS NULL OR user_decision IN ('confirmed','dismissed')", name="ck_recurring_exp_decision"),
+        UniqueConstraint("customer_id", "group_key", "currency", name="uq_recurring_exp_group"),
     )

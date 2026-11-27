@@ -59,3 +59,13 @@ test("rupee sign misread as a digit: inferred from symbol confidence (real Tesse
 test("a confidently read grouped number is not treated as a price", () => {
   assert.equal(inferRupeePrice([{ ...line("1,530 customer reviews", 10), words: [word("1,530", 96, 99)] }]), null);
 });
+
+test("payment-credential screens are never read", () => {
+  for (const t of ["Card number", "Enter your OTP", "CVV", "Password", "4111 1111 1111 1111", "Net Banking"]) {
+    const d = analyse([line("Add to Cart", 100, 20), line(t, 140, 20), line("₹4,999", 180, 20)]);
+    assert.equal(d.isShopping, false, t);
+    assert.equal(d.sensitive, true, t);
+    assert.equal(d.name, null);
+    assert.equal(d.price, null);
+  }
+});

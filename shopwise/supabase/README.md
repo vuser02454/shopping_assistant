@@ -3,6 +3,9 @@
 `migrations/20261128120000_accounts_privacy.sql` adds customer accounts on top of the existing ShopWise schema, with
 Supabase Auth as the only place credentials, sessions and verification live.
 
+`migrations/20261128130000_screen_activity.sql` (run after it) protects the screen-activity ledger and recurring payments
+with the same RLS and logs a screen purchase to the account history once it is confirmed.
+
 ## What the migration creates
 
 | Object | Purpose |
@@ -39,7 +42,7 @@ supabase/tests/run.sh
 
 Creates a throwaway database on the ShopWise Postgres, adds a small stand-in for Supabase's `auth` schema and roles
 (`tests/auth_stub.sql`, including Supabase's default table grants), builds the ShopWise schema with Alembic + seed,
-applies the migration twice (idempotency) and runs `tests/rls_test.sql`: 40 checks covering sign-up, verification,
+applies both migrations twice (idempotency) and runs `tests/rls_test.sql`: 45 checks covering sign-up, verification,
 login, password events, history, RLS between two customers, anonymous access and account deletion.
 
 These tests prove the SQL. They don't replace a run against a real Supabase project (real emails, real Auth).

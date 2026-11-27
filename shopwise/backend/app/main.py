@@ -97,14 +97,47 @@ class EventIn(BaseModel):
 
 
 class ScreenDetectionIn(BaseModel):
-    """Only text the customer confirmed in the assistant popup. No images."""
+    """Only extracted text, never images. confirmation='user' means the customer confirmed it; 'auto' means the
+    desktop assistant saved it on its own (purchases then wait for confirmation unless an order reference was read)."""
 
     name: str = Field(min_length=2, max_length=200)
     price: Money | None = None
     currency: str | None = Field(None, max_length=8)
     site: str | None = Field(None, max_length=120)
     keywords: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=20)
-    action: Literal["viewed", "added_to_cart", "bought"] = "viewed"
+    action: Literal["viewed", "added_to_cart", "removed_from_cart", "wishlisted", "checkout_started", "bought",
+                    "subscription", "payment"] = "viewed"
+    confirmation: Literal["user", "auto"] = "user"
+    merchant: str | None = Field(None, max_length=120)
+    brand: str | None = Field(None, max_length=80)
+    quantity: int = Field(1, ge=1, le=99)
+    product_url: str | None = Field(None, max_length=500)
+    order_reference: str | None = Field(None, max_length=64, pattern=r"^[A-Za-z0-9#/_-]+$")
+    detection_confidence: float | None = Field(None, ge=0, le=1)
+    extraction_confidence: float | None = Field(None, ge=0, le=1)
+    source: Literal["user", "desktop_ocr", "browser_ocr"] | None = None
+
+
+class ScreenResolveIn(BaseModel):
+    decision: Literal["confirm_purchase", "added_to_cart", "not_purchased", "ignore"]
+    price: Money | None = None
+    quantity: int | None = Field(None, ge=1, le=99)
+
+
+class ScreenCorrectionIn(BaseModel):
+    name: str | None = Field(None, min_length=2, max_length=200)
+    price: Money | None = None
+    quantity: int | None = Field(None, ge=1, le=99)
+    merchant: str | None = Field(None, max_length=120)
+    currency: str | None = Field(None, max_length=8)
+
+
+class TransactionStatusIn(BaseModel):
+    status: Literal["confirmed", "cancelled", "refunded"]
+
+
+class RecurringDecisionIn(BaseModel):
+    decision: Literal["confirmed", "dismissed"]
 
 
 class ChatIn(BaseModel):
@@ -284,7 +317,10 @@ def register(app: FastAPI) -> None:
         try:
             return services.record_screen_detection(
                 db, customer, x_session_id, name=body.name.strip(), price=body.price, currency=body.currency,
-                site=body.site, keywords=body.keywords, action=body.action)
+                site=body.site, keywords=body.keywords, action=body.action, confirmation=body.confirmation,
+                merchant=body.merchant, brand=body.brand, quantity=body.quantity, product_url=body.product_url,
+                order_reference=body.order_reference, detection_confidence=body.detection_confidence,
+                extraction_confidence=body.extraction_confidence, source=body.source)
         except PermissionError as exc:
             raise HTTPException(409, str(exc))
 
@@ -295,9 +331,73 @@ def register(app: FastAPI) -> None:
         return {"deleted": detection_id}
 
     @app.get("/screen-detections")
-    def screen_detections(db: DB, customer: Me, action: Literal["viewed", "added_to_cart", "bought"] | None = None,
-                          limit: Annotated[int, Query(ge=1, le=100)] = 20):
-        return services.recent_screen_detections(db, customer, limit, action)
+    def screen_detections(db: DB, customer: Me, action: str | None = None,
+                          status: Literal["recorded", "pending_confirmation", "confirmed", "rejected"] | None = None,
+                          before_id: int | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 20):
+        return services.recent_screen_detections(db, customer, limit, action, before_id, status)
+
+    @app.post("/screen-detections/{detection_id}/resolve")
+    def resolve_screen_detection(detection_id: int, body: ScreenResolveIn, db: DB, customer: Me):
+        try:
+            out = services.resolve_screen_detection(db, customer, detection_id, body.decision, price=body.price,
+                                                    quantity=body.quantity)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+        if out is None:
+            raise HTTPException(404, "Unknown detection")
+        return out
+
+    @app.patch("/screen-detections/{detection_id}")
+    def correct_screen_detection(detection_id: int, body: ScreenCorrectionIn, db: DB, customer: Me):
+        out = services.update_screen_detection(db, customer, detection_id, body.model_dump(exclude_none=True))
+        if out is None:
+            raise HTTPException(404, "Unknown detection")
+        return out
+
+    # screen activity: cart, ledger, recurring payments, expenses (all from screen-detected data)
+    @app.get("/screen/overview")
+    def screen_overview(db: DB, customer: Me):
+        return services.screen_overview(db, customer)
+
+    @app.get("/screen/cart")
+    def screen_cart(db: DB, customer: Me):
+        return services.screen_cart(db, customer)
+
+    @app.get("/screen/wishlist")
+    def screen_wishlist(db: DB, customer: Me):
+        return services.screen_wishlist(db, customer)
+
+    @app.get("/screen/transactions")
+    def screen_transactions(db: DB, customer: Me, kind: Literal["purchase", "subscription", "payment"] | None = None,
+                            before_id: int | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 50):
+        return services.screen_transactions(db, customer, kind=kind, limit=limit, before_id=before_id)
+
+    @app.post("/screen/transactions/{tx_id}/status")
+    def screen_transaction_status(tx_id: int, body: TransactionStatusIn, db: DB, customer: Me):
+        out = services.set_transaction_status(db, customer, tx_id, body.status)
+        if out is None:
+            raise HTTPException(404, "Unknown transaction")
+        return out
+
+    @app.get("/screen/recurring")
+    def screen_recurring(db: DB, customer: Me):
+        return services.refresh_recurring_expenses(db, customer)
+
+    @app.post("/screen/recurring/{rec_id}")
+    def screen_recurring_decision(rec_id: int, body: RecurringDecisionIn, db: DB, customer: Me):
+        out = services.decide_recurring_expense(db, customer, rec_id, body.decision)
+        if out is None:
+            raise HTTPException(404, "Unknown recurring expense")
+        return out
+
+    @app.get("/screen/expenses")
+    def screen_expenses(db: DB, customer: Me, month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None):
+        first = date.fromisoformat(f"{month}-01") if month else None
+        return services.screen_expenses(db, customer, first)
+
+    @app.get("/screen/insights")
+    def screen_insights(db: DB, customer: Me):
+        return services.screen_insights(db, customer, state.settings)
 
     # chat: answers from the customer's own data; read-only
     @app.post("/chat")

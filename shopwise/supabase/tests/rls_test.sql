@@ -68,6 +68,16 @@ select pg_temp.check(exists (select 1 from account_activity where user_id = :'A'
 select pg_temp.check((select count(*) = 2 from account_activity where activity_type = 'added_to_cart'),
                      'guest cart activity is not attached to any account');
 insert into customer_sessions (id, customer_id, created_at, last_seen_at) values ('sess_a', 'cust_a', now(), now());
+-- screen-activity ledger: B's confirmed payment, A's pending then confirmed purchase
+insert into screen_transactions (customer_id, kind, merchant, description, amount, currency, status, occurred_at)
+values ('cust_b', 'subscription', 'Netflix', 'Netflix', 199, 'INR', 'confirmed', now()),
+       ('cust_a', 'purchase', 'Amazon', 'Aurora Headphones', 4999, 'INR', 'pending_confirmation', now());
+select pg_temp.check(not exists (select 1 from account_activity where user_id = :'A' and activity_type = 'purchase_confirmed'),
+                     'a pending screen purchase is not in the account history');
+update screen_transactions set status = 'confirmed' where customer_id = 'cust_a';
+select pg_temp.check(exists (select 1 from account_activity where user_id = :'A' and activity_type = 'purchase_confirmed'
+                             and description like 'Confirmed purchase: Aurora Headphones%'),
+                     'confirming a screen purchase adds it to the account history');
 
 -- ---------------------------------------------------------------- RLS as customer A
 set role authenticated;
@@ -138,6 +148,19 @@ do $$ begin
   perform * from public.admin_account_status('22222222-2222-2222-2222-222222222222');
   raise exception 'FAIL: customer called the admin function';
 exception when insufficient_privilege then raise notice 'PASS: admin status lookup is backend-only';
+end $$;
+select pg_temp.check((select count(*) = 1 and bool_and(customer_id = 'cust_a') from screen_transactions),
+                     'A sees only their own screen transactions');
+do $$ begin
+  insert into screen_transactions (customer_id, kind, merchant, description, amount, currency, status, occurred_at)
+  values ('cust_a', 'purchase', 'X', 'forged', 1, 'INR', 'confirmed', now());
+  raise exception 'FAIL: customer wrote a confirmed purchase directly';
+exception when insufficient_privilege then raise notice 'PASS: customers cannot forge confirmed purchases';
+end $$;
+do $$ begin
+  update screen_transactions set status = 'refunded';
+  raise exception 'FAIL: customer changed a payment status directly';
+exception when insufficient_privilege then raise notice 'PASS: payment status changes go through the backend';
 end $$;
 do $$ begin
   insert into cart_items (customer_id, product_id, quantity, added_at) values ('cust_a', 1, 1, now());
