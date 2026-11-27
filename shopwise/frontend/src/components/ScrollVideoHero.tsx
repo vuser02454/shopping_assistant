@@ -6,14 +6,16 @@ import { usePrefersReducedMotion } from "@/lib/motion";
 
 // Share of the scroll distance spent scrubbing the video; the rest is the closing "curtain".
 const VIDEO_END = 0.86;
-// The clip opens on near-black; start once the first product is lit.
-const START_AT = 1.0;
+// The ShopWise clip (5 s) opens on a lit phone, so it plays from the first frame.
+const START_AT = 0;
 
-// Scene 1 of the landing story. Each line lands as more products emerge in the clip.
+// Scene 1 of the landing story. Each line lands with its moment in the clip (video time = p / VIDEO_END × 5 s):
+// a phone and products gathering → a laptop recognising headphones → products linked in a network → rising bars.
 const BEATS = [
-  { from: 0, to: 0.3, kicker: "ShopWise AI", line: "Shopping happens", em: "everywhere." },
-  { from: 0.33, to: 0.62, kicker: "Discover", line: "Every search, every view,", em: "every cart." },
-  { from: 0.65, to: 1, kicker: "Discover", line: "Your everyday shopping decisions", em: "reveal more than you think." },
+  { from: 0, to: 0.22, kicker: "ShopWise AI", line: "Every product you look at,", em: "wherever you shop." },
+  { from: 0.25, to: 0.5, kicker: "Detect", line: "Spotted on your screen,", em: "saved only with your OK." },
+  { from: 0.53, to: 0.65, kicker: "Understand", line: "Your interests,", em: "connected in real time." },
+  { from: 0.68, to: 1, kicker: "Predict & plan", line: "Next month’s needs,", em: "planned and budgeted." },
 ];
 
 export default function ScrollVideoHero({ nextId }: { nextId: string }) {
@@ -31,7 +33,7 @@ function ScrubHero({ nextId }: { nextId: string }) {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.src = window.matchMedia("(max-width: 767px)").matches ? "/media/hero-scrub-sm.mp4" : "/media/hero-scrub.mp4";
+    v.src = window.matchMedia("(max-width: 767px)").matches ? "/media/hero-app-sm.mp4" : "/media/hero-app.mp4";
     v.load();
     v.play().then(() => v.pause()).catch(() => {});
   }, []);
@@ -74,12 +76,12 @@ function ScrubHero({ nextId }: { nextId: string }) {
     // -mt-16 tucks the stage under the sticky header so the full frame fits the viewport.
     <section ref={sectionRef} className="relative -mt-16 h-[400vh] bg-bg" aria-label="ShopWise introduction">
       <motion.div className="sticky top-0 h-[100svh] overflow-hidden bg-night" style={{ clipPath }}>
-        <motion.video ref={videoRef} muted playsInline preload="auto" aria-hidden poster="/media/hero-poster.jpg"
+        <motion.video ref={videoRef} muted playsInline preload="auto" aria-hidden poster="/media/hero-app-poster.jpg"
           className="absolute inset-0 h-full w-full object-cover" style={{ transform: videoTransform }} />
 
         {/* Vignette keeps copy legible and fades the clip's edges into the page. */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.85)_100%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night via-night/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.45)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night via-night/60 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-20">
           <div className="relative h-[13rem] sm:h-[16rem]">
@@ -129,11 +131,11 @@ function StaticHero({ nextId }: { nextId: string }) {
   return (
     <section className="relative -mt-16 flex min-h-[100svh] items-end overflow-hidden bg-night" aria-label="ShopWise introduction">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/media/hero-final.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src="/media/hero-app-final.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-night via-night/60 to-transparent" />
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
         <h1 className="display max-w-3xl text-5xl leading-[1.02] text-night-ink sm:text-7xl">
-          Shopping happens <em className="text-lime">everywhere.</em>
+          Every product you look at, <em className="text-lime">wherever you shop.</em>
         </h1>
         <ul className="mt-5 space-y-1 text-lg text-night-muted">
           {BEATS.slice(1).map((b) => <li key={b.line}>{b.line} {b.em}</li>)}

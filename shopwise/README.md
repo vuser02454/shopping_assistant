@@ -18,7 +18,10 @@ ShopWise AI is an e-commerce demo that:
 The landing page (`/`) is **only** the animated story, in six scroll-driven scenes. The app itself lives on separate pages
 reached from the top navigation: **Shop** (`/shop`), **My ShopWise** (`/me`) and **Admin** (`/admin`).
 
-1. **Discover**: a scroll-scrubbed product video (plays forward and backward with scroll), "Shopping happens everywhere."
+1. **Discover**: the ShopWise product video, scrubbed by scroll (forward and backward). Four headlines land with its moments:
+   a phone and products → "Every product you look at, *wherever you shop.*"; a laptop recognising headphones → "Spotted on
+   your screen, *saved only with your OK.*"; products linked in a network → "Your interests, *connected in real time.*";
+   rising bars → "Next month's needs, *planned and budgeted.*"
 2. **Understand**: a live interest profile re-weighing as searches, views and cart signals arrive.
 3. **Detect**: ShopWise Assistant spotting a product on a shared window and asking before saving.
 4. **Predict**: confirmed purchases on a timeline with estimated restock dates (one purchase is never a pattern).
@@ -99,9 +102,10 @@ shopwise/
 │   ├── app/                / (landing story) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
 │   ├── components/         ScrollVideoHero.tsx (scene 1) · LandingStory.tsx (scenes 2–6) · Reveal.tsx (scroll fade-in)
 │   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
-│   │                       AppTheme.tsx (monochrome app theme) · Header.tsx · OldExperience.tsx · NewExperience.tsx
+│   │                       Split.tsx (split backgrounds + crossing headlines) · AppTheme.tsx · Header.tsx
+│   │                       OldExperience.tsx · NewExperience.tsx
 │   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
-├── frontend/public/media/  hero-scrub.mp4 (desktop) · hero-scrub-sm.mp4 (phones) · hero-poster.jpg · hero-final.jpg
+├── frontend/public/media/  hero-app.mp4 (desktop) · hero-app-sm.mp4 (phones) · hero-app-poster.jpg · hero-app-final.jpg
 ├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
 │   └── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · ui/
 ├── docker/                 PostgreSQL for ShopWise (:5434)
@@ -180,14 +184,19 @@ To stop Flagsmith: `cd ../flagsmith && docker compose down`. To stop the ShopWis
 
 ### Updating the landing video
 
-The intro is scrubbed by scroll, so every frame must be a keyframe (`-g 1`), or seeking stutters. To replace the video:
+Source: `../kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` (5 s, 1280×720). The intro is scrubbed by scroll, so every frame
+must be a keyframe (`-g 1`), or seeking stutters. The crop trims the outer edges so the generator's watermark in the
+bottom-right corner doesn't show. Use **new file names** when replacing the video (and update `ScrollVideoHero.tsx`), so
+browsers and the desktop app don't keep a cached copy of the old one.
 
 ```bash
+SRC=../kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4
+CROP="crop=iw*0.84:ih*0.84:iw*0.08:ih*0.04"
 cd frontend/public/media
-ffmpeg -i NEW.mp4 -an -vf scale=1600:-2 -c:v libx264 -preset slow -crf 23 -g 1 -pix_fmt yuv420p -movflags +faststart hero-scrub.mp4
-ffmpeg -i NEW.mp4 -an -vf scale=960:-2  -c:v libx264 -preset slow -crf 25 -g 1 -pix_fmt yuv420p -movflags +faststart hero-scrub-sm.mp4
-ffmpeg -ss 1.0 -i NEW.mp4 -frames:v 1 -vf scale=1600:-2 -q:v 4 hero-poster.jpg   # opening frame
-ffmpeg -sseof -0.1 -i NEW.mp4 -frames:v 1 -vf scale=1600:-2 -q:v 4 hero-final.jpg  # reduce-motion still
+ffmpeg -i ../../../$SRC -an -vf "$CROP,scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 21 -g 1 -pix_fmt yuv420p -movflags +faststart hero-app.mp4
+ffmpeg -i ../../../$SRC -an -vf "$CROP,scale=960:-2:flags=lanczos"  -c:v libx264 -preset slow -crf 24 -g 1 -pix_fmt yuv420p -movflags +faststart hero-app-sm.mp4
+ffmpeg -ss 0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-poster.jpg      # opening frame
+ffmpeg -sseof -0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-final.jpg   # reduce-motion still
 ```
 
 Timing lives at the top of `ScrollVideoHero.tsx`: `START_AT` (seconds skipped at the start), `BEATS` (when each headline
@@ -250,8 +259,8 @@ cd desktop && npm test     # 17 desktop tests: detection rules, purchase flow, r
 - The desktop assistant reads the primary display only (no single-window choice yet), and saves cart and order screens
   automatically by default (each with Undo). Switch that off in the panel to confirm every save.
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
-- The landing video is 6.1 MB on desktop and 2.5 MB on phones, loaded up front so scrolling can seek instantly. On slow
-  connections the opening frame (`hero-poster.jpg`) shows until the video is ready.
+- The landing video is 2.5 MB on desktop and 1.2 MB on phones, loaded up front so scrolling can seek instantly. On slow
+  connections the opening frame (`hero-app-poster.jpg`) shows until the video is ready.
 - Demo sign-in is a picker for seeded accounts, not real authentication.
 - Without `GEMINI_API_KEY`, insights are deterministic templates (the UI says so).
 - The self-hosted Flagsmith free plan allows one project, so the bootstrap reuses and renames the existing project and

@@ -1,1 +1,39 @@
-# shopping_assistant
+# shopping_assistant: ShopWise AI
+
+**Understand your interests. Predict your needs. Plan your budget.**
+
+ShopWise AI is a shopping-intelligence demo: a web app with a scroll-driven landing story, a shop, a customer dashboard
+and admin analytics, plus a desktop app (macOS and Windows) that opens the website and can record shopping on other sites
+from your screen, on your device, only when you start it.
+
+**Full documentation, set-up and troubleshooting: [shopwise/README.md](shopwise/README.md).**
+
+## What's in this repository
+
+| Path | What it is |
+|---|---|
+| [`shopwise/`](shopwise/) | The application: `frontend/` (Next.js 16), `backend/` (FastAPI + PostgreSQL), `desktop/` (Electron), `docs/`, `Makefile` |
+| `flagsmith/` | A local checkout of self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith), used for the A/B experiment. It is recorded as a link to that repository (no `.gitmodules`), so clone Flagsmith into `flagsmith/` yourself; see *Set-up* in the ShopWise README |
+| `kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` | Source video for the landing page intro (re-encoded into `shopwise/frontend/public/media/`) |
+| `shopping_trends.csv` | Kaggle "Customer Purchase Behavior" dataset (3,900 rows), kept for the planned ML work |
+| `archive/` | Archived earlier project (ShipSafe AI); parts of its Flagsmith client are reused |
+
+## Quick start
+
+Needs Docker Desktop, Python 3.11+ and Node 20+.
+
+```bash
+cd shopwise
+make install && make db-up && make migrate && make seed   # first time (fill in backend/.env.local first, see the README)
+make backend      # API → http://localhost:8300
+make frontend     # web → http://localhost:3000
+cd desktop && npm start                                    # optional: the desktop app
+```
+
+Pages: `/` landing story · `/shop` · `/me` (dashboard and Shopping activity) · `/admin`.
+
+## Design
+
+One black-and-white design system (Inter, Inter Tight, Instrument Serif) across the website and the desktop app, with
+split black/white sections whose large headlines cross the boundary. Details in
+[shopwise/README.md → Look and feel](shopwise/README.md#look-and-feel).
