@@ -1,0 +1,181 @@
+-- Behaviour + security tests for 20261128120000_accounts_privacy.sql.
+-- Run as a superuser on a database that has the auth stub, the ShopWise tables + seed, and the
+-- migration. Any failed check raises an exception (psql -v ON_ERROR_STOP=1 stops the run).
+\set QUIET on
+\set A '11111111-1111-1111-1111-111111111111'
+\set B '22222222-2222-2222-2222-222222222222'
+
+create or replace function pg_temp.check(ok boolean, label text) returns void language plpgsql as $$
+begin
+  if not coalesce(ok, false) then raise exception 'FAIL: %', label; end if;
+  raise notice 'PASS: %', label;
+end $$;
+
+-- ---------------------------------------------------------------- sign-up (Supabase Auth inserts)
+insert into auth.users (id, email, encrypted_password, confirmation_sent_at, raw_user_meta_data)
+values (:'A', 'asha@example.com', 'hash-a', now(), '{"full_name": "Asha Test", "phone_number": "+91 98765 43210"}');
+insert into auth.users (id, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
+values (:'B', 'ben@example.com', 'hash-b', now(), '{"full_name": "Ben Test"}');
+
+select pg_temp.check((select full_name = 'Asha Test' and phone_number = '+91 98765 43210' and not email_verified
+                             and account_status = 'pending_verification' from profiles where id = :'A'),
+                     'sign-up creates a pending profile from Auth metadata');
+select pg_temp.check((select email_verified and account_status = 'active' from profiles where id = :'B'),
+                     'already-confirmed user starts active');
+select pg_temp.check((select count(*) = 1 from user_preferences where user_id = :'A'), 'sign-up creates preferences');
+select pg_temp.check((select array_agg(activity_type order by activity_type) = array['account_created', 'verification_email_requested']
+                        from account_activity where user_id = :'A'), 'sign-up history: created + verification email');
+select pg_temp.check((select is_protected from account_activity where user_id = :'A' and activity_type = 'verification_email_requested'),
+                     'verification history is protected');
+
+-- ---------------------------------------------------------------- verification, login, password, email
+update auth.users set confirmation_sent_at = now() + interval '1 minute' where id = :'A';
+select pg_temp.check(exists (select 1 from account_activity where user_id = :'A' and activity_type = 'verification_resend_requested'),
+                     'resending verification is logged');
+update auth.users set email_confirmed_at = now() where id = :'A';
+select pg_temp.check((select email_verified and email_verified_at is not null and account_status = 'active' from profiles where id = :'A'),
+                     'real Auth confirmation marks the profile verified and active');
+update auth.users set last_sign_in_at = now() where id = :'A';
+select pg_temp.check((select last_sign_in_at is not null from profiles where id = :'A')
+                     and exists (select 1 from account_activity where user_id = :'A' and activity_type = 'login'),
+                     'sign-in updates last_sign_in_at and history');
+update auth.users set encrypted_password = 'hash-a2' where id = :'A';
+update auth.users set recovery_sent_at = now() where id = :'A';
+select pg_temp.check((select count(*) = 2 from account_activity where user_id = :'A'
+                       and activity_type in ('password_changed', 'password_recovery_requested')),
+                     'password change and recovery are logged');
+select pg_temp.check(not exists (select 1 from account_activity where metadata::text ilike '%hash-a%'),
+                     'no password material in history');
+update auth.users set email = 'asha.new@example.com' where id = :'A';
+select pg_temp.check((select email = 'asha.new@example.com' from profiles where id = :'A'), 'email change mirrored to profile');
+
+do $$ begin
+  insert into account_activity (user_id, category, activity_type, description, metadata)
+  values ('11111111-1111-1111-1111-111111111111', 'account', 'profile_updated', 'x', '{"access_token": "abc"}');
+  raise exception 'FAIL: secrets in metadata were accepted';
+exception when check_violation then raise notice 'PASS: history refuses secret-looking metadata';
+end $$;
+
+-- ---------------------------------------------------------------- link ShopWise customers + shopping history
+insert into customers (id, kind, display_name, is_demo, is_simulated, personalization_enabled, created_at, auth_user_id) values
+  ('cust_a', 'registered', 'Asha Test', false, false, true, now(), :'A'),
+  ('cust_b', 'registered', 'Ben Test', false, false, true, now(), :'B'),
+  ('cust_guest', 'anonymous', 'Guest', false, false, true, now(), null);
+insert into cart_items (customer_id, product_id, quantity, added_at)
+select c, (select min(id) from products), 1, now() from unnest(array['cust_a', 'cust_b', 'cust_guest']) c;
+select pg_temp.check(exists (select 1 from account_activity where user_id = :'A' and activity_type = 'added_to_cart'),
+                     'adding to cart is logged for a linked account');
+select pg_temp.check((select count(*) = 2 from account_activity where activity_type = 'added_to_cart'),
+                     'guest cart activity is not attached to any account');
+insert into customer_sessions (id, customer_id, created_at, last_seen_at) values ('sess_a', 'cust_a', now(), now());
+
+-- ---------------------------------------------------------------- RLS as customer A
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub": "11111111-1111-1111-1111-111111111111", "role": "authenticated"}', false);
+
+select pg_temp.check((select count(*) = 1 and bool_and(id = '11111111-1111-1111-1111-111111111111') from profiles),
+                     'A sees only their own profile');
+select pg_temp.check((select count(*) = 0 from account_activity where user_id = '22222222-2222-2222-2222-222222222222'),
+                     'A cannot read B''s account history');
+select pg_temp.check((select count(*) > 0 from account_activity), 'A can read their own history');
+select pg_temp.check((select count(*) = 1 and bool_and(customer_id = 'cust_a') from cart_items), 'A sees only their own cart');
+select pg_temp.check((select count(*) = 1 from customers), 'A sees only their own customer row');
+select pg_temp.check((select count(*) > 0 from products), 'catalogue is readable');
+
+update profiles set full_name = 'Asha T.' where id = '11111111-1111-1111-1111-111111111111';
+select pg_temp.check((select full_name = 'Asha T.' from profiles), 'A can edit their name');
+
+do $$ begin
+  update profiles set email_verified = false;
+  raise exception 'FAIL: customer changed their verification status';
+exception when insufficient_privilege then raise notice 'PASS: A cannot change verification status';
+end $$;
+do $$ begin
+  update profiles set role = 'admin';
+  raise exception 'FAIL: customer changed their role';
+exception when insufficient_privilege then raise notice 'PASS: A cannot change their role';
+end $$;
+do $$ begin
+  update profiles set account_status = 'active', email = 'x@example.com';
+  raise exception 'FAIL: customer changed protected fields';
+exception when insufficient_privilege then raise notice 'PASS: A cannot change status or email directly';
+end $$;
+do $$ declare n int; begin
+  update profiles set full_name = 'hacked' where id = '22222222-2222-2222-2222-222222222222';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: A updated B''s profile'; end if;
+  raise notice 'PASS: A cannot update B''s profile';
+end $$;
+do $$ begin
+  insert into account_activity (user_id, category, activity_type, description)
+  values ('11111111-1111-1111-1111-111111111111', 'verification', 'email_verified', 'fake');
+  raise exception 'FAIL: customer wrote history';
+exception when insufficient_privilege then raise notice 'PASS: A cannot write or forge history';
+end $$;
+do $$ declare n int; begin
+  delete from account_activity where activity_type = 'email_verified';
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: protected history was deleted'; end if;
+  raise notice 'PASS: A cannot delete protected security/verification records';
+end $$;
+do $$ declare n int; begin
+  delete from account_activity where activity_type = 'profile_updated';
+  get diagnostics n = row_count;
+  if n < 1 then raise exception 'FAIL: own unprotected history could not be cleared'; end if;
+  raise notice 'PASS: A can clear their own unprotected history';
+end $$;
+do $$ begin
+  perform * from customer_sessions;
+  raise exception 'FAIL: backend-only table readable';
+exception when insufficient_privilege then raise notice 'PASS: backend-only tables are not readable';
+end $$;
+do $$ begin
+  perform public.log_account_activity('11111111-1111-1111-1111-111111111111', 'verification', 'email_verified', 'fake');
+  raise exception 'FAIL: customer could call the history writer';
+exception when insufficient_privilege then raise notice 'PASS: A cannot call the internal history writer';
+end $$;
+do $$ begin
+  perform * from public.admin_account_status('22222222-2222-2222-2222-222222222222');
+  raise exception 'FAIL: customer called the admin function';
+exception when insufficient_privilege then raise notice 'PASS: admin status lookup is backend-only';
+end $$;
+do $$ begin
+  insert into cart_items (customer_id, product_id, quantity, added_at) values ('cust_a', 1, 1, now());
+  raise exception 'FAIL: customer wrote shopping data directly';
+exception when insufficient_privilege then raise notice 'PASS: shopping data is written only by the backend';
+end $$;
+
+update profiles set personalization_enabled = false where id = '11111111-1111-1111-1111-111111111111';
+reset role;
+select pg_temp.check((select not personalization_enabled from customers where id = 'cust_a'),
+                     'turning personalisation off syncs to ShopWise');
+select pg_temp.check(exists (select 1 from account_activity where user_id = :'A' and activity_type = 'personalization_disabled'),
+                     'personalisation change is logged');
+
+-- ---------------------------------------------------------------- anonymous visitor
+set role anon;
+select set_config('request.jwt.claims', '{"role": "anon"}', false);
+select pg_temp.check((select count(*) > 0 from products), 'anonymous visitors can browse the catalogue');
+do $$ begin
+  perform * from profiles;
+  raise exception 'FAIL: anon read profiles';
+exception when insufficient_privilege then raise notice 'PASS: anonymous visitors cannot read profiles';
+end $$;
+do $$ begin
+  if (select count(*) from cart_items) <> 0 then raise exception 'FAIL: anon read carts'; end if;
+  raise notice 'PASS: anonymous visitors see no carts';
+exception when insufficient_privilege then raise notice 'PASS: anonymous visitors see no carts';
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- account deletion
+select pg_temp.check((select count(*) from public.admin_account_status(:'B')) = 1, 'backend can read account status');
+delete from auth.users where id = :'A';
+select pg_temp.check(not exists (select 1 from profiles where id = :'A')
+                     and not exists (select 1 from customers where id = 'cust_a')
+                     and not exists (select 1 from cart_items where customer_id = 'cust_a')
+                     and not exists (select 1 from account_activity where user_id = :'A'),
+                     'deleting the Supabase user removes profile, history and shopping data');
+select pg_temp.check(exists (select 1 from customers where id = 'cust_guest') and exists (select 1 from profiles where id = :'B'),
+                     'other customers are untouched');
+\echo 'ALL CHECKS PASSED'

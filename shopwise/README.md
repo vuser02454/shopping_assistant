@@ -114,6 +114,7 @@ shopwise/
 ├── frontend/public/media/  hero-app.mp4 (desktop) · hero-app-sm.mp4 (phones) · hero-app-poster.jpg · hero-app-final.jpg
 ├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
 │   └── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · ui/
+├── supabase/               accounts + privacy migration (profiles, history, RLS) and its tests; see supabase/README.md
 ├── docker/                 PostgreSQL for ShopWise (:5434)
 └── docs/                   ARCHITECTURE.md · API.md · DEMO.md · FLAGSMITH.md
 ```
