@@ -15,6 +15,11 @@ type LabelEvent = {
   price: number | null; currency: string | null; quantity: number | null; merchant: string | null; notes: string;
   verification_status: "human_verified" | "needs_review";
 };
+type Draft = {
+  draft_id: string; frame_number: number; timestamp_seconds: number; action_window_start_seconds: number | null; activity: string;
+  product: { name: string | null; brand: string | null; price: number | null; currency: string | null; quantity: number | null };
+  search_query?: string; evidence: string; confidence: string; review: { status: string; by: string; label_id: string | null } | null;
+};
 type Doc = { video_id: string; reviewed: boolean; annotator: string | null; updated_at: string | null; events: LabelEvent[] };
 type Overview = {
   available: boolean; message?: string; videos: Video[]; activities: string[];
@@ -35,6 +40,8 @@ export default function LabelsPage() {
   const [video, setVideo] = useState<string | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]);
   const [doc, setDoc] = useState<Doc | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [fromDraft, setFromDraft] = useState<string | null>(null);
   const [i, setI] = useState(0);
   const [act, setAct] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -70,7 +77,8 @@ export default function LabelsPage() {
   }, []);
 
   async function openVideo(v: string) {
-    const r = await api<{ frames: Frame[]; doc: Doc }>(`/admin/labels/videos/${v}`, { admin: token });
+    const r = await api<{ frames: Frame[]; doc: Doc; drafts: Draft[] }>(`/admin/labels/videos/${v}`, { admin: token });
+    setDrafts(r.drafts ?? []);
     cache.current.forEach((u) => URL.revokeObjectURL(u));
     cache.current.clear();
     setVideo(v); setFrames(r.frames); setDoc(r.doc); setI(0); clearForm();
@@ -98,7 +106,23 @@ export default function LabelsPage() {
 
   useEffect(() => () => cache.current.forEach((u) => URL.revokeObjectURL(u)), []);
 
-  function clearForm() { setEditing(null); setAct(null); setForm(EMPTY_FORM); setError(null); }
+  function clearForm() { setEditing(null); setAct(null); setForm(EMPTY_FORM); setError(null); setFromDraft(null); }
+
+  // An AI suggestion only fills the form and moves to its frame; the person checks it and saves (or doesn't).
+  function applyDraft(d: Draft) {
+    setI(Math.max(0, frames.findIndex((f) => f.frame_id === d.frame_number)));
+    setEditing(null); setAct(d.activity); setFromDraft(d.draft_id);
+    setForm({ ...EMPTY_FORM, product_name: d.product.name ?? d.search_query ?? "", brand: d.product.brand ?? "",
+      price: d.product.price?.toString() ?? "", quantity: d.product.quantity?.toString() ?? "",
+      notes: `From AI suggestion ${d.draft_id}; checked by me.` });
+  }
+
+  async function reviewDraft(d: Draft, status: "accepted" | "rejected" | "pending", labelId?: string) {
+    if (!video) return;
+    const r = await api<{ draft: Draft }>(`/admin/labels/videos/${video}/drafts/${d.draft_id}/review`,
+      { method: "POST", json: { status, label_id: labelId ?? null }, admin: token, headers: headers() });
+    setDrafts((ds) => ds.map((x) => (x.draft_id === d.draft_id ? r.draft : x)));
+  }
 
   function editEvent(e: LabelEvent) {
     setI(Math.max(0, frames.findIndex((f) => f.frame_id === e.frame_id)));
@@ -116,16 +140,22 @@ export default function LabelsPage() {
         id: editing, frame_id: frames[i].frame_id, activity: act, verification_status: form.verification_status,
         product_name: form.product_name || null, brand: form.brand || null, merchant: form.merchant || null, notes: form.notes || null,
         price: form.price.trim() ? Number(form.price.replace(/,/g, "")) : null, quantity: form.quantity.trim() ? Number(form.quantity) : null,
+        from_ai_draft: fromDraft,
       };
       if (body.price !== null && Number.isNaN(body.price)) throw new Error("Price must be a number");
       const r = await api<{ doc: Doc }>(`/admin/labels/videos/${video}/events`, { method: "POST", json: body, admin: token, headers: headers() });
-      setDoc(r.doc); clearForm(); loadOverview(token);
+      setDoc(r.doc);
+      const draft = drafts.find((d) => d.draft_id === fromDraft);
+      const saved = r.doc.events.find((e) => (e as LabelEvent & { from_ai_draft?: string }).from_ai_draft === fromDraft);
+      if (draft && saved) await reviewDraft(draft, "accepted", saved.id);
+      clearForm(); loadOverview(token);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setSaving(false);
     }
-  }, [video, frames, i, act, editing, form, token, headers, saving, loadOverview]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reviewDraft only uses state captured here
+  }, [video, frames, i, act, editing, form, token, headers, saving, loadOverview, fromDraft, drafts]);
 
   async function remove(id: string) {
     if (!video || !confirm("Delete this label?")) return;
@@ -273,6 +303,7 @@ export default function LabelsPage() {
             <aside className="space-y-4">
               <div className="card p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{editing ? "Edit label" : "New label at this frame"}</p>
+                {fromDraft && <p className="mt-1 text-[11px] text-muted">Filled from AI suggestion {fromDraft}. Check the frame, fix anything, then save.</p>}
                 <div className="mt-3 grid grid-cols-2 gap-1.5">
                   {ov.activities.map((a, k) => (
                     <button key={a} onClick={() => setAct(a)} aria-pressed={act === a}
@@ -329,6 +360,41 @@ export default function LabelsPage() {
                           </span>
                         </button>
                         <button className="mt-1 text-[11px] text-muted underline-offset-2 hover:underline" onClick={() => remove(e.id)}>Delete</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {video && !!drafts.length && (
+                <div className="card p-4">
+                  <p className="text-sm font-medium">AI suggestions <span className="font-normal text-muted">(not labels)</span></p>
+                  <p className="mt-1 text-[11px] text-muted">
+                    Drafted from screen text by rules (AI-generated). Nothing here counts until you check the frame and save a label.
+                    {" "}{drafts.filter((d) => d.review).length}/{drafts.length} reviewed.
+                  </p>
+                  <ul className="mt-3 max-h-[40vh] space-y-2 overflow-y-auto">
+                    {drafts.map((d) => (
+                      <li key={d.draft_id} className={`rounded-xl border p-2.5 text-xs ${d.review ? "border-line opacity-60" : "border-dashed border-black/40"}`}>
+                        <p>
+                          <span className="font-medium">{nice(d.activity)}</span> · {d.timestamp_seconds.toFixed(1)} s
+                          {d.action_window_start_seconds != null && <span className="text-muted"> (between {d.action_window_start_seconds.toFixed(1)}–{d.timestamp_seconds.toFixed(1)} s)</span>}
+                          <span className="ml-1 text-muted">· {d.confidence.toLowerCase()} confidence</span>
+                        </p>
+                        {(d.product.name || d.search_query) && <p className="truncate text-muted">{d.product.name ?? `“${d.search_query}”`}</p>}
+                        <details className="mt-1 text-[11px] text-muted"><summary className="cursor-pointer">Evidence</summary>{d.evidence}</details>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          {d.review ? (
+                            <>
+                              <span className="text-[11px]">{d.review.status === "accepted" ? "✓ Used" : "✕ Rejected"} by {d.review.by}</span>
+                              <button className="text-[11px] underline-offset-2 hover:underline" onClick={() => reviewDraft(d, "pending")}>Undo</button>
+                            </>
+                          ) : (
+                            <>
+                              <button className="btn btn-ghost !px-3 !py-1 text-[11px]" onClick={() => applyDraft(d)}>Check and use</button>
+                              <button className="text-[11px] underline-offset-2 hover:underline" onClick={() => reviewDraft(d, "rejected")}>Reject</button>
+                            </>
+                          )}
+                        </div>
                       </li>
                     ))}
                   </ul>

@@ -6,7 +6,7 @@
       "name": "event-transition",
       "version": "v1",
       "kind": "sklearn-hgb",
-      "description": "Next shopping-event prior from Synerise logs (temporal validation input; never sees screens).",
+      "description": "Next shopping-event prior from Synerise logs (temporal validation input; never sees screens). Note: its class 'PRODUCT_VIEWED' stands for Synerise 'page_visit' (any page, type unknown); the taxonomy now maps page visits to UNKNOWN.",
       "data_sources": [
         "synerise_recsys2025"
       ],

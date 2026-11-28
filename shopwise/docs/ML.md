@@ -41,6 +41,10 @@ PYTORCH_ENABLE_MPS_FALLBACK=1 .venv-ml/bin/python -m ml.training.train_elements 
 PYTORCH_ENABLE_MPS_FALLBACK=1 .venv-ml/bin/python -m ml.evaluation.evaluate detector --version v1
 PYTORCH_ENABLE_MPS_FALLBACK=1 .venv-ml/bin/python -m ml.evaluation.evaluate extraction --version v1 --pages 300
 .venv-ml/bin/python -m ml.annotation.label_tool --annotator "<name>"   # standalone labelling page (same storage as /admin/labels)
+.venv-ml/bin/python -m ml.annotation.ocr_frames sample_9 sample_12 sample_13   # OCR (2x) of non-redundant frames
+.venv-ml/bin/python -m ml.annotation.ai_draft sample_9 sample_12 sample_13      # AI suggestions (never labels)
+.venv-ml/bin/python -m ml.annotation.quality                                     # annotation report + training gate
+.venv-ml/bin/python -m ml.annotation.exchange export                             # all datasets in the exchange schema
 .venv-ml/bin/python -m pytest -q ml/tests
 ```
 
@@ -79,7 +83,11 @@ Both trained models are **non-commercial** (training-data licences) and the regi
 the next screen change), pick the activity (1–0), add the product / price / quantity seen, Enter to save, and
 **Mark fully reviewed** when the whole recording was watched (then unlabelled time counts as "no action").
 Saved to `datasets/quick_commerce_screen_recordings/annotations/<video>.json`, validated, with annotator and time.
-Nothing is pre-filled by a model.
+Labels are never pre-filled automatically. The **AI suggestions** panel lists drafts from `ml/annotation/ai_draft.py`
+(OCR + conservative rules: cart-counter changes, "Showing results for", product-page cues, checkout steps,
+explicit confirmations). **Check and use** jumps to the frame and fills the form. You check it and save it, so it
+becomes a human label that records `from_ai_draft`. **Reject** dismisses it. The gate and the comparison never read
+drafts. Per-dataset analysis and the exchange schema: [DATASET_ANNOTATION.md](DATASET_ANNOTATION.md).
 
 ## Opt-in training samples from customers' screen recording
 

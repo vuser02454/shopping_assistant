@@ -1,0 +1,380 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T01:06:37+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_12",
+ "frame_size": [
+  388,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 285,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_12#f30",
+   "video_id": "sample_12",
+   "frame_number": 30,
+   "timestamp_seconds": 14.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"cow milk\"\" (query \"cow milk\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "cow milk",
+   "draft_id": "sample_12-d001"
+  },
+  {
+   "sample_id": "sample_12#f53",
+   "video_id": "sample_12",
+   "frame_number": 53,
+   "timestamp_seconds": 26.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD",
+     "bbox": {
+      "x_min": 0.6959,
+      "y_min": 0.3918,
+      "x_max": 0.7629,
+      "y_max": 0.4022
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "Fresh Milk 0) View Cart > Bremiom",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.8895,
+      "x_max": 0.8093,
+      "y_max": 0.9167
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 4 items at 26.0 s (stable on 5 frames). Something was added, but the cart may already have held items, so the quantity is unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "draft_id": "sample_12-d002"
+  },
+  {
+   "sample_id": "sample_12#f91",
+   "video_id": "sample_12",
+   "frame_number": 91,
+   "timestamp_seconds": 45.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"headphones”\" (query \"headphones\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "headphones",
+   "draft_id": "sample_12-d003"
+  },
+  {
+   "sample_id": "sample_12#f110",
+   "video_id": "sample_12",
+   "frame_number": 110,
+   "timestamp_seconds": 54.5,
+   "end_frame_number": 142,
+   "end_timestamp_seconds": 70.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Noise Two Wireless Headphone - Bold Black",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Noise Two Wireless Headphone - Bold Black",
+     "bbox": {
+      "x_min": 0.0747,
+      "y_min": 0.4884,
+      "x_max": 0.7938,
+      "y_max": 0.5035
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 16 OCR'd frames (54.5–70.5 s). Title from the line above price, read on 12 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_12-d004"
+  },
+  {
+   "sample_id": "sample_12#f149",
+   "video_id": "sample_12",
+   "frame_number": 149,
+   "timestamp_seconds": 74.0,
+   "end_frame_number": 164,
+   "end_timestamp_seconds": 81.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Skullcandy Riff Wireless 2 On-Ear Headphones",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Product-detail page cues on 8 OCR'd frames (74.0–81.5 s). Title from the line above price, read on 6 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_12-d005"
+  },
+  {
+   "sample_id": "sample_12#f231",
+   "video_id": "sample_12",
+   "frame_number": 231,
+   "timestamp_seconds": 115.0,
+   "end_frame_number": 256,
+   "end_timestamp_seconds": 127.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Fast&Up Whey Protein Essentials - European",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Fast&Up Whey Protein Essentials - European",
+     "bbox": {
+      "x_min": 0.0747,
+      "y_min": 0.6123,
+      "x_max": 0.8041,
+      "y_max": 0.6273
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 14 OCR'd frames (115.0–127.5 s). Title from the line above price, read on 12 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_12-d006"
+  },
+  {
+   "sample_id": "sample_12#f286",
+   "video_id": "sample_12",
+   "frame_number": 286,
+   "timestamp_seconds": 142.5,
+   "end_frame_number": 331,
+   "end_timestamp_seconds": 165.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "NATURALTEIN Whey Protein...",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "NATURALTEIN Whey Protein Isolate Unflavoured",
+     "bbox": {
+      "x_min": 0.0747,
+      "y_min": 0.6123,
+      "x_max": 0.8853,
+      "y_max": 0.6273
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 24 OCR'd frames (142.5–165.0 s). Title from the top bar (truncated), read on 1 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_12-d007"
+  },
+  {
+   "sample_id": "sample_12#f362",
+   "video_id": "sample_12",
+   "frame_number": 362,
+   "timestamp_seconds": 180.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"floor mat\" (query \"floor mat\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "floor mat",
+   "draft_id": "sample_12-d008"
+  },
+  {
+   "sample_id": "sample_12#f374",
+   "video_id": "sample_12",
+   "frame_number": 374,
+   "timestamp_seconds": 186.5,
+   "end_frame_number": 396,
+   "end_timestamp_seconds": 197.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+     "bbox": {
+      "x_min": 0.0735,
+      "y_min": 0.4601,
+      "x_max": 0.8557,
+      "y_max": 0.4722
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 16 OCR'd frames (186.5–197.5 s). Title from the line above price, read on 14 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_12-d009"
+  },
+  {
+   "sample_id": "sample_12#f472",
+   "video_id": "sample_12",
+   "frame_number": 472,
+   "timestamp_seconds": 235.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"< Select Your Location\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_12-d010"
+  }
+ ]
+}

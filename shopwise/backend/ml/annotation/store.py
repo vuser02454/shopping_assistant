@@ -115,6 +115,31 @@ class LabelStore:
             doc["reviewed"] = bool(reviewed)
             return self._save(doc, annotator)
 
+    # ------------------------------------------------------------ AI drafts (suggestions, never labels)
+    def drafts(self, video_id: str) -> list[dict]:
+        self._check(video_id)
+        p = self.qc / "annotations_ai" / f"{video_id}.json"
+        return json.loads(p.read_text())["annotations"] if p.exists() else []
+
+    def review_draft(self, video_id: str, draft_id: str, status: str, by: str, label_id: str | None = None) -> dict:
+        """Record a person's decision on an AI draft. Accepting does not create a label: the person saves the label."""
+        self._check(video_id)
+        if status not in ("accepted", "rejected", "pending"):
+            raise LabelError("status must be accepted, rejected or pending")
+        p = self.qc / "annotations_ai" / f"{video_id}.json"
+        if not p.exists():
+            raise LabelError("no such draft")
+        with self._lock:
+            doc = json.loads(p.read_text())
+            hit = next((a for a in doc["annotations"] if a.get("draft_id") == draft_id), None)
+            if hit is None:
+                raise LabelError("no such draft")
+            hit["review"] = None if status == "pending" else {"status": status, "by": (by or "admin")[:80], "at": _now(), "label_id": label_id}
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(json.dumps(doc, indent=1, ensure_ascii=False))
+            tmp.replace(p)
+            return hit
+
     def progress(self) -> dict:
         vids = self.videos()
         sp = self.splits()
@@ -160,6 +185,7 @@ class LabelStore:
                 "product_name": text("product_name", 200), "brand": text("brand", 100), "price": price,
                 "currency": text("currency", 3) or ("INR" if price is not None else None), "quantity": quantity,
                 "merchant": text("merchant", 100), "notes": text("notes", 500) or "", "annotation_source": "human",
+                "from_ai_draft": text("from_ai_draft", 40),
                 "verification_status": status if status in ("human_verified", "needs_review") else "human_verified",
                 "created_at": text("created_at", 40) or _now()}
 

@@ -29,6 +29,12 @@ class EventIn(BaseModel):
     notes: str | None = Field(None, max_length=500)
     verification_status: Literal["human_verified", "needs_review"] = "human_verified"
     created_at: str | None = Field(None, max_length=40)
+    from_ai_draft: str | None = Field(None, max_length=40)  # the AI suggestion the person started from, if any
+
+
+class DraftReviewIn(BaseModel):
+    status: Literal["accepted", "rejected", "pending"]
+    label_id: str | None = Field(None, max_length=32)
 
 
 class ReviewedIn(BaseModel):
@@ -62,7 +68,7 @@ def build_router(require_admin, store: LabelStore | None = None) -> APIRouter:
 
     @r.get("/videos/{video_id}")
     def video(video_id: str):
-        return guard(lambda: {"frames": store.frames(video_id), "doc": store.load(video_id)})
+        return guard(lambda: {"frames": store.frames(video_id), "doc": store.load(video_id), "drafts": store.drafts(video_id)})
 
     @r.get("/videos/{video_id}/frames/{frame_id}")
     def frame(video_id: str, frame_id: int):
@@ -78,6 +84,10 @@ def build_router(require_admin, store: LabelStore | None = None) -> APIRouter:
     @r.delete("/videos/{video_id}/events/{event_id}")
     def delete_event(video_id: str, event_id: str, who: Annotated[str, Depends(annotator)]):
         return {"doc": guard(lambda: store.delete_event(video_id, event_id, who))}
+
+    @r.post("/videos/{video_id}/drafts/{draft_id}/review")
+    def review_draft(video_id: str, draft_id: str, body: DraftReviewIn, who: Annotated[str, Depends(annotator)]):
+        return {"draft": guard(lambda: store.review_draft(video_id, draft_id, body.status, who, body.label_id))}
 
     @r.post("/videos/{video_id}/reviewed")
     def reviewed(video_id: str, body: ReviewedIn, who: Annotated[str, Depends(annotator)]):

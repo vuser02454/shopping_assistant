@@ -21,3 +21,5 @@ shopwise/backend/ml/models/**/*.onnx
 shopwise/datasets/*/processed/
 shopwise/backend/ml/models/**/*.joblib
 shopwise/datasets/reports/extraction_*.jsonl
+shopwise/datasets/*/ocr/
+shopwise/datasets/annotations_export/

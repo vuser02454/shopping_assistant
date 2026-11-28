@@ -127,3 +127,38 @@ def test_quality_unsure_is_unknown_conflicts_missing_and_gate(tmp_path):
     assert r["training_ready"] is False and any("sample_2" in g for g in r["not_ready_because"])
     store.set_reviewed("sample_1", True, "t")
     assert report(store)["examples_per_split"]["train"] == {"ADDED_TO_CART": 1, "UNKNOWN": 1}
+
+
+# ---------------------------------------------------------------- annotation exchange schema
+def _exch(**over):
+    a = {"sample_id": "s1", "frame_number": 3, "timestamp_seconds": 1.0, "activity": "ADDED_TO_CART",
+         "product": {k: None for k in ("name", "brand", "price", "currency", "quantity", "merchant", "category", "url")},
+         "ui_elements": [{"type": "CART_ICON", "bbox": {"x_min": 0.1, "y_min": 0.1, "x_max": 0.2, "y_max": 0.2}}],
+         "evidence": "x", "confidence": "MEDIUM", "annotation_source": "AI_GENERATED", "requires_human_review": True}
+    a.update(over)
+    return {"dataset": {"name": "d", "source": "s", "description": "x", "licence": "l", "supported_tasks": []}, "annotations": [a]}
+
+
+def test_exchange_validation_and_ground_truth_rules():
+    from ml.annotation.exchange import klarna_currency, training_rows, validate
+    assert validate(_exch()) == []
+    assert any("requires_human_review" in e for e in validate(_exch(requires_human_review=False)))
+    assert any("taxonomy" in e for e in validate(_exch(activity="BOUGHT")))
+    assert any("normalised" in e for e in validate(_exch(ui_elements=[{"type": "CART_ICON", "bbox": {"x_min": 5, "y_min": 0, "x_max": 9, "y_max": 1}}])))
+    assert any("ui element" in e for e in validate(_exch(ui_elements=[{"type": "BUY_BUTTON", "bbox": None}])))
+    # AI drafts are never ground truth; accepted ones only as explicit weak labels
+    assert list(training_rows(_exch())) == []
+    assert list(training_rows(_exch(), allow_ai_weak=True)) == []
+    accepted = _exch(review={"status": "accepted"})
+    assert [r["weak_label"] for r in training_rows(accepted, allow_ai_weak=True)] == [True]
+    assert [r["weak_label"] for r in training_rows(_exch(annotation_source="HUMAN", requires_human_review=False))] == [False]
+    assert klarna_currency("24,95 €", "NL") == "EUR" and klarna_currency("325 kr", "SE") == "SEK" and klarna_currency("99", "US") is None
+
+
+def test_ai_draft_counter_parsing_ignores_ocr_noise():
+    from ml.annotation.ai_draft import counter_runs, parse_count
+    assert [parse_count(t) for t in ("3litems A View Cart", "Slitems A", "2 Items ~", "4ditems", "Titem A", "12 items")] == [3, 5, 2, 4, 1, 12]
+    assert parse_count("Explore all DesiDiya items") is None and parse_count("Free delivery") is None
+    fr = [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810]}]} for i, t in enumerate(
+        ["2 items", "2 items", "2 items", "21 items", "3 items", "3 items", "3 items"], 1)]
+    assert [(r["value"], r["first_frame"]) for r in counter_runs(fr, 864)] == [(2, 1), (3, 5)]   # one-frame misread ignored

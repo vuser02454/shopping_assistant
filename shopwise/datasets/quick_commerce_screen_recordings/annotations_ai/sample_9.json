@@ -1,0 +1,294 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T01:06:37+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_9",
+ "frame_size": [
+  384,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 294,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_9#f39",
+   "video_id": "sample_9",
+   "frame_number": 39,
+   "timestamp_seconds": 19.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"Diwali Lights\"\" (query \"Diwali Lights\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "Diwali Lights",
+   "draft_id": "sample_9-d001"
+  },
+  {
+   "sample_id": "sample_9#f125",
+   "video_id": "sample_9",
+   "frame_number": 125,
+   "timestamp_seconds": 62.0,
+   "end_frame_number": 204,
+   "end_timestamp_seconds": 101.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "DesiDiya Snowflakes LED Strin..",
+    "brand": "DesiDiya",
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "DesiDiya Snowflakes LED String Light (Corded",
+     "bbox": {
+      "x_min": 0.0703,
+      "y_min": 0.5058,
+      "x_max": 0.8958,
+      "y_max": 0.5255
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 42 OCR'd frames (62.0–101.5 s). Title from the top bar (truncated), read on 17 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_9-d002"
+  },
+  {
+   "sample_id": "sample_9#f145",
+   "video_id": "sample_9",
+   "frame_number": 145,
+   "timestamp_seconds": 72.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "DesiDiya Snowflakes LED Strin..",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "3 ¥125 OFF",
+     "bbox": {
+      "x_min": 0.099,
+      "y_min": 0.43,
+      "x_max": 0.2917,
+      "y_max": 0.4439
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 2 items at 72.0 s (stable on 42 frames). Something was added, but the cart may already have held items, so the quantity is unknown. A product page for \"DesiDiya Snowflakes LED Strin..\" was open just before (attribution not verified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "draft_id": "sample_9-d003"
+  },
+  {
+   "sample_id": "sample_9#f249",
+   "video_id": "sample_9",
+   "frame_number": 249,
+   "timestamp_seconds": 124.0,
+   "end_frame_number": 304,
+   "end_timestamp_seconds": 151.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "DesiDiya LED Fairy Curtain Lig..",
+    "brand": "DesiDiya",
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "DesiDiya LED Fairy Curtain Lights (30m, With",
+     "bbox": {
+      "x_min": 0.0703,
+      "y_min": 0.2367,
+      "x_max": 0.8737,
+      "y_max": 0.2564
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 29 OCR'd frames (124.0–151.5 s). Title from the top bar (truncated), read on 18 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_9-d004"
+  },
+  {
+   "sample_id": "sample_9#f255",
+   "video_id": "sample_9",
+   "frame_number": 255,
+   "timestamp_seconds": 127.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 126.0,
+   "product": {
+    "name": "DesiDiya LED Fairy Curtain Lig..",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "i) ¥125 OFF",
+     "bbox": {
+      "x_min": 0.099,
+      "y_min": 0.559,
+      "x_max": 0.2917,
+      "y_max": 0.5723
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items between 126.0 s and 127.0 s (each value stable on ≥3 frames). Product page open just before: \"DesiDiya LED Fairy Curtain Lig..\" (attribution not verified).",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "draft_id": "sample_9-d005"
+  },
+  {
+   "sample_id": "sample_9#f453",
+   "video_id": "sample_9",
+   "frame_number": 453,
+   "timestamp_seconds": 226.0,
+   "end_frame_number": 506,
+   "end_timestamp_seconds": 252.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "DesiDiya 3D Moon Night Lamp...",
+    "brand": "DesiDiya",
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "DesiDiya 3D Moon Night Lamp (7 Color",
+     "bbox": {
+      "x_min": 0.0703,
+      "y_min": 0.4433,
+      "x_max": 0.7669,
+      "y_max": 0.4618
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "i) ¥125 OFF",
+     "bbox": {
+      "x_min": 0.099,
+      "y_min": 0.6736,
+      "x_max": 0.2917,
+      "y_max": 0.6875
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 20 OCR'd frames (226.0–252.5 s). Title from the top bar (truncated), read on 9 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "draft_id": "sample_9-d006"
+  },
+  {
+   "sample_id": "sample_9#f552",
+   "video_id": "sample_9",
+   "frame_number": 552,
+   "timestamp_seconds": 275.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"Enter your phone number to proceed\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_9-d007"
+  }
+ ]
+}

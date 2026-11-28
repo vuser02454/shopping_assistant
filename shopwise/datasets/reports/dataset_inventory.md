@@ -1,12 +1,13 @@
 # Dataset inventory
 
-Generated 2026-11-27T23:55:34+00:00 by `ml.dataset.inspect_sources`. Every value is measured from the files.
+Generated 2026-11-28T01:08:41+00:00 by `ml.dataset.inspect_sources`. Every value is measured from the files.
 
 | Source | Licence | Files | Videos | Screenshots | Annotations | Labels | Size |
 |---|---|---|---|---|---|---|---|
 | klarna_wtl | CC BY-NC-SA 4.0 (NON-COMMERCIAL, share-alike: experiment-only models) | 155103 | 0 | 0 | 252188 | Name, Price, Main picture, Add to cart, Cart | 0.00 GB |
 | quick_commerce | CC BY 4.0 (commercial use allowed with attribution) | 24 | 23 | 0 | 0 | none | 1.59 GB |
 | synerise | CC BY-NC 4.0 (NON-COMMERCIAL: experiment-only models) | 18 | 0 | 0 | 175637473 | add_to_cart, page_visit, product_buy, remove_from_cart, search_query | 1.71 GB |
+| klarna_screenshots | CC BY-NC-SA 4.0 (NON-COMMERCIAL, share-alike: experiment-only models) | 39793 | 0 | 39793 | 0 | none | 9.28 GB |
 
 ## klarna_wtl
 
@@ -278,4 +279,79 @@ Generated 2026-11-27T23:55:34+00:00 by `ml.dataset.inspect_sources`. Every value
     "timestamp": "timestamp[ns]",
     "sku": "int64",
     "ca
+```
+
+## klarna_screenshots
+
+- Source: https://zenodo.org/records/12605480 (local copy linked, not duplicated)
+- Annotation quality: No labels of their own; labels come from the matching WTL page. Per the dataset card, screenshots exist only for pages that rendered correctly on mobile (manually reviewed).
+- Training use: Images for Model B (paired with WTL boxes) and visual page-layout recognition.
+
+```json
+{
+ "source": "https://zenodo.org/records/12605480 (local copy linked, not duplicated)",
+ "licence": "CC BY-NC-SA 4.0 (NON-COMMERCIAL, share-alike: experiment-only models)",
+ "files": 39793,
+ "videos": 0,
+ "screenshots": 39793,
+ "annotations": 0,
+ "file_names": {
+  "first.png": 39793
+ },
+ "image_sizes": {
+  "375x2000": 39793
+ },
+ "corrupted": [],
+ "pages_with_screenshot": 39793,
+ "screenshots_with_wtl_record": 39793,
+ "exact_duplicate_groups": 26,
+ "exact_duplicate_files": 28,
+ "exact_duplicate_examples": [
+  [
+   "test/FI/kauppa.telia.fi/5014/first.png",
+   "test/FI/kauppa.telia.fi/6688/first.png"
+  ],
+  [
+   "test/GB/www.fitsperfect.eu/13019/first.png",
+   "test/GB/www.fitsperfect.eu/5636/first.png"
+  ],
+  [
+   "test/US/fugitivegame.com/11381/first.png",
+   "train/US/fowers-games.myshopify.com/28333/first.png"
+  ],
+  [
+   "train/DE/m.loberon.de/22855/first.png",
+   "train/DE/m.loberon.de/23720/first.png"
+  ],
+  [
+   "train/DE/www.dragonspice.de/19930/first.png",
+   "train/DE/www.dragonspice.de/24970/first.png",
+   "train/DE/www.dragonspice.de/9123/first.png"
+  ],
+  [
+   "train/DE/www.gymcompany.de/12990/first.png",
+   "train/DE/www.gymcompany.de/13284/first.png"
+  ],
+  [
+   "train/DE/www.nia24.com/7756/first.png",
+   "train/US/www.nia24.com/5415/first.png"
+  ],
+  [
+   "train/DE/www.promondo.de/2905/first.png",
+   "train/DE/www.promondo.de/668/first.png"
+  ],
+  [
+   "train/FI/remarkable.com/24224/first.png",
+   "train/FI/remarkable.com/27150/first.png"
+  ],
+  [
+   "train/FI/www.l-m-r.se/31459/first.png",
+   "train/FI/www.l-m-r.se/32212/first.png"
+  ]
+ ],
+ "labels_available": [],
+ "bytes": 9282846496,
+ "annotation_quality": "No labels of their own; labels come from the matching WTL page. Per the dataset card, screenshots exist only for pages that rendered correctly on mobile (manually reviewed).",
+ "training_use": "Images for Model B (paired with WTL boxes) and visual page-layout recognition."
+}
 ```

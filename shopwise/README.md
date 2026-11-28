@@ -26,7 +26,8 @@ ShopWise AI is an e-commerce demo that:
 8. has a **labelling tool in the app**: **Admin → Label recordings** (`/admin/labels`, admin token). Step through the
    recordings' frames, mark where each shopping action happens (added to cart, removed, wishlisted, checkout, purchase,
    payment, subscription…) with the product, price and quantity seen on screen, and mark a recording fully reviewed.
-   These human labels are the only ground truth for the activity model,
+   These human labels are the only ground truth for the activity model. An **AI suggestions** panel offers drafts read
+   from the screen text (marked AI-generated, never counted until a person checks and saves them),
 9. lets customers **share shopping moments for training (opt-in)**: in My ShopWise → Shopping activity → *Help improve
    detection* (Off by default · Text only · Text and a small screenshot). When the desktop assistant saves an add to
    cart, removal, wishlist, checkout, purchase, payment or subscription, it sends that moment to the database

@@ -77,6 +77,7 @@ def report(store: LabelStore | None = None) -> dict:
         totals.update(counts)
         recordings.append({"video_id": v, "split": split, "reviewed": doc["reviewed"], "events": len(doc["events"]),
                            "unsure_as_unknown": sum(e.get("verification_status") == "needs_review" for e in doc["events"]),
+                           "from_ai_draft": sum(bool(e.get("from_ai_draft")) for e in doc["events"]),
                            "annotator": doc.get("annotator"), "counts": dict(counts), **checks})
     reviewed = [r for r in recordings if r["reviewed"]]
     usable_events = sum(sum(per_split[s].values()) for s in per_split)
@@ -108,6 +109,7 @@ def report(store: LabelStore | None = None) -> dict:
         "conflicting_annotations": {r["video_id"]: r["conflicts"] for r in recordings if r["conflicts"]},
         "invalid_annotations": {r["video_id"]: r["invalid"] for r in recordings if r["invalid"]},
         "unsure_events_counted_as_unknown": sum(r["unsure_as_unknown"] for r in recordings),
+        "labels_started_from_ai_drafts": sum(r["from_ai_draft"] for r in recordings),
         "per_recording": recordings,
         "training_ready": not gate, "not_ready_because": gate,
         "thresholds": {"key_classes": KEY_CLASSES, "min_train": MIN_TRAIN_PER_KEY_CLASS, "min_val_test": MIN_EVAL_PER_KEY_CLASS},
@@ -125,6 +127,7 @@ def write(rep: dict) -> None:
           f"(train {rep['reviewed_by_split']['train']}, val {rep['reviewed_by_split']['val']}, test {rep['reviewed_by_split']['test']})",
           f"- Labelled events: {rep['total_labelled_events']}; usable (in reviewed recordings): {rep['usable_events_in_reviewed_recordings']}",
           f"- Unsure events counted as UNKNOWN: {rep['unsure_events_counted_as_unknown']}",
+          f"- Labels a person saved starting from an AI suggestion: {rep['labels_started_from_ai_drafts']} (still human labels; tracked to measure anchoring)",
           f"- Imbalance (largest / smallest non-empty class): {rep['imbalance_ratio_max_over_min']}",
           f"- Classes with no examples: {', '.join(rep['classes_with_no_examples']) or 'none'}", "",
           "| Activity | All | Train (reviewed) | Val (reviewed) | Test (reviewed) |", "|---|---|---|---|---|"]

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T23:55:34+00:00",
+  "generated": "2026-11-28T01:08:41+00:00",
   "sources": {
     "klarna_wtl": {
       "missing_count": 0,
@@ -19,6 +19,12 @@
     },
     "synerise": {
       "annotation_quality": "Real logged events with timestamps; product names and queries are only quantized embeddings (16 x uint8), prices are 100 quantile buckets. No text, no images, no screens."
+    },
+    "klarna_screenshots": {
+      "corrupted": [],
+      "exact_duplicate_groups": 26,
+      "exact_duplicate_files": 28,
+      "annotation_quality": "No labels of their own; labels come from the matching WTL page. Per the dataset card, screenshots exist only for pages that rendered correctly on mobile (manually reviewed)."
     }
   }
 }

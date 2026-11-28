@@ -91,3 +91,22 @@ def test_no_frames_yet(tmp_path):
     app.include_router(build_router(_require, LabelStore(tmp_path)))
     o = TestClient(app).get("/admin/labels", headers=H).json()
     assert o["available"] is False and "extract_frames" in o["message"]
+
+
+def test_ai_drafts_are_suggestions_and_reviews_are_recorded(lab):
+    c, root = lab
+    d = root / "quick_commerce_screen_recordings" / "annotations_ai"
+    d.mkdir(parents=True)
+    d.joinpath("sample_1.json").write_text(json.dumps({"annotations": [
+        {"draft_id": "sample_1-d001", "frame_number": 3, "activity": "ADDED_TO_CART", "annotation_source": "AI_GENERATED",
+         "requires_human_review": True, "review": None}]}))
+    v = c.get("/admin/labels/videos/sample_1", headers=H).json()
+    assert v["drafts"][0]["draft_id"] == "sample_1-d001" and v["doc"]["events"] == []      # a draft is not a label
+    assert c.get("/admin/labels", headers=H).json()["progress"]["by_split"]["test"]["events"] == 0
+    saved = c.post("/admin/labels/videos/sample_1/events", headers=H,
+                   json={"frame_id": 3, "activity": "ADDED_TO_CART", "from_ai_draft": "sample_1-d001"}).json()["doc"]["events"][0]
+    assert saved["annotation_source"] == "human" and saved["from_ai_draft"] == "sample_1-d001"
+    r = c.post("/admin/labels/videos/sample_1/drafts/sample_1-d001/review", headers=H, json={"status": "accepted", "label_id": saved["id"]})
+    assert r.json()["draft"]["review"]["status"] == "accepted" and r.json()["draft"]["review"]["by"] == "Tester"
+    assert c.post("/admin/labels/videos/sample_1/drafts/nope/review", headers=H, json={"status": "rejected"}).status_code == 404
+    assert c.post("/admin/labels/videos/sample_1/drafts/sample_1-d001/review", headers=H, json={"status": "maybe"}).status_code == 422

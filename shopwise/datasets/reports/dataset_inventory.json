@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T23:55:34+00:00",
+  "generated": "2026-11-28T01:08:41+00:00",
   "sources": {
     "klarna_wtl": {
       "source": "https://zenodo.org/records/12605480 (local copy linked, not duplicated)",
@@ -560,6 +560,72 @@
       "bytes": 1708010311,
       "annotation_quality": "Real logged events with timestamps; product names and queries are only quantized embeddings (16 x uint8), prices are 100 quantile buckets. No text, no images, no screens.",
       "training_use": "Structured event modelling only: next-event / funnel transition priors (view \u2192 cart \u2192 buy, cart \u2192 remove). Cannot train any visual model and must not be rendered into fake screens."
+    },
+    "klarna_screenshots": {
+      "source": "https://zenodo.org/records/12605480 (local copy linked, not duplicated)",
+      "licence": "CC BY-NC-SA 4.0 (NON-COMMERCIAL, share-alike: experiment-only models)",
+      "files": 39793,
+      "videos": 0,
+      "screenshots": 39793,
+      "annotations": 0,
+      "file_names": {
+        "first.png": 39793
+      },
+      "image_sizes": {
+        "375x2000": 39793
+      },
+      "corrupted": [],
+      "pages_with_screenshot": 39793,
+      "screenshots_with_wtl_record": 39793,
+      "exact_duplicate_groups": 26,
+      "exact_duplicate_files": 28,
+      "exact_duplicate_examples": [
+        [
+          "test/FI/kauppa.telia.fi/5014/first.png",
+          "test/FI/kauppa.telia.fi/6688/first.png"
+        ],
+        [
+          "test/GB/www.fitsperfect.eu/13019/first.png",
+          "test/GB/www.fitsperfect.eu/5636/first.png"
+        ],
+        [
+          "test/US/fugitivegame.com/11381/first.png",
+          "train/US/fowers-games.myshopify.com/28333/first.png"
+        ],
+        [
+          "train/DE/m.loberon.de/22855/first.png",
+          "train/DE/m.loberon.de/23720/first.png"
+        ],
+        [
+          "train/DE/www.dragonspice.de/19930/first.png",
+          "train/DE/www.dragonspice.de/24970/first.png",
+          "train/DE/www.dragonspice.de/9123/first.png"
+        ],
+        [
+          "train/DE/www.gymcompany.de/12990/first.png",
+          "train/DE/www.gymcompany.de/13284/first.png"
+        ],
+        [
+          "train/DE/www.nia24.com/7756/first.png",
+          "train/US/www.nia24.com/5415/first.png"
+        ],
+        [
+          "train/DE/www.promondo.de/2905/first.png",
+          "train/DE/www.promondo.de/668/first.png"
+        ],
+        [
+          "train/FI/remarkable.com/24224/first.png",
+          "train/FI/remarkable.com/27150/first.png"
+        ],
+        [
+          "train/FI/www.l-m-r.se/31459/first.png",
+          "train/FI/www.l-m-r.se/32212/first.png"
+        ]
+      ],
+      "labels_available": [],
+      "bytes": 9282846496,
+      "annotation_quality": "No labels of their own; labels come from the matching WTL page. Per the dataset card, screenshots exist only for pages that rendered correctly on mobile (manually reviewed).",
+      "training_use": "Images for Model B (paired with WTL boxes) and visual page-layout recognition."
     }
   }
 }

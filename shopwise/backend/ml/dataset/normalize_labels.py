@@ -31,7 +31,9 @@ TRAINABLE_ELEMENTS = [KLARNA_ELEMENT[k] for k in ("Name", "Price", "Main picture
 
 # Synerise event files -> activities.
 SYNERISE_ACTIVITY = {
-    "page_visit": "PRODUCT_VIEWED",  # a page visit; the page content is not known (url is an ID)
+    # A page visit whose page type is unknown (url is an anonymous ID) does not prove a product view -> UNKNOWN.
+    # (event-transition-v1 was trained before this correction: its class "PRODUCT_VIEWED" means "page_visit".)
+    "page_visit": "UNKNOWN",
     "search_query": "PRODUCT_SEARCHED",
     "add_to_cart": "ADDED_TO_CART",
     "remove_from_cart": "REMOVED_FROM_CART",
