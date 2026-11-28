@@ -1,0 +1,565 @@
+{
+  "generated": "2026-11-27T23:55:34+00:00",
+  "sources": {
+    "klarna_wtl": {
+      "source": "https://zenodo.org/records/12605480 (local copy linked, not duplicated)",
+      "licence": "CC BY-NC-SA 4.0 (NON-COMMERCIAL, share-alike: experiment-only models)",
+      "files": 155103,
+      "pages": 51701,
+      "videos": 0,
+      "screenshots": 0,
+      "annotations": 252188,
+      "pages_per_split": {
+        "train": 36145,
+        "test": 15556
+      },
+      "pages_per_market": {
+        "AT": 1316,
+        "DE": 16765,
+        "FI": 5623,
+        "GB": 11144,
+        "NL": 132,
+        "NO": 852,
+        "SE": 4866,
+        "US": 11003
+      },
+      "merchants_per_split": {
+        "train": 6291,
+        "test": 2757
+      },
+      "merchant_overlap_train_test": 0,
+      "labels_available": [
+        "Name",
+        "Price",
+        "Main picture",
+        "Add to cart",
+        "Cart"
+      ],
+      "label_counts": {
+        "Cart": 49001,
+        "Name": 51589,
+        "Add to cart": 51588,
+        "Price": 51593,
+        "Main picture": 48417
+      },
+      "labels_per_page": {
+        "0": 86,
+        "1": 5,
+        "2": 6,
+        "3": 77,
+        "4": 5915,
+        "5": 45612
+      },
+      "boxes_visible_in_screenshot": {
+        "Cart": 36434,
+        "Name": 39554,
+        "Add to cart": 39210,
+        "Price": 39430,
+        "Main picture": 32921
+      },
+      "pages_with_screenshot": 39793,
+      "pages_with_all_5_visible": 29745,
+      "box_problems": {
+        "duplicate": 117,
+        "empty box": 936
+      },
+      "label_source": "elements_metadata.json klarna-ai-label attributes (parse_annotations.py)",
+      "page_types": {
+        "null": 51692,
+        "Product Page": 9
+      },
+      "missing_files": [],
+      "missing_count": 0,
+      "unreadable_metadata": [],
+      "format": "per page: source.html (rendered DOM), page_metadata.json (url, market, labels present), elements_metadata.json (list of DOM nodes: tag, text, location{x,y}, size{width,height} in page px at 375 px viewport width; labelled nodes carry attributes['klarna-ai-label']).",
+      "annotation_quality": "Analyst-labelled, 1 node per label per page. Boxes are page coordinates of the labelled DOM node (verified on samples to match the 375 px screenshots).",
+      "training_use": "Supervised element localisation (Model B) for 5 classes: Name, Price, Main picture, Add to cart, Cart. The other 7 requested element types have no labels here."
+    },
+    "quick_commerce": {
+      "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset @ c80e364309",
+      "licence": "CC BY 4.0 (commercial use allowed with attribution)",
+      "files": 24,
+      "videos": 23,
+      "screenshots": 0,
+      "annotations": 0,
+      "non_video_files": [
+        "README.md"
+      ],
+      "labels_available": [],
+      "timestamps_available": false,
+      "session_ids_available": false,
+      "bytes": 1585327976,
+      "total_duration_min": 98.4,
+      "resolutions": {
+        "384x864": 9,
+        "382x850": 4,
+        "384x848": 1,
+        "392x850": 1,
+        "380x850": 3,
+        "380x848": 1,
+        "576x1280": 1,
+        "1080x2340": 3
+      },
+      "corrupted": [],
+      "exact_duplicates": [
+        [
+          "sample_16.mp4",
+          "sample_17.mp4"
+        ]
+      ],
+      "videos_detail": [
+        {
+          "video_id": "sample_1",
+          "bytes": 44931075,
+          "sha256": "8379c2f1cc4a67d6c1f1473ecb0b1575f5fd46ebfcc605215d40cbdd2c8e43cb",
+          "duration_s": 259.9,
+          "width": 384,
+          "height": 864,
+          "fps": 44.92,
+          "codec": "h264",
+          "frames": 11675,
+          "audio": false
+        },
+        {
+          "video_id": "sample_10",
+          "bytes": 56108245,
+          "sha256": "fd9221630bc19191e7fc7561ce45c2148f09a0f99f0e1cc0436c5047df62b81d",
+          "duration_s": 289.57,
+          "width": 384,
+          "height": 864,
+          "fps": 24.2,
+          "codec": "h264",
+          "frames": 7002,
+          "audio": true
+        },
+        {
+          "video_id": "sample_11",
+          "bytes": 40843374,
+          "sha256": "1d4beba7fbc4e967d2e3c43f1e487d2339b98978f27aacdd36c517fb69b5e998",
+          "duration_s": 236.84,
+          "width": 384,
+          "height": 864,
+          "fps": 24.21,
+          "codec": "h264",
+          "frames": 5728,
+          "audio": true
+        },
+        {
+          "video_id": "sample_12",
+          "bytes": 36062378,
+          "sha256": "c93e4498d11f757d070ec8ed4244afb53e0320409d6c6227d7d60922d3c02e40",
+          "duration_s": 319.94,
+          "width": 382,
+          "height": 850,
+          "fps": 30.0,
+          "codec": "h264",
+          "frames": 9595,
+          "audio": true
+        },
+        {
+          "video_id": "sample_13",
+          "bytes": 45125737,
+          "sha256": "1f2de59ba43c4ae7e3fe391fdeae66627985a1a2232806c3727b622d27244c6c",
+          "duration_s": 316.87,
+          "width": 382,
+          "height": 850,
+          "fps": 30.0,
+          "codec": "h264",
+          "frames": 9504,
+          "audio": true
+        },
+        {
+          "video_id": "sample_14",
+          "bytes": 25230190,
+          "sha256": "665d642018e350e4541ae7207501e13a9a54a433147a37d6a5a2fadcbd3a25ae",
+          "duration_s": 207.66,
+          "width": 384,
+          "height": 848,
+          "fps": 60.01,
+          "codec": "h264",
+          "frames": 12458,
+          "audio": true
+        },
+        {
+          "video_id": "sample_15",
+          "bytes": 23184978,
+          "sha256": "2cd97b6036669c2c82d22657a7403abeb65d62a21cde20d8c5c3976242ba1560",
+          "duration_s": 204.64,
+          "width": 392,
+          "height": 850,
+          "fps": 37.48,
+          "codec": "h264",
+          "frames": 7670,
+          "audio": false
+        },
+        {
+          "video_id": "sample_16",
+          "bytes": 38238426,
+          "sha256": "4157731194ebecc474833d178eaa15777c7910a0f5ec2ac36b667fa9e4eb04eb",
+          "duration_s": 192.76,
+          "width": 380,
+          "height": 850,
+          "fps": 35.0,
+          "codec": "h264",
+          "frames": 6746,
+          "audio": true
+        },
+        {
+          "video_id": "sample_17",
+          "bytes": 38238426,
+          "sha256": "4157731194ebecc474833d178eaa15777c7910a0f5ec2ac36b667fa9e4eb04eb",
+          "duration_s": 192.76,
+          "width": 380,
+          "height": 850,
+          "fps": 35.0,
+          "codec": "h264",
+          "frames": 6746,
+          "audio": true
+        },
+        {
+          "video_id": "sample_18",
+          "bytes": 47690163,
+          "sha256": "5ff6dcecc6db8cec9f93d06c4167e17b4db9133a681241ad27d21ef01e8cad09",
+          "duration_s": 225.74,
+          "width": 382,
+          "height": 850,
+          "fps": 61.61,
+          "codec": "h264",
+          "frames": 13872,
+          "audio": true
+        },
+        {
+          "video_id": "sample_19",
+          "bytes": 54732107,
+          "sha256": "381b83d39918ff5ec8d319e75ba1042b22c76d6a864a3ff3357f7d85046b7acc",
+          "duration_s": 287.47,
+          "width": 380,
+          "height": 850,
+          "fps": 38.0,
+          "codec": "h264",
+          "frames": 10914,
+          "audio": true
+        },
+        {
+          "video_id": "sample_2",
+          "bytes": 44552470,
+          "sha256": "47ef100ca2900bf55a0b46deede6fc90e2ea56b6932f28fdff76c8014f6ec82c",
+          "duration_s": 243.51,
+          "width": 384,
+          "height": 864,
+          "fps": 46.99,
+          "codec": "h264",
+          "frames": 11443,
+          "audio": false
+        },
+        {
+          "video_id": "sample_20",
+          "bytes": 48948194,
+          "sha256": "1924248d6c9f9d84c3ca85000b1ddbef1557a8a96bc28df22be099a50221898c",
+          "duration_s": 208.42,
+          "width": 382,
+          "height": 850,
+          "fps": 96.86,
+          "codec": "h264",
+          "frames": 20187,
+          "audio": true
+        },
+        {
+          "video_id": "sample_21",
+          "bytes": 22507683,
+          "sha256": "9ee11db20177e1d4207b887a43deecd8b1c9e8a10aad185344741a0aa02b9604",
+          "duration_s": 202.69,
+          "width": 380,
+          "height": 848,
+          "fps": 41.45,
+          "codec": "h264",
+          "frames": 8402,
+          "audio": false
+        },
+        {
+          "video_id": "sample_22",
+          "bytes": 86307873,
+          "sha256": "5f848e541940bcc27e0fc786011d8bcebb8a29d911f2a2e19df855e0b23db755",
+          "duration_s": 221.44,
+          "width": 576,
+          "height": 1280,
+          "fps": 67.52,
+          "codec": "h264",
+          "frames": 14951,
+          "audio": true
+        },
+        {
+          "video_id": "sample_23",
+          "bytes": 61858968,
+          "sha256": "faac8806d45de296045ce6c688c444bdb425f23ee9b9919fdb878a3c58e4c845",
+          "duration_s": 312.83,
+          "width": 384,
+          "height": 864,
+          "fps": 24.23,
+          "codec": "h264",
+          "frames": 7576,
+          "audio": true
+        },
+        {
+          "video_id": "sample_3",
+          "bytes": 45225501,
+          "sha256": "a2719f41128747756841572e0d1fdff74c51b6bb2c7b0400caa9099a6a6d5d3d",
+          "duration_s": 248.52,
+          "width": 384,
+          "height": 864,
+          "fps": 50.32,
+          "codec": "h264",
+          "frames": 12506,
+          "audio": false
+        },
+        {
+          "video_id": "sample_4",
+          "bytes": 383383212,
+          "sha256": "88f7c398f8b44edbee7afc262e5da87f76ee91350abe44dc69f41cd21e036bdd",
+          "duration_s": 422.27,
+          "width": 1080,
+          "height": 2340,
+          "fps": 104.08,
+          "codec": "h264",
+          "frames": 43950,
+          "audio": true
+        },
+        {
+          "video_id": "sample_5",
+          "bytes": 126830036,
+          "sha256": "6540f175a54f95cde4720fae1524918557cf30d6769d5f0ef4298acc6a177f69",
+          "duration_s": 229.32,
+          "width": 1080,
+          "height": 2340,
+          "fps": 73.61,
+          "codec": "h264",
+          "frames": 16881,
+          "audio": true
+        },
+        {
+          "video_id": "sample_6",
+          "bytes": 45205794,
+          "sha256": "0869dadbf5e15126a333cb45c94e3bcd5855976b5617f52cc10cd253b69809f8",
+          "duration_s": 268.76,
+          "width": 384,
+          "height": 864,
+          "fps": 46.15,
+          "codec": "h264",
+          "frames": 12404,
+          "audio": false
+        },
+        {
+          "video_id": "sample_7",
+          "bytes": 48429157,
+          "sha256": "37271ee385ae5d5aa95ff48e918e4233efc28a88cd324387b8b55603d9a43667",
+          "duration_s": 279.81,
+          "width": 384,
+          "height": 864,
+          "fps": 48.61,
+          "codec": "h264",
+          "frames": 13602,
+          "audio": false
+        },
+        {
+          "video_id": "sample_8",
+          "bytes": 170716777,
+          "sha256": "870451398affecfdaa7581d7e7018930e0df562a61264e7e7f99c71c9627bef1",
+          "duration_s": 240.13,
+          "width": 1080,
+          "height": 2340,
+          "fps": 84.22,
+          "codec": "h264",
+          "frames": 20223,
+          "audio": true
+        },
+        {
+          "video_id": "sample_9",
+          "bytes": 50974075,
+          "sha256": "bfcd51d2b683c2789b2d5669bbdff1508e17aa9a7c24ef62f291c0b6e17dd172",
+          "duration_s": 292.14,
+          "width": 384,
+          "height": 864,
+          "fps": 54.62,
+          "codec": "h264",
+          "frames": 15957,
+          "audio": false
+        }
+      ],
+      "annotation_quality": "No annotations of any kind. Each video is treated as one recording session.",
+      "training_use": "Activity classification (Model C) and screen-state recognition only after human labelling; frames for visual recognition. Unlabelled, it supports frame extraction and transition analysis only."
+    },
+    "synerise": {
+      "source": "https://github.com/Synerise/recsys2025 (code, MIT) + challenge_dataset.tar.gz (data)",
+      "licence": "CC BY-NC 4.0 (NON-COMMERCIAL: experiment-only models)",
+      "files": 18,
+      "videos": 0,
+      "screenshots": 0,
+      "annotations": 175637473,
+      "event_counts": {
+        "add_to_cart": 5674064,
+        "page_visit": 156032014,
+        "product_buy": 1775394,
+        "remove_from_cart": 1937170,
+        "search_query": 10218831
+      },
+      "tables": {
+        "add_to_cart": {
+          "rows": 5674064,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "sku": "int64"
+          },
+          "bytes": 68855469,
+          "time_range": [
+            "2022-06-23 00:10:20",
+            "2022-11-09 23:59:55"
+          ],
+          "distinct_clients": 1887989,
+          "distinct_skus": 1178412,
+          "null_cells": 0,
+          "path": "input/add_to_cart.parquet"
+        },
+        "page_visit": {
+          "rows": 156032014,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "url": "int64"
+          },
+          "bytes": 1185946153,
+          "time_range": [
+            "2022-06-23 00:10:00",
+            "2022-11-09 23:59:59"
+          ],
+          "path": "input/page_visit.parquet"
+        },
+        "product_buy": {
+          "rows": 1775394,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "sku": "int64"
+          },
+          "bytes": 22574514,
+          "time_range": [
+            "2022-06-23 00:12:15",
+            "2022-11-09 23:59:35"
+          ],
+          "distinct_clients": 744980,
+          "distinct_skus": 519606,
+          "null_cells": 0,
+          "path": "input/product_buy.parquet"
+        },
+        "remove_from_cart": {
+          "rows": 1937170,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "sku": "int64"
+          },
+          "bytes": 25307710,
+          "time_range": [
+            "2022-06-23 00:12:25",
+            "2022-11-09 23:59:55"
+          ],
+          "distinct_clients": 552932,
+          "distinct_skus": 650078,
+          "null_cells": 0,
+          "path": "input/remove_from_cart.parquet"
+        },
+        "search_query": {
+          "rows": 10218831,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "query": "string"
+          },
+          "bytes": 309926912,
+          "time_range": [
+            "2022-06-23 00:10:00",
+            "2022-11-09 23:59:59"
+          ],
+          "distinct_clients": 1288493,
+          "null_cells": 0,
+          "path": "input/search_query.parquet"
+        },
+        "product_properties": {
+          "rows": 1260365,
+          "columns": {
+            "sku": "int64",
+            "category": "int64",
+            "price": "int64",
+            "name": "string"
+          },
+          "bytes": 56540932,
+          "distinct_skus": 1260365,
+          "null_cells": 0,
+          "path": "product_properties.parquet"
+        },
+        "train_target": {
+          "rows": 248059,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "sku": "int64",
+            "category": "int64",
+            "price": "int64",
+            "name": "string"
+          },
+          "bytes": 11546443,
+          "time_range": [
+            "2022-11-10 00:00:25",
+            "2022-11-23 23:59:00"
+          ],
+          "distinct_clients": 118862,
+          "distinct_skus": 109685,
+          "null_cells": 0,
+          "path": "target/train_target.parquet"
+        },
+        "validation_target": {
+          "rows": 295025,
+          "columns": {
+            "client_id": "int64",
+            "timestamp": "timestamp[ns]",
+            "sku": "int64",
+            "category": "int64",
+            "price": "int64",
+            "name": "string"
+          },
+          "bytes": 13345938,
+          "time_range": [
+            "2022-11-24 00:00:20",
+            "2022-12-07 23:58:25"
+          ],
+          "distinct_clients": 138039,
+          "distinct_skus": 116852,
+          "null_cells": 0,
+          "path": "target/validation_target.parquet"
+        }
+      },
+      "npy_files": [
+        "input/relevant_clients.npy",
+        "target/active_clients.npy",
+        "target/popularity_propensity_category.npy",
+        "target/popularity_propensity_new_sku.npy",
+        "target/popularity_propensity_price.npy",
+        "target/popularity_propensity_sku.npy",
+        "target/propensity_category.npy",
+        "target/propensity_new_sku.npy",
+        "target/propensity_price.npy",
+        "target/propensity_sku.npy"
+      ],
+      "labels_available": [
+        "add_to_cart",
+        "page_visit",
+        "product_buy",
+        "remove_from_cart",
+        "search_query"
+      ],
+      "bytes": 1708010311,
+      "annotation_quality": "Real logged events with timestamps; product names and queries are only quantized embeddings (16 x uint8), prices are 100 quantile buckets. No text, no images, no screens.",
+      "training_use": "Structured event modelling only: next-event / funnel transition priors (view \u2192 cart \u2192 buy, cart \u2192 remove). Cannot train any visual model and must not be rendered into fake screens."
+    }
+  }
+}

@@ -332,4 +332,4 @@ function toApiBody(record, { confirmation = "user" } = {}) {
   };
 }
 
-module.exports = { detect, toApiBody, isSensitive, findPrice, inferRupeePrice, BOUGHT, ADDED, TRIGGERS };
+module.exports = { detect, toApiBody, isSensitive, findPrice, inferRupeePrice, moneyCandidates, BOUGHT, ADDED, TRIGGERS };

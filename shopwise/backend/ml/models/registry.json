@@ -1,0 +1,62 @@
+{
+  "models": [
+    {
+      "id": "event-transition/event-transition-v1",
+      "task": "event-transition",
+      "name": "event-transition",
+      "version": "v1",
+      "kind": "sklearn-hgb",
+      "description": "Next shopping-event prior from Synerise logs (temporal validation input; never sees screens).",
+      "data_sources": [
+        "synerise_recsys2025"
+      ],
+      "commercial_use": false,
+      "licence_note": "trained on non-commercial data: experiment-only",
+      "classes": [
+        "PRODUCT_VIEWED",
+        "PRODUCT_SEARCHED",
+        "ADDED_TO_CART",
+        "REMOVED_FROM_CART",
+        "PURCHASE_CONFIRMED"
+      ],
+      "artifact": "models/metadata/event-transition-v1/model.joblib",
+      "config": "models/metadata/event-transition-v1/config.json",
+      "metrics": {
+        "report": "backend/ml/models/metadata/event-transition-v1/metrics.json",
+        "macro_f1": 0.3731,
+        "accuracy": 0.612,
+        "baseline_macro_f1": 0.1878,
+        "test_examples": 203044
+      },
+      "status": "EVALUATED",
+      "fallback": false,
+      "registered_at": "2026-11-28T00:13:33+00:00",
+      "trained_at": "2026-11-28T00:13:33+00:00",
+      "history": [
+        {
+          "at": "2026-11-28T00:13:33+00:00",
+          "from": "CANDIDATE",
+          "to": "EVALUATED",
+          "by": null,
+          "note": "evaluation report recorded"
+        }
+      ]
+    },
+    {
+      "id": "screen-activity/rules-ocr-v1",
+      "task": "screen-activity",
+      "name": "rules-ocr",
+      "version": "v1",
+      "kind": "rules",
+      "description": "Existing ShopWise detector: Tesseract OCR + rules (desktop/src/detect.cjs) + app/engines/screen_activity.py decisions.",
+      "data_sources": [],
+      "commercial_use": true,
+      "status": "PRODUCTION",
+      "fallback": true,
+      "artifact": "desktop/src/detect.cjs",
+      "metrics": null,
+      "history": [],
+      "registered_at": "2026-11-28T00:13:33+00:00"
+    }
+  ]
+}

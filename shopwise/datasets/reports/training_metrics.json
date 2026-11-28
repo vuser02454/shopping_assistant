@@ -1,0 +1,48 @@
+{
+  "event-transition/event-transition-v1": {
+    "config": {
+      "name": "event-transition",
+      "version": "v1",
+      "architecture": "HistGradientBoostingClassifier",
+      "features": [
+        "prev_type_1",
+        "prev_type_2",
+        "prev_type_3",
+        "prev_type_4",
+        "prev_type_5",
+        "log_gap_1",
+        "log_gap_2",
+        "log_gap_3",
+        "log_gap_4",
+        "log_gap_5",
+        "count_page_visit_last20",
+        "count_search_query_last20",
+        "count_add_to_cart_last20",
+        "count_remove_from_cart_last20",
+        "count_product_buy_last20",
+        "hour_prev_event",
+        "position_in_history"
+      ],
+      "classes": [
+        "PRODUCT_VIEWED",
+        "PRODUCT_SEARCHED",
+        "ADDED_TO_CART",
+        "REMOVED_FROM_CART",
+        "PURCHASE_CONFIRMED"
+      ],
+      "client_sample_modulus": 100,
+      "split": "by client 70/15/15",
+      "seed": 20261128,
+      "data_sources": [
+        "synerise_recsys2025"
+      ],
+      "licence": "CC BY-NC 4.0 (training data) -> non-commercial, experiment-only"
+    },
+    "best_max_iter": 300,
+    "examples": {
+      "train": 954222,
+      "val": 204459,
+      "test": 203044
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "source": "synerise_recsys2025",
+  "created": "2026-11-27T23:54:24+00:00",
+  "files": [
+    {
+      "file": "data/input/add_to_cart.parquet",
+      "bytes": 68855469,
+      "sha256": "10d83528cf9af520c23f33b7153ad01417f46d28df19c840c8f80c139796c78d"
+    },
+    {
+      "file": "data/input/page_visit.parquet",
+      "bytes": 1185946153,
+      "sha256": "644d17231f500c86d65ede545077cea1230a3fb05140ac418a76974fa06a2698"
+    },
+    {
+      "file": "data/input/product_buy.parquet",
+      "bytes": 22574514,
+      "sha256": "2c604777dafc4151e2e8ebef8559abc60f232fa5e88f88ccf7284c92f144e5c3"
+    },
+    {
+      "file": "data/input/relevant_clients.npy",
+      "bytes": 8000128,
+      "sha256": "75c381d8b5ac86aa793a2b39a7572544faf3a9a4b7c408e9de4386796c56bb69"
+    },
+    {
+      "file": "data/input/remove_from_cart.parquet",
+      "bytes": 25307710,
+      "sha256": "86377c93ec9cd616e1b457da84992399e24bf9e8411bdd77287e7317ada59d28"
+    },
+    {
+      "file": "data/input/search_query.parquet",
+      "bytes": 309926912,
+      "sha256": "03183c56e48730ce92398c1ea99b926a307b50d5f8841c08d6354967b116d893"
+    },
+    {
+      "file": "data/product_properties.parquet",
+      "bytes": 56540932,
+      "sha256": "a5cb327dbf2f9d514d08fa04400dcb36693505c92009f47ab63e53c6a002711b"
+    },
+    {
+      "file": "data/target/active_clients.npy",
+      "bytes": 5959968,
+      "sha256": "b0a3a255141407a820a7daaa0f670a5beae0d66fb0a91a8b4d6a547818b9fb12"
+    },
+    {
+      "file": "data/target/popularity_propensity_category.npy",
+      "bytes": 928,
+      "sha256": "e5848f9754526525863317786505043cc54d83adb6cf4f05a526ecca53df7ed7"
+    },
+    {
+      "file": "data/target/popularity_propensity_new_sku.npy",
+      "bytes": 288,
+      "sha256": "d99a4eeba2502603acb67bb5a2941445a09f8090cc1f0e08b4b5c3a012606a5a"
+    },
+    {
+      "file": "data/target/popularity_propensity_price.npy",
+      "bytes": 928,
+      "sha256": "9c4cd1f32e189dcdeb35aba21c3bdbfe3d3de9945d0487cf03a911052f70c71c"
+    },
+    {
+      "file": "data/target/popularity_propensity_sku.npy",
+      "bytes": 928,
+      "sha256": "52b85b85fe7acff36b046388bb36d5a698ec61103e605fe2f9aee0ae67bdc11c"
+    },
+    {
+      "file": "data/target/propensity_category.npy",
+      "bytes": 928,
+      "sha256": "0cdadca6fa230c9ab6563b386ce1c55fffcd7ea0052dcf2440971a3cc2bd80f1"
+    },
+    {
+      "file": "data/target/propensity_new_sku.npy",
+      "bytes": 288,
+      "sha256": "f9dcb8979ddbb80f19f2b29d535798085780b83b962a883742d7988fa677f688"
+    },
+    {
+      "file": "data/target/propensity_price.npy",
+      "bytes": 928,
+      "sha256": "cbd875d6b897b17c0bb290460e80c65437b06fa46e973264ca32d171b6f5bc84"
+    },
+    {
+      "file": "data/target/propensity_sku.npy",
+      "bytes": 928,
+      "sha256": "acf3033f4e0f0b619f45b0da16c4b2f752caa6adc8acf81ec77411c1d035b8a8"
+    },
+    {
+      "file": "data/target/train_target.parquet",
+      "bytes": 11546443,
+      "sha256": "421fb4d956ec198bda8c411b0d0d5feb11e67f99b02ae59da118e6ed521069fb"
+    },
+    {
+      "file": "data/target/validation_target.parquet",
+      "bytes": 13345938,
+      "sha256": "cdb73ddc1d4fcdf60ac036cf3aa5e00d8b9757f4344c1d3f1cb776012e31bb42"
+    },
+    {
+      "file": "download/challenge_dataset.tar.gz",
+      "bytes": 1441649865,
+      "sha256": "f3875312728335eee714cb4bc36aa343f094f793117b9b5bcb928dc2079dcc21"
+    }
+  ],
+  "code_commit": "e91c1a62f84611151a399ce157e6031a4a73618f",
+  "data_url": "https://data.recsys.synerise.com/dataset/challenge_dataset.tar.gz"
+}

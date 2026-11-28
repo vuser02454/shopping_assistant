@@ -1,0 +1,297 @@
+{
+  "model": {
+    "accuracy": 0.612,
+    "n": 203044,
+    "macro_f1": 0.3731,
+    "per_class": {
+      "PRODUCT_VIEWED": {
+        "precision": 0.9747,
+        "recall": 0.6007,
+        "f1": 0.7433,
+        "support": 179669,
+        "false_positives": 2799,
+        "false_negatives": 71735
+      },
+      "PRODUCT_SEARCHED": {
+        "precision": 0.3737,
+        "recall": 0.7862,
+        "f1": 0.5066,
+        "support": 11920,
+        "false_positives": 15710,
+        "false_negatives": 2548
+      },
+      "ADDED_TO_CART": {
+        "precision": 0.0867,
+        "recall": 0.5164,
+        "f1": 0.1485,
+        "support": 7118,
+        "false_positives": 38709,
+        "false_negatives": 3442
+      },
+      "REMOVED_FROM_CART": {
+        "precision": 0.1098,
+        "recall": 0.7006,
+        "f1": 0.1899,
+        "support": 2348,
+        "false_positives": 13330,
+        "false_negatives": 703
+      },
+      "PURCHASE_CONFIRMED": {
+        "precision": 0.1665,
+        "recall": 0.826,
+        "f1": 0.2771,
+        "support": 1989,
+        "false_positives": 8226,
+        "false_negatives": 346
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "PRODUCT_VIEWED",
+        "PRODUCT_SEARCHED",
+        "ADDED_TO_CART",
+        "REMOVED_FROM_CART",
+        "PURCHASE_CONFIRMED"
+      ],
+      "matrix": [
+        [
+          107934,
+          15135,
+          37087,
+          11897,
+          7616
+        ],
+        [
+          940,
+          9372,
+          1164,
+          292,
+          152
+        ],
+        [
+          1579,
+          462,
+          3676,
+          1049,
+          352
+        ],
+        [
+          169,
+          80,
+          348,
+          1645,
+          106
+        ],
+        [
+          111,
+          33,
+          110,
+          92,
+          1643
+        ]
+      ]
+    }
+  },
+  "baseline_majority": {
+    "accuracy": 0.8849,
+    "n": 203044,
+    "macro_f1": 0.1878,
+    "per_class": {
+      "PRODUCT_VIEWED": {
+        "precision": 0.8849,
+        "recall": 1.0,
+        "f1": 0.9389,
+        "support": 179669,
+        "false_positives": 23375,
+        "false_negatives": 0
+      },
+      "PRODUCT_SEARCHED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 11920,
+        "false_positives": 0,
+        "false_negatives": 11920
+      },
+      "ADDED_TO_CART": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 7118,
+        "false_positives": 0,
+        "false_negatives": 7118
+      },
+      "REMOVED_FROM_CART": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2348,
+        "false_positives": 0,
+        "false_negatives": 2348
+      },
+      "PURCHASE_CONFIRMED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1989,
+        "false_positives": 0,
+        "false_negatives": 1989
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "PRODUCT_VIEWED",
+        "PRODUCT_SEARCHED",
+        "ADDED_TO_CART",
+        "REMOVED_FROM_CART",
+        "PURCHASE_CONFIRMED"
+      ],
+      "matrix": [
+        [
+          179669,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          11920,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7118,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2348,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1989,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "baseline_markov": {
+    "accuracy": 0.8849,
+    "n": 203044,
+    "macro_f1": 0.1878,
+    "per_class": {
+      "PRODUCT_VIEWED": {
+        "precision": 0.8849,
+        "recall": 1.0,
+        "f1": 0.9389,
+        "support": 179669,
+        "false_positives": 23375,
+        "false_negatives": 0
+      },
+      "PRODUCT_SEARCHED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 11920,
+        "false_positives": 0,
+        "false_negatives": 11920
+      },
+      "ADDED_TO_CART": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 7118,
+        "false_positives": 0,
+        "false_negatives": 7118
+      },
+      "REMOVED_FROM_CART": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2348,
+        "false_positives": 0,
+        "false_negatives": 2348
+      },
+      "PURCHASE_CONFIRMED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1989,
+        "false_positives": 0,
+        "false_negatives": 1989
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "PRODUCT_VIEWED",
+        "PRODUCT_SEARCHED",
+        "ADDED_TO_CART",
+        "REMOVED_FROM_CART",
+        "PURCHASE_CONFIRMED"
+      ],
+      "matrix": [
+        [
+          179669,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          11920,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7118,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2348,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1989,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "inference_ms_per_example": 0.0169,
+  "best_max_iter": 300,
+  "examples": {
+    "train": 954222,
+    "val": 204459,
+    "test": 203044
+  },
+  "clients": 107810,
+  "train_class_counts": {
+    "PRODUCT_VIEWED": 841900,
+    "PRODUCT_SEARCHED": 57653,
+    "ADDED_TO_CART": 34184,
+    "REMOVED_FROM_CART": 11273,
+    "PURCHASE_CONFIRMED": 9212
+  },
+  "seconds": 491.0
+}

@@ -41,7 +41,7 @@ function invertDarkTiles(png) {
   return PNG.sync.write(img);
 }
 
-/** png: Buffer. Returns [{ text, top, height, confidence, words: [{ text, confidence, symbols }] }]. */
+/** png: Buffer. Returns [{ text, top, left, width, height, confidence, words: [{ text, confidence, symbols }] }]. */
 async function readLines(png) {
   const normal = await recognise(png);
   const seen = new Set(normal.map((l) => l.text.trim().toLowerCase()));
@@ -57,6 +57,8 @@ async function recognise(png) {
       p.lines.map((l) => ({
         text: l.text,
         top: l.bbox.y0,
+        left: l.bbox.x0,
+        width: l.bbox.x1 - l.bbox.x0,
         height: l.bbox.y1 - l.bbox.y0,
         confidence: l.confidence,
         words: l.words.map((w) => ({

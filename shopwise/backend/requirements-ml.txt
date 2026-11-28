@@ -1,0 +1,11 @@
+# ML pipeline only (backend/ml). Installed into backend/.venv-ml; the API's requirements.txt is unchanged.
+numpy>=2.1
+pandas>=2.2
+pyarrow>=18
+pillow>=11
+imagehash>=4.3
+scikit-learn>=1.5
+matplotlib>=3.9
+torch>=2.9
+torchvision>=0.24
+pytest>=8

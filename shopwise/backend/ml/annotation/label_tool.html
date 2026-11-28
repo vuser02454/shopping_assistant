@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Activity Labels</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#0a0a0a; --muted:#6b6b6b; --line:#e4e4e4; --bg:#fafafa; --card:#fff; --accent:#0a0a0a; --mark:#d12f2f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#f2f2f2; --muted:#9a9a9a; --line:#2a2a2a; --bg:#0b0b0b; --card:#141414; --accent:#f2f2f2; --mark:#ff6b6b; } }
+  :root[data-theme="dark"] { --ink:#f2f2f2; --muted:#9a9a9a; --line:#2a2a2a; --bg:#0b0b0b; --card:#141414; --accent:#f2f2f2; --mark:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Inter", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  h1 { font-size:16px; margin:0; } .muted { color:var(--muted); font-size:12px; }
+  main { display:grid; grid-template-columns: 210px minmax(0,1fr) 340px; gap:0; min-height:calc(100vh - 49px); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  aside, section { padding:12px 16px; border-right:1px solid var(--line); overflow:auto; }
+  .vid { display:flex; justify-content:space-between; width:100%; padding:6px 8px; border:0; border-radius:8px; background:none; color:inherit; cursor:pointer; text-align:left; font:inherit; }
+  .vid:hover { background:var(--card); } .vid.on { background:var(--accent); color:var(--bg); }
+  .viewer { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .viewer img { max-height:calc(100vh - 190px); max-width:100%; border:1px solid var(--line); border-radius:12px; background:#000; }
+  .bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  input[type=range] { width:min(520px, 90%); }
+  button.b { border:1px solid var(--line); background:var(--card); color:inherit; border-radius:999px; padding:5px 11px; font:inherit; font-size:12px; cursor:pointer; }
+  button.b:hover { border-color:var(--ink); } button.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .acts { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+  .acts button { text-align:left; font-size:11px; overflow-wrap:anywhere; } .acts button.sel { background:var(--accent); color:var(--bg); }
+  label { display:block; font-size:12px; color:var(--muted); margin-top:6px; }
+  input.f, select.f, textarea.f { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:inherit; font:inherit; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  ul.ev { list-style:none; padding:0; margin:8px 0; } ul.ev li { border:1px solid var(--line); border-radius:10px; padding:6px 8px; margin-bottom:6px; cursor:pointer; background:var(--card); }
+  .tag { font-size:11px; padding:1px 6px; border-radius:999px; border:1px solid var(--line); }
+  .err { color:var(--mark); font-size:12px; white-space:pre-wrap; }
+  .marks { position:relative; height:8px; width:min(520px, 90%); }
+  .marks i { position:absolute; top:0; width:2px; height:8px; background:var(--mark); }
+  kbd { font-size:11px; border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Screen activity labels</h1>
+  <span class="muted" id="who"></span>
+  <span class="muted">Keys: <kbd>←</kbd>/<kbd>→</kbd> frame · <kbd>Shift</kbd>+arrow next/prev screen change · <kbd>1</kbd>–<kbd>0</kbd> pick activity · <kbd>Enter</kbd> save event</span>
+</header>
+<main>
+  <aside><div class="muted">Recordings</div><div id="videos"></div></aside>
+  <section class="viewer">
+    <div class="muted" id="pos"></div>
+    <img id="frame" alt="Recording frame">
+    <div class="marks" id="marks"></div>
+    <input type="range" id="slider" min="1" value="1" aria-label="Frame">
+    <div class="bar">
+      <button class="b" id="prevT">⇤ prev change</button><button class="b" id="prev">← frame</button>
+      <button class="b" id="next">frame →</button><button class="b" id="nextT">next change ⇥</button>
+    </div>
+  </section>
+  <aside>
+    <div class="muted">New event at this frame</div>
+    <div class="acts" id="acts"></div>
+    <div class="row2"><div><label for="pn">Product name (as shown)</label><input class="f" id="pn"></div><div><label for="br">Brand</label><input class="f" id="br"></div></div>
+    <div class="row2"><div><label for="pr">Price</label><input class="f" id="pr" inputmode="decimal"></div><div><label for="qt">Quantity</label><input class="f" id="qt" inputmode="numeric"></div></div>
+    <div class="row2"><div><label for="me">Merchant / app</label><input class="f" id="me"></div>
+      <div><label for="vs">Certainty</label><select class="f" id="vs"><option value="human_verified">Sure</option><option value="needs_review">Unsure: review later</option></select></div></div>
+    <label for="no">Notes</label><textarea class="f" id="no" rows="2"></textarea>
+    <div class="bar" style="justify-content:flex-start;margin-top:8px"><button class="b primary" id="save">Save event (Enter)</button><button class="b" id="clear">Clear</button></div>
+    <div class="err" id="err" role="alert"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+    <div class="bar" style="justify-content:space-between"><span class="muted" id="evcount"></span><button class="b" id="reviewed"></button></div>
+    <ul class="ev" id="events"></ul>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let ACTS = [], FPS = 2, videos = [], cur = null, frames = [], doc = null, i = 0, act = null, editing = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.errors || [j.error]).join("\n"));
+  return j;
+}
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; }
+function pad(n) { return String(n).padStart(6, "0"); }
+
+async function loadVideos() {
+  const j = await api("/api/videos");
+  ACTS = j.activities; FPS = j.fps; videos = j.videos;
+  $("who").textContent = `Annotator: ${j.annotator}`;
+  $("videos").replaceChildren(...videos.map((v) => {
+    const b = el("button", { className: "vid" + (v.video_id === cur ? " on" : "") });
+    b.append(el("span", { textContent: v.video_id }), el("span", { className: "muted", textContent: `${v.events} ev${v.reviewed ? " ✓" : ""}${v.split ? " · " + v.split : ""}` }));
+    b.onclick = () => openVideo(v.video_id);
+    return b;
+  }));
+  $("acts").replaceChildren(...ACTS.map((a, k) => {
+    const b = el("button", { className: "b" + (a === act ? " sel" : ""), textContent: `${(k + 1) % 10}  ${a.replaceAll("_", " ").toLowerCase()}` });
+    b.onclick = () => { act = a; loadVideosActsOnly(); };
+    return b;
+  }));
+}
+function loadVideosActsOnly() { [...$("acts").children].forEach((b, k) => b.classList.toggle("sel", ACTS[k] === act)); }
+
+async function openVideo(v) {
+  cur = v; const j = await api(`/api/videos/${v}`); frames = j.frames; doc = j.doc; i = 0;
+  $("slider").max = frames.length; await loadVideos(); show(); renderDoc();
+}
+function show() {
+  if (!frames.length) return;
+  const f = frames[i];
+  $("frame").src = `/frames/${cur}/f_${pad(f.frame_id)}.jpg`;
+  $("slider").value = i + 1;
+  $("pos").textContent = `${cur} · frame ${f.frame_id}/${frames.length} · ${f.timestamp.toFixed(1)} s${f.transition ? " · screen change" : ""}`;
+}
+function renderDoc() {
+  $("evcount").textContent = `${doc.events.length} events`;
+  $("reviewed").textContent = doc.reviewed ? "✓ Fully reviewed (undo)" : "Mark recording fully reviewed";
+  $("events").replaceChildren(...doc.events.map((e) => {
+    const li = el("li");
+    li.append(el("div", {}, el("strong", { textContent: e.activity }), " ", el("span", { className: "tag", textContent: `${e.timestamp.toFixed(1)} s` }),
+      e.verification_status === "needs_review" ? el("span", { className: "tag", textContent: " unsure" }) : ""),
+      el("div", { className: "muted", textContent: [e.product_name, e.price != null ? `${e.currency || ""} ${e.price}` : null, e.quantity ? `×${e.quantity}` : null].filter(Boolean).join(" · ") }));
+    const del = el("button", { className: "b", textContent: "Delete" });
+    del.onclick = async (ev) => { ev.stopPropagation(); if (!confirm("Delete this event?")) return; doc = (await api(`/api/videos/${cur}/events/delete`, { id: e.id })).doc; renderDoc(); loadVideos(); };
+    li.append(del);
+    li.onclick = () => { i = frames.findIndex((f) => f.frame_id === e.frame_id); show(); fill(e); };
+    return li;
+  }));
+  $("marks").replaceChildren(...doc.events.map((e) => el("i", { style: `left:${(100 * (e.frame_id - 1)) / Math.max(1, frames.length - 1)}%`, title: e.activity })));
+}
+function fill(e) {
+  editing = e.id; act = e.activity; loadVideosActsOnly();
+  $("pn").value = e.product_name || ""; $("br").value = e.brand || ""; $("pr").value = e.price ?? ""; $("qt").value = e.quantity ?? "";
+  $("me").value = e.merchant || ""; $("vs").value = e.verification_status; $("no").value = e.notes || "";
+}
+function clearForm() { editing = null; act = null; loadVideosActsOnly(); ["pn", "br", "pr", "qt", "me", "no"].forEach((k) => ($(k).value = "")); $("vs").value = "human_verified"; $("err").textContent = ""; }
+async function save() {
+  if (!cur) return;
+  if (!act) { $("err").textContent = "Pick an activity first."; return; }
+  try {
+    const j = await api(`/api/videos/${cur}/events`, { id: editing, frame_id: frames[i].frame_id, activity: act, product_name: $("pn").value, brand: $("br").value,
+      price: $("pr").value, quantity: $("qt").value, merchant: $("me").value, verification_status: $("vs").value, notes: $("no").value });
+    doc = j.doc; renderDoc(); clearForm(); loadVideos();
+  } catch (e) { $("err").textContent = e.message; }
+}
+function step(d) { i = Math.max(0, Math.min(frames.length - 1, i + d)); show(); }
+function jump(d) { let k = i + d; while (k > 0 && k < frames.length - 1 && !frames[k].transition) k += d; i = Math.max(0, Math.min(frames.length - 1, k)); show(); }
+
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1); $("prevT").onclick = () => jump(-1); $("nextT").onclick = () => jump(1);
+$("slider").oninput = (e) => { i = +e.target.value - 1; show(); };
+$("save").onclick = save; $("clear").onclick = clearForm;
+$("reviewed").onclick = async () => { doc = (await api(`/api/videos/${cur}/reviewed`, { reviewed: !doc.reviewed })).doc; renderDoc(); loadVideos(); };
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) { if (e.key === "Enter" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); save(); } return; }
+  if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? jump(1) : step(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? jump(-1) : step(-1); }
+  else if (/^[0-9]$/.test(e.key)) { act = ACTS[(+e.key + 9) % 10]; loadVideosActsOnly(); }
+  else if (e.key === "Enter") { e.preventDefault(); save(); }
+});
+loadVideos().then(() => videos.length && openVideo(videos[0].video_id));
+</script>
+</body>
+</html>

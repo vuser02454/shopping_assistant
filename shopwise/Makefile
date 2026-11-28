@@ -25,7 +25,7 @@ fresh-experiment:
 	cd backend && .venv/bin/python -m scripts.bootstrap_flagsmith --fresh
 
 backend:
-	cd backend && .venv/bin/uvicorn app.main:create_app --factory --port 8300 --reload --reload-dir app
+	cd backend && .venv/bin/uvicorn app.main:create_app --factory --port 8300 --reload --reload-dir app --reload-dir ml
 
 frontend:
 	cd frontend && npm run dev -- --port 3000

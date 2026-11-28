@@ -1,0 +1,37 @@
+{
+  "synerise_next_event": {
+    "model": {
+      "accuracy": 0.612,
+      "macro_f1": 0.3731,
+      "per_class_f1": {
+        "PRODUCT_VIEWED": 0.7433,
+        "PRODUCT_SEARCHED": 0.5066,
+        "ADDED_TO_CART": 0.1485,
+        "REMOVED_FROM_CART": 0.1899,
+        "PURCHASE_CONFIRMED": 0.2771
+      }
+    },
+    "baseline_majority": {
+      "accuracy": 0.8849,
+      "macro_f1": 0.1878,
+      "per_class_f1": {
+        "PRODUCT_VIEWED": 0.9389,
+        "PRODUCT_SEARCHED": 0.0,
+        "ADDED_TO_CART": 0.0,
+        "REMOVED_FROM_CART": 0.0,
+        "PURCHASE_CONFIRMED": 0.0
+      }
+    },
+    "baseline_markov": {
+      "accuracy": 0.8849,
+      "macro_f1": 0.1878,
+      "per_class_f1": {
+        "PRODUCT_VIEWED": 0.9389,
+        "PRODUCT_SEARCHED": 0.0,
+        "ADDED_TO_CART": 0.0,
+        "REMOVED_FROM_CART": 0.0,
+        "PURCHASE_CONFIRMED": 0.0
+      }
+    }
+  }
+}

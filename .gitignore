@@ -8,3 +8,16 @@ node_modules/
 .pytest_cache/
 archive/*.env.local
 *.tsbuildinfo
+# ML datasets: raw data never committed (manifests, licences and reports are)
+shopwise/datasets/*/raw
+shopwise/datasets/*/raw/
+shopwise/datasets/*/data/
+shopwise/datasets/*/code/
+shopwise/datasets/*/download/
+shopwise/datasets/*/frames/
+shopwise/backend/ml/models/**/*.pt
+shopwise/backend/ml/models/**/*.onnx
+.venv-ml/
+shopwise/datasets/*/processed/
+shopwise/backend/ml/models/**/*.joblib
+shopwise/datasets/reports/extraction_*.jsonl

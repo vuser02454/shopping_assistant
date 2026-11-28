@@ -1,0 +1,24 @@
+{
+  "generated": "2026-11-27T23:55:34+00:00",
+  "sources": {
+    "klarna_wtl": {
+      "missing_count": 0,
+      "missing_files": [],
+      "unreadable_metadata": [],
+      "annotation_quality": "Analyst-labelled, 1 node per label per page. Boxes are page coordinates of the labelled DOM node (verified on samples to match the 375 px screenshots)."
+    },
+    "quick_commerce": {
+      "corrupted": [],
+      "exact_duplicates": [
+        [
+          "sample_16.mp4",
+          "sample_17.mp4"
+        ]
+      ],
+      "annotation_quality": "No annotations of any kind. Each video is treated as one recording session."
+    },
+    "synerise": {
+      "annotation_quality": "Real logged events with timestamps; product names and queries are only quantized embeddings (16 x uint8), prices are 100 quantile buckets. No text, no images, no screens."
+    }
+  }
+}

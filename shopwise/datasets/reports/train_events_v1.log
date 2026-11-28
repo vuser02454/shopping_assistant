@@ -1,0 +1,14 @@
+page_visit: 1,568,468 sampled events
+search_query: 106,523 sampled events
+add_to_cart: 58,717 sampled events
+remove_from_cart: 21,076 sampled events
+product_buy: 17,837 sampled events
+1,361,725 examples from 107,810 clients; train 954,222 val 204,459 test 203,044
+max_iter 50: val macro-F1 0.3602
+max_iter 100: val macro-F1 0.3637
+max_iter 200: val macro-F1 0.3695
+max_iter 300: val macro-F1 0.3745
+model accuracy 0.612 macro-F1 0.3731
+baseline_majority accuracy 0.8849 macro-F1 0.1878
+baseline_markov accuracy 0.8849 macro-F1 0.1878
+saved ~/agent_forge/shopwise/backend/ml/models/metadata/event-transition-v1
