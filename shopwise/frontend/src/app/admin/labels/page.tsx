@@ -19,6 +19,8 @@ type Doc = { video_id: string; reviewed: boolean; annotator: string | null; upda
 type Overview = {
   available: boolean; message?: string; videos: Video[]; activities: string[];
   progress?: { by_split: Record<string, { recordings: number; reviewed: number; events: number }>; activity_counts: Record<string, number> };
+  quality?: { training_ready: boolean; not_ready_because: string[]; unsure_events_counted_as_unknown: number;
+    missing_annotations: Record<string, string[]>; conflicting_annotations: Record<string, string[]>; invalid_annotations: Record<string, string[]> };
 };
 
 const EMPTY_FORM = { product_name: "", brand: "", price: "", quantity: "", merchant: "", notes: "", verification_status: "human_verified" as const };
@@ -210,6 +212,25 @@ export default function LabelsPage() {
             </div>
           )}
 
+          {ov.quality && (
+            <details className="mt-4 rounded-2xl bg-surface-2 px-4 py-3 text-xs">
+              <summary className="cursor-pointer font-medium">
+                Activity-model training: {ov.quality.training_ready ? "ready" : "not ready yet"}
+                {(() => {
+                  const n = (o: Record<string, string[]>) => Object.values(o).reduce((a, b) => a + b.length, 0);
+                  const issues = n(ov.quality.missing_annotations) + n(ov.quality.conflicting_annotations) + n(ov.quality.invalid_annotations);
+                  return issues ? ` · ${issues} label issues to check` : "";
+                })()}
+              </summary>
+              <ul className="mt-2 list-disc space-y-0.5 pl-5 text-muted">
+                {ov.quality.not_ready_because.map((g) => <li key={g}>{g}</li>)}
+                {Object.entries({ ...ov.quality.invalid_annotations, ...ov.quality.conflicting_annotations }).flatMap(([v, items]) => items.map((it) => <li key={v + it}>{v}: {it}</li>))}
+                {Object.entries(ov.quality.missing_annotations).flatMap(([v, items]) => items.map((it) => <li key={v + it}>{v}: {it}</li>))}
+              </ul>
+              <p className="mt-2 text-muted">Events marked “Unsure” count as UNKNOWN ({ov.quality.unsure_events_counted_as_unknown} so far). Full report: <code>python -m ml.annotation.quality</code>.</p>
+            </details>
+          )}
+
           <div className="mt-6 grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)_360px]">
             <nav aria-label="Recordings" className="max-h-[70vh] space-y-1 overflow-y-auto">
               <p className="mb-2 text-xs text-muted">Test recordings first: they are needed to compare the detectors.</p>
@@ -273,7 +294,7 @@ export default function LabelsPage() {
                     <select className="field w-full" value={form.verification_status}
                       onChange={(e) => setForm({ ...form, verification_status: e.target.value as "human_verified" | "needs_review" })}>
                       <option value="human_verified">Sure</option>
-                      <option value="needs_review">Unsure: review later</option>
+                      <option value="needs_review">Unsure: counts as unknown</option>
                     </select>
                   </label>
                   <label className="col-span-2">

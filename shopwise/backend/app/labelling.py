@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from ml.annotation.quality import report as quality_report
 from ml.annotation.store import ACTIVITIES, LabelError, LabelStore
 
 
@@ -53,8 +54,11 @@ def build_router(require_admin, store: LabelStore | None = None) -> APIRouter:
         if not store.available:
             return {"available": False, "videos": [], "activities": ACTIVITIES,
                     "message": "No frames yet. Run the dataset pipeline (docs/ML.md): fetch_sources quick_commerce, then extract_frames."}
+        q = quality_report(store)
         return {"available": True, "videos": store.videos(), "activities": ACTIVITIES, "fps": store.fps(),
-                "progress": store.progress()}
+                "progress": store.progress(),
+                "quality": {k: q[k] for k in ("training_ready", "not_ready_because", "unsure_events_counted_as_unknown",
+                                              "missing_annotations", "conflicting_annotations", "invalid_annotations")}}
 
     @r.get("/videos/{video_id}")
     def video(video_id: str):

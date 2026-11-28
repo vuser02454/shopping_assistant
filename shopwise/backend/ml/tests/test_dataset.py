@@ -91,3 +91,39 @@ def test_annotation_validation():
     for needle in ("unknown activity", "must be 'human'", "frame_id out of range", "timestamp does not match",
                    "non-negative", "positive integer", "duplicate id"):
         assert needle in errs, needle
+
+
+# ---------------------------------------------------------------- annotation quality + training gate
+def test_quality_unsure_is_unknown_conflicts_missing_and_gate(tmp_path):
+    import json as _json
+
+    from ml.annotation.quality import effective_activity, recording_checks, report
+    from ml.annotation.store import LabelStore
+
+    assert effective_activity({"activity": "ADDED_TO_CART", "verification_status": "needs_review"}) == "UNKNOWN"
+    ev = lambda i, f, a, **kw: {"id": i, "frame_id": f, "timestamp": (f - 1) / 2, "activity": a,  # noqa: E731
+                                "verification_status": "human_verified", **kw}
+    doc = {"events": [ev("a", 3, "ADDED_TO_CART"), ev("b", 4, "REMOVED_FROM_CART", product_name="Milk"),
+                      ev("c", 20, "PURCHASE_CONFIRMED", product_name="Milk", price=27.0)]}
+    chk = recording_checks(doc, n_frames=30, fps=2.0)
+    assert any("no product name" in m for m in chk["missing"]) and any("no price" in m for m in chk["missing"])
+    assert any(c.startswith("conflict") for c in chk["conflicts"])                  # two different actions 0.5 s apart
+    assert not any("no add-to-cart" in c for c in chk["conflicts"])                  # add-to-cart came first
+    assert recording_checks({"events": [ev("x", 99, "WISHLISTED")]}, 30, 2.0)["invalid"]
+
+    fr = tmp_path / "quick_commerce_screen_recordings" / "frames"
+    fr.mkdir(parents=True)
+    rows = [{"video_id": v, "frame_id": i, "timestamp": (i - 1) / 2, "transition": False, "redundant": False}
+            for v in ("sample_1", "sample_2") for i in range(1, 11)]
+    (fr / "index.jsonl").write_text("\n".join(_json.dumps(r) for r in rows))
+    (fr / "config.json").write_text(_json.dumps({"fps": 2.0}))
+    (fr / "splits.json").write_text(_json.dumps({"splits": {"train": ["sample_1"], "val": [], "test": ["sample_2"]}}))
+    store = LabelStore(tmp_path)
+    store.upsert_event("sample_1", {"frame_id": 2, "activity": "ADDED_TO_CART", "product_name": "Milk", "price": 27}, "t")
+    store.upsert_event("sample_1", {"frame_id": 8, "activity": "PURCHASE_CONFIRMED", "verification_status": "needs_review"}, "t")
+    r = report(store)
+    assert r["total_labelled_events"] == 2 and r["reviewed_recordings"] == 0 and r["usable_events_in_reviewed_recordings"] == 0
+    assert r["examples_per_activity"]["UNKNOWN"] == 1 and r["unsure_events_counted_as_unknown"] == 1
+    assert r["training_ready"] is False and any("sample_2" in g for g in r["not_ready_because"])
+    store.set_reviewed("sample_1", True, "t")
+    assert report(store)["examples_per_split"]["train"] == {"ADDED_TO_CART": 1, "UNKNOWN": 1}
