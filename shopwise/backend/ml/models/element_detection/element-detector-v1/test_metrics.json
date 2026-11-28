@@ -1,0 +1,914 @@
+{
+  "pages": 11782,
+  "map50": 0.6706,
+  "mean_top1_hit_rate": 0.6899,
+  "per_class": {
+    "PRODUCT_NAME": {
+      "ap50": 0.7719,
+      "top1_hit_rate": 0.7629,
+      "labelled_pages": 11738,
+      "false_positive_rate": 0.6136,
+      "unlabelled_pages": 44,
+      "precision": 0.7753,
+      "recall": 0.778,
+      "tp": 9132,
+      "fp": 2647,
+      "fn": 2606
+    },
+    "PRODUCT_PRICE": {
+      "ap50": 0.535,
+      "top1_hit_rate": 0.5532,
+      "labelled_pages": 11692,
+      "false_positive_rate": 0.2556,
+      "unlabelled_pages": 90,
+      "precision": 0.6148,
+      "recall": 0.5787,
+      "tp": 6767,
+      "fp": 4239,
+      "fn": 4927
+    },
+    "PRODUCT_IMAGE": {
+      "ap50": 0.7915,
+      "top1_hit_rate": 0.8566,
+      "labelled_pages": 9801,
+      "false_positive_rate": 0.8354,
+      "unlabelled_pages": 1981,
+      "precision": 0.7355,
+      "recall": 0.8692,
+      "tp": 8519,
+      "fp": 3063,
+      "fn": 1282
+    },
+    "ADD_TO_CART_BUTTON": {
+      "ap50": 0.7708,
+      "top1_hit_rate": 0.7706,
+      "labelled_pages": 11657,
+      "false_positive_rate": 0.176,
+      "unlabelled_pages": 125,
+      "precision": 0.7925,
+      "recall": 0.7811,
+      "tp": 9107,
+      "fp": 2385,
+      "fn": 2552
+    },
+    "CART_ICON": {
+      "ap50": 0.4837,
+      "top1_hit_rate": 0.5062,
+      "labelled_pages": 10803,
+      "false_positive_rate": 0.4923,
+      "unlabelled_pages": 979,
+      "precision": 0.5782,
+      "recall": 0.5176,
+      "tp": 5595,
+      "fp": 4081,
+      "fn": 5214
+    }
+  },
+  "thresholds": {
+    "score": 0.5,
+    "iou": 0.5
+  },
+  "false_positive_examples": {
+    "PRODUCT_NAME": [
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "score": 0.948,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "score": 0.915,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mycs.com/8943",
+        "score": 0.927,
+        "best_iou": 0.33
+      },
+      {
+        "page_id": "test/AT/bleywaren.de/7764",
+        "score": 0.551,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/haarbedarf.at/9013",
+        "score": 0.894,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/horizn-studios.com/7233",
+        "score": 0.908,
+        "best_iou": 0.45
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "score": 0.908,
+        "best_iou": 0.43
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "score": 0.752,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "score": 0.899,
+        "best_iou": 0.19
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "score": 0.8,
+        "best_iou": 0.13
+      },
+      {
+        "page_id": "test/AT/m.vegaoo.de/8431",
+        "score": 0.91,
+        "best_iou": 0.33
+      },
+      {
+        "page_id": "test/AT/parfumgroup.de/8816",
+        "score": 0.65,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.bernhardkohl.at/7517",
+        "score": 0.885,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.bernhardkohl.at/7517",
+        "score": 0.706,
+        "best_iou": 0.39
+      },
+      {
+        "page_id": "test/AT/vorteilshop.com/7893",
+        "score": 0.799,
+        "best_iou": 0.0
+      }
+    ],
+    "PRODUCT_PRICE": [
+      {
+        "page_id": "test/AT/ac-foto.com/7444",
+        "score": 0.607,
+        "best_iou": 0.47
+      },
+      {
+        "page_id": "test/AT/all24.at/9517",
+        "score": 0.705,
+        "best_iou": 0.45
+      },
+      {
+        "page_id": "test/AT/allereifen365.at/9098",
+        "score": 0.596,
+        "best_iou": 0.11
+      },
+      {
+        "page_id": "test/AT/asgoodasnew.com/8805",
+        "score": 0.732,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/9270",
+        "score": 0.646,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/berondi.de/7728",
+        "score": 0.774,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "score": 0.612,
+        "best_iou": 0.24
+      },
+      {
+        "page_id": "test/AT/faventis-vertrieb.de/8901",
+        "score": 0.517,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "score": 0.601,
+        "best_iou": 0.47
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "score": 0.656,
+        "best_iou": 0.13
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "score": 0.826,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "score": 0.603,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "score": 0.71,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.thomann.de/8632",
+        "score": 0.549,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.vegaoo.de/8431",
+        "score": 0.738,
+        "best_iou": 0.43
+      }
+    ],
+    "PRODUCT_IMAGE": [
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "score": 0.918,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/dein-ersatzteil.de/8076",
+        "score": 0.94,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/horizn-studios.com/7233",
+        "score": 0.58,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "score": 0.781,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "score": 0.673,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "score": 0.883,
+        "best_iou": 0.31
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "score": 0.918,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "score": 0.959,
+        "best_iou": 0.49
+      },
+      {
+        "page_id": "test/AT/m.thomann.de/9470",
+        "score": 0.958,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.aposoft.at/8475",
+        "score": 0.963,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.junkers.de/7951",
+        "score": 0.682,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.junkers.de/8096",
+        "score": 0.699,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/top-messtechnik.com/8897",
+        "score": 0.513,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/top-messtechnik.com/9592",
+        "score": 0.731,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/vorteilshop.com/7893",
+        "score": 0.878,
+        "best_iou": 0.0
+      }
+    ],
+    "ADD_TO_CART_BUTTON": [
+      {
+        "page_id": "test/AT/ac-foto.com/7444",
+        "score": 0.912,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "score": 0.523,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/9270",
+        "score": 0.919,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/9270",
+        "score": 0.561,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/berondi.de/7728",
+        "score": 0.945,
+        "best_iou": 0.11
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "score": 0.903,
+        "best_iou": 0.29
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "score": 0.509,
+        "best_iou": 0.41
+      },
+      {
+        "page_id": "test/AT/faventis-vertrieb.de/8901",
+        "score": 0.969,
+        "best_iou": 0.14
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "score": 0.59,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "score": 0.89,
+        "best_iou": 0.3
+      },
+      {
+        "page_id": "test/AT/m.klimaworld.com/8567",
+        "score": 0.946,
+        "best_iou": 0.1
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "score": 0.701,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "score": 0.795,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.vegaoo.de/8431",
+        "score": 0.871,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.junkers.de/8096",
+        "score": 0.754,
+        "best_iou": 0.23
+      }
+    ],
+    "CART_ICON": [
+      {
+        "page_id": "test/AT/allereifen365.at/7816",
+        "score": 0.523,
+        "best_iou": 0.34
+      },
+      {
+        "page_id": "test/AT/allereifen365.at/9098",
+        "score": 0.515,
+        "best_iou": 0.34
+      },
+      {
+        "page_id": "test/AT/asgoodasnew.com/8805",
+        "score": 0.693,
+        "best_iou": 0.19
+      },
+      {
+        "page_id": "test/AT/asgoodasnew.com/8805",
+        "score": 0.58,
+        "best_iou": 0.34
+      },
+      {
+        "page_id": "test/AT/glas-karaffe.com/7202",
+        "score": 0.958,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/haushalt-hobby.de/8565",
+        "score": 0.52,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/horizn-studios.com/7233",
+        "score": 0.676,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/kreutzers.eu/7795",
+        "score": 0.624,
+        "best_iou": 0.19
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "score": 0.668,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "score": 0.829,
+        "best_iou": 0.14
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "score": 0.838,
+        "best_iou": 0.14
+      },
+      {
+        "page_id": "test/AT/m.myprotein.at/7374",
+        "score": 0.646,
+        "best_iou": 0.0
+      },
+      {
+        "page_id": "test/AT/mcbuero.de/8174",
+        "score": 0.868,
+        "best_iou": 0.34
+      },
+      {
+        "page_id": "test/AT/shop.gottwald.at/7977",
+        "score": 0.733,
+        "best_iou": 0.43
+      },
+      {
+        "page_id": "test/AT/sportnahrung-vs.de/8168",
+        "score": 0.549,
+        "best_iou": 0.32
+      }
+    ]
+  },
+  "false_negative_examples": {
+    "PRODUCT_NAME": [
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "best_score_of_class": 0.948
+      },
+      {
+        "page_id": "test/AT/at.mycs.com/8943",
+        "best_score_of_class": 0.927
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "best_score_of_class": 0.307
+      },
+      {
+        "page_id": "test/AT/horizn-studios.com/7233",
+        "best_score_of_class": 0.908
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "best_score_of_class": 0.908
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "best_score_of_class": 0.752
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "best_score_of_class": 0.899
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "best_score_of_class": 0.8
+      },
+      {
+        "page_id": "test/AT/m.vegaoo.de/8431",
+        "best_score_of_class": 0.91
+      },
+      {
+        "page_id": "test/AT/mcbuero.de/8174",
+        "best_score_of_class": 0.453
+      },
+      {
+        "page_id": "test/AT/mobile.tennis-point.de/7379",
+        "best_score_of_class": 0.0
+      },
+      {
+        "page_id": "test/AT/mobile.tennis-point.de/8685",
+        "best_score_of_class": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.bernhardkohl.at/7517",
+        "best_score_of_class": 0.885
+      },
+      {
+        "page_id": "test/AT/vorteilshop.com/8308",
+        "best_score_of_class": 0.927
+      },
+      {
+        "page_id": "test/AT/www.activefashionworld.de/7363",
+        "best_score_of_class": 0.782
+      }
+    ],
+    "PRODUCT_PRICE": [
+      {
+        "page_id": "test/AT/ac-foto.com/7444",
+        "best_score_of_class": 0.607
+      },
+      {
+        "page_id": "test/AT/all24.at/9517",
+        "best_score_of_class": 0.705
+      },
+      {
+        "page_id": "test/AT/allereifen365.at/7816",
+        "best_score_of_class": 0.482
+      },
+      {
+        "page_id": "test/AT/allereifen365.at/9098",
+        "best_score_of_class": 0.596
+      },
+      {
+        "page_id": "test/AT/berondi.de/7728",
+        "best_score_of_class": 0.774
+      },
+      {
+        "page_id": "test/AT/dein-ersatzteil.de/8076",
+        "best_score_of_class": 0.325
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "best_score_of_class": 0.612
+      },
+      {
+        "page_id": "test/AT/faventis-vertrieb.de/8901",
+        "best_score_of_class": 0.517
+      },
+      {
+        "page_id": "test/AT/glas-karaffe.com/7202",
+        "best_score_of_class": 0.488
+      },
+      {
+        "page_id": "test/AT/haushalt-hobby.de/8565",
+        "best_score_of_class": 0.304
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "best_score_of_class": 0.601
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "best_score_of_class": 0.656
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "best_score_of_class": 0.826
+      },
+      {
+        "page_id": "test/AT/m.klimaworld.com/8567",
+        "best_score_of_class": 0.469
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "best_score_of_class": 0.603
+      }
+    ],
+    "PRODUCT_IMAGE": [
+      {
+        "page_id": "test/AT/at.mioga.de/9270",
+        "best_score_of_class": 0.344
+      },
+      {
+        "page_id": "test/AT/klar-med.de/7331",
+        "best_score_of_class": 0.781
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "best_score_of_class": 0.883
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "best_score_of_class": 0.959
+      },
+      {
+        "page_id": "test/AT/shop.lego.com/7242",
+        "best_score_of_class": 0.266
+      },
+      {
+        "page_id": "test/AT/www.aktivshop.at/7263",
+        "best_score_of_class": 0.854
+      },
+      {
+        "page_id": "test/AT/www.bester-mixer.de/8695",
+        "best_score_of_class": 0.733
+      },
+      {
+        "page_id": "test/AT/www.bicycles.de/7926",
+        "best_score_of_class": 0.326
+      },
+      {
+        "page_id": "test/AT/www.blendbest.de/8699",
+        "best_score_of_class": 0.495
+      },
+      {
+        "page_id": "test/AT/www.brickswelt.eu/9342",
+        "best_score_of_class": 0.459
+      },
+      {
+        "page_id": "test/AT/www.douglas.at/8793",
+        "best_score_of_class": 0.9
+      },
+      {
+        "page_id": "test/AT/www.emero.de/9633",
+        "best_score_of_class": 0.909
+      },
+      {
+        "page_id": "test/AT/www.expert24.com/8017",
+        "best_score_of_class": 0.69
+      },
+      {
+        "page_id": "test/AT/www.fc-moto.de/7839",
+        "best_score_of_class": 0.871
+      },
+      {
+        "page_id": "test/AT/www.foeger.com/8509",
+        "best_score_of_class": 0.609
+      }
+    ],
+    "ADD_TO_CART_BUTTON": [
+      {
+        "page_id": "test/AT/ac-foto.com/7444",
+        "best_score_of_class": 0.912
+      },
+      {
+        "page_id": "test/AT/berondi.de/7728",
+        "best_score_of_class": 0.945
+      },
+      {
+        "page_id": "test/AT/bicikli.de/8257",
+        "best_score_of_class": 0.311
+      },
+      {
+        "page_id": "test/AT/exoneit.de/7645",
+        "best_score_of_class": 0.903
+      },
+      {
+        "page_id": "test/AT/faventis-vertrieb.de/8901",
+        "best_score_of_class": 0.969
+      },
+      {
+        "page_id": "test/AT/haarbedarf.at/9013",
+        "best_score_of_class": 0.427
+      },
+      {
+        "page_id": "test/AT/kofferwelt.at/9370",
+        "best_score_of_class": 0.89
+      },
+      {
+        "page_id": "test/AT/m.easycosmetic.de/9677",
+        "best_score_of_class": 0.406
+      },
+      {
+        "page_id": "test/AT/m.klimaworld.com/8567",
+        "best_score_of_class": 0.946
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "best_score_of_class": 0.701
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "best_score_of_class": 0.795
+      },
+      {
+        "page_id": "test/AT/m.vegaoo.de/8431",
+        "best_score_of_class": 0.871
+      },
+      {
+        "page_id": "test/AT/preis-zone.com/8871",
+        "best_score_of_class": 0.416
+      },
+      {
+        "page_id": "test/AT/shop.junkers.de/8096",
+        "best_score_of_class": 0.754
+      },
+      {
+        "page_id": "test/AT/spiel-und-modellbau.com/9017",
+        "best_score_of_class": 0.384
+      }
+    ],
+    "CART_ICON": [
+      {
+        "page_id": "test/AT/allereifen365.at/7816",
+        "best_score_of_class": 0.523
+      },
+      {
+        "page_id": "test/AT/allereifen365.at/9098",
+        "best_score_of_class": 0.515
+      },
+      {
+        "page_id": "test/AT/asgoodasnew.com/8805",
+        "best_score_of_class": 0.693
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/8337",
+        "best_score_of_class": 0.267
+      },
+      {
+        "page_id": "test/AT/at.mioga.de/9270",
+        "best_score_of_class": 0.396
+      },
+      {
+        "page_id": "test/AT/faventis-vertrieb.de/8901",
+        "best_score_of_class": 0.221
+      },
+      {
+        "page_id": "test/AT/glas-karaffe.com/7202",
+        "best_score_of_class": 0.958
+      },
+      {
+        "page_id": "test/AT/kreutzers.eu/7795",
+        "best_score_of_class": 0.624
+      },
+      {
+        "page_id": "test/AT/m.louis.at/7632",
+        "best_score_of_class": 0.829
+      },
+      {
+        "page_id": "test/AT/m.louis.at/8533",
+        "best_score_of_class": 0.838
+      },
+      {
+        "page_id": "test/AT/m.thomann.de/8632",
+        "best_score_of_class": 0.135
+      },
+      {
+        "page_id": "test/AT/mcbuero.de/8174",
+        "best_score_of_class": 0.868
+      },
+      {
+        "page_id": "test/AT/parfumgroup.de/7179",
+        "best_score_of_class": 0.0
+      },
+      {
+        "page_id": "test/AT/parfumgroup.de/8816",
+        "best_score_of_class": 0.0
+      },
+      {
+        "page_id": "test/AT/shop.gottwald.at/7977",
+        "best_score_of_class": 0.733
+      }
+    ]
+  },
+  "latency_ms": {
+    "mean": 66.7,
+    "median": 65.3,
+    "p95": 80.4
+  },
+  "seconds": 785.8,
+  "device": "mps",
+  "model_bytes": 76085251,
+  "parameters": 18950729,
+  "throughput_pages_per_s": 14.99,
+  "confusion": {
+    "rows_truth": [
+      "PRODUCT_NAME",
+      "PRODUCT_PRICE",
+      "PRODUCT_IMAGE",
+      "ADD_TO_CART_BUTTON",
+      "CART_ICON",
+      "BACKGROUND"
+    ],
+    "cols_predicted": [
+      "PRODUCT_NAME",
+      "PRODUCT_PRICE",
+      "PRODUCT_IMAGE",
+      "ADD_TO_CART_BUTTON",
+      "CART_ICON",
+      "MISSED"
+    ],
+    "matrix": [
+      [
+        9131,
+        2,
+        29,
+        2,
+        0,
+        2574
+      ],
+      [
+        2,
+        6767,
+        1,
+        16,
+        0,
+        4908
+      ],
+      [
+        1,
+        4,
+        8519,
+        0,
+        0,
+        1277
+      ],
+      [
+        0,
+        2,
+        0,
+        9107,
+        6,
+        2544
+      ],
+      [
+        1,
+        0,
+        2,
+        22,
+        5595,
+        5189
+      ],
+      [
+        2644,
+        4231,
+        3031,
+        2345,
+        4075,
+        0
+      ]
+    ]
+  },
+  "top1_hit_rate_by_market": {
+    "AT": {
+      "rate": 0.6602,
+      "boxes": 1183,
+      "ci95": [
+        0.6327,
+        0.6866
+      ]
+    },
+    "DE": {
+      "rate": 0.6867,
+      "boxes": 16210,
+      "ci95": [
+        0.6796,
+        0.6938
+      ]
+    },
+    "FI": {
+      "rate": 0.7022,
+      "boxes": 5920,
+      "ci95": [
+        0.6904,
+        0.7137
+      ]
+    },
+    "GB": {
+      "rate": 0.7161,
+      "boxes": 14087,
+      "ci95": [
+        0.7085,
+        0.7234
+      ]
+    },
+    "NL": {
+      "rate": 0.6687,
+      "boxes": 160,
+      "ci95": [
+        0.5926,
+        0.737
+      ]
+    },
+    "NO": {
+      "rate": 0.6571,
+      "boxes": 764,
+      "ci95": [
+        0.6227,
+        0.6899
+      ]
+    },
+    "SE": {
+      "rate": 0.6641,
+      "boxes": 4846,
+      "ci95": [
+        0.6506,
+        0.6772
+      ]
+    },
+    "US": {
+      "rate": 0.6613,
+      "boxes": 12531,
+      "ci95": [
+        0.653,
+        0.6696
+      ]
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:32:10+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_22",
+ "frame_size": [
+  388,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 249,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 17,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_22#f51",
+   "video_id": "sample_22",
+   "frame_number": 51,
+   "timestamp_seconds": 25.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"cold drinks\"\" (query \"cold drinks\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "cold drinks",
+   "draft_id": "sample_22-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f91",
+   "video_id": "sample_22",
+   "frame_number": 91,
+   "timestamp_seconds": 45.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"lay's chips”\" (query \"lay\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "lay",
+   "draft_id": "sample_22-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f101",
+   "video_id": "sample_22",
+   "frame_number": 101,
+   "timestamp_seconds": 50.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "?19 220 0) View Cart > 9 220",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.9219,
+      "x_max": 0.8054,
+      "y_max": 0.9479
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 2 items at 50.0 s (single reading, 2 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_22-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f110",
+   "video_id": "sample_22",
+   "frame_number": 110,
+   "timestamp_seconds": 54.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 50.5,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "a7 View Cart = > ava",
+     "bbox": {
+      "x_min": 0.0554,
+      "y_min": 0.875,
+      "x_max": 0.9291,
+      "y_max": 0.8912
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items. Changed between 50.5 s and 54.5 s (the bar was not readable in between). New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_22-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f117",
+   "video_id": "sample_22",
+   "frame_number": 117,
+   "timestamp_seconds": 58.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "1 View Cart",
+     "bbox": {
+      "x_min": 0.3376,
+      "y_min": 0.875,
+      "x_max": 0.5979,
+      "y_max": 0.8866
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 3 → 4 items. Exact to one frame: 56.5 s still showed 3, 58.0 s shows 4. New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_22-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f120",
+   "video_id": "sample_22",
+   "frame_number": 120,
+   "timestamp_seconds": 59.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "1 pack (48 g) 0) View Cart > back (48 g)",
+     "bbox": {
+      "x_min": 0.0541,
+      "y_min": 0.8727,
+      "x_max": 0.8389,
+      "y_max": 0.9005
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 4 → 5 items. Exact to one frame: 58.0 s still showed 4, 59.5 s shows 5. New value stable on 3 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_22-d006",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f138",
+   "video_id": "sample_22",
+   "frame_number": 138,
+   "timestamp_seconds": 68.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"maggi noodles\"\" (query \"maggi noodles\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "maggi noodles",
+   "draft_id": "sample_22-d007",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f165",
+   "video_id": "sample_22",
+   "frame_number": 165,
+   "timestamp_seconds": 82.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 69.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 2,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "3 View Cart > #47 (770.6K) | 8 mr",
+     "bbox": {
+      "x_min": 0.3363,
+      "y_min": 0.875,
+      "x_max": 1.0,
+      "y_max": 0.9005
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 5 → 7 items. Changed between 69.0 s and 82.0 s (the bar was not readable in between). New value stable on 11 readings. A change of more than 1 may be several separate actions.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_22-d008",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f309",
+   "video_id": "sample_22",
+   "frame_number": 309,
+   "timestamp_seconds": 154.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"oil\"\" (query \"oil\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "oil",
+   "draft_id": "sample_22-d009",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f330",
+   "video_id": "sample_22",
+   "frame_number": 330,
+   "timestamp_seconds": 164.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 89.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 8,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "View Cart 3 options",
+     "bbox": {
+      "x_min": 0.4317,
+      "y_min": 0.8727,
+      "x_max": 0.9149,
+      "y_max": 0.886
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 7 → 15 items. Changed between 89.0 s and 164.5 s (the bar was not readable in between). New value stable on 5 readings. A change of more than 1 may be several separate actions.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_22-d010",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f358",
+   "video_id": "sample_22",
+   "frame_number": 358,
+   "timestamp_seconds": 178.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"refined oil\"\" (query \"refined oil\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "refined oil",
+   "draft_id": "sample_22-d011",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_22#f434",
+   "video_id": "sample_22",
+   "frame_number": 434,
+   "timestamp_seconds": 216.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"Payment Options\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_22-d012",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

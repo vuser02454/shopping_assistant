@@ -5,7 +5,7 @@ subscription) and the customer has opted in, the desktop app sends one sample: w
 OCR text (redacted) and, only at the "text_and_screenshot" consent level, a downscaled JPEG of the screen.
 Rules enforced here, server-side, whatever the client sends:
 * never for "viewed" (not an action) and never for sensitive screens (card / OTP / password / banking);
-* emails, phone numbers and any run of 7+ digits are redacted from the text;
+* emails, UPI IDs, phone numbers and any run of 7+ digits are redacted from the text;
 * screenshots must be real JPEGs within size limits and are refused unless the consent level allows them;
 * a sample's label is "unverified" until the customer confirms or corrects the detection; only then is it
   ground truth. An unanswered prediction is never treated as correct.
@@ -29,6 +29,7 @@ SENSITIVE = re.compile(r"\b(card number|cvv|cvc|expiry date|expiration date|name
                        r"account number|password|passcode|security code)\b", re.I)
 CARD_NUMBER = re.compile(r"\b(?:\d{4}[ -]){3}\d{4}\b")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+UPI_ID = re.compile(r"\b[\w.-]{2,}@[a-z]{2,}\b", re.I)  # UPI handles: name@okicici, 98765@ybl
 PHONE = re.compile(r"(?<!\d)(?:\+?\d{1,3}[\s-]?)?(?:\d[\s-]?){10}(?!\d)")
 LONG_DIGITS = re.compile(r"\d{7,}")
 
@@ -43,6 +44,7 @@ def is_sensitive(text: str) -> bool:
 
 def redact(text: str) -> str:
     text = EMAIL.sub("[email]", text)
+    text = UPI_ID.sub("[upi id]", text)
     text = PHONE.sub("[number]", text)
     return LONG_DIGITS.sub("[number]", text)
 

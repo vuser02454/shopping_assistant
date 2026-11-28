@@ -1,0 +1,613 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:31:49+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_15",
+ "frame_size": [
+  398,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 200,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 0,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_15#f9",
+   "video_id": "sample_15",
+   "frame_number": 9,
+   "timestamp_seconds": 4.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "Dove Hair Fall 9 View Cart Kwality Wall's",
+     "bbox": {
+      "x_min": 0.0503,
+      "y_min": 0.9196,
+      "x_max": 0.941,
+      "y_max": 0.9439
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 3 items at 4.0 s (stable reading, 4 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_15-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f143",
+   "video_id": "sample_15",
+   "frame_number": 143,
+   "timestamp_seconds": 71.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 6.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Cart counter 3 → 4 items. Changed between 6.0 s and 71.0 s (the bar was not readable in between). New value stable on 8 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_15-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f180",
+   "video_id": "sample_15",
+   "frame_number": 180,
+   "timestamp_seconds": 89.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"greek yogurt\"\" (query \"greek yogurt\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "greek yogurt",
+   "draft_id": "sample_15-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f211",
+   "video_id": "sample_15",
+   "frame_number": 211,
+   "timestamp_seconds": 105.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"ice cream”\" (query \"ice cream\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "ice cream",
+   "draft_id": "sample_15-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f211",
+   "video_id": "sample_15",
+   "frame_number": 211,
+   "timestamp_seconds": 105.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 90.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥94 OFF IS OFF ¥37 OFF",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.4948,
+      "x_max": 0.8015,
+      "y_max": 0.5046
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "Brands in sp View Cart",
+     "bbox": {
+      "x_min": 0.0452,
+      "y_min": 0.9201,
+      "x_max": 0.598,
+      "y_max": 0.9352
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 4 → 5 items. Changed between 90.0 s and 105.0 s (the bar was not readable in between). New value stable on 3 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_15-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f219",
+   "video_id": "sample_15",
+   "frame_number": 219,
+   "timestamp_seconds": 109.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥94 OFF IS OFF ¥37 OFF",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.4948,
+      "x_max": 0.8015,
+      "y_max": 0.5046
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "View Cart \\ =",
+     "bbox": {
+      "x_min": 0.4309,
+      "y_min": 0.9126,
+      "x_max": 0.8291,
+      "y_max": 0.9346
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 5 → 6 items. Exact to one frame: 106.0 s still showed 5, 109.0 s shows 6. New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_15-d006",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f241",
+   "video_id": "sample_15",
+   "frame_number": 241,
+   "timestamp_seconds": 120.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"apple\"\" (query \"apple\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "apple",
+   "draft_id": "sample_15-d007",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f247",
+   "video_id": "sample_15",
+   "frame_number": 247,
+   "timestamp_seconds": 123.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 109.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "View Cart",
+     "bbox": {
+      "x_min": 0.4309,
+      "y_min": 0.9201,
+      "x_max": 0.598,
+      "y_max": 0.9317
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 6 → 7 items. Changed between 109.0 s and 123.0 s (the bar was not readable in between). New value stable on 4 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_15-d008",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f260",
+   "video_id": "sample_15",
+   "frame_number": 260,
+   "timestamp_seconds": 129.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"pineapple\"\" (query \"pineapple\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "pineapple",
+   "draft_id": "sample_15-d009",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f280",
+   "video_id": "sample_15",
+   "frame_number": 280,
+   "timestamp_seconds": 139.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"kiwi\"\" (query \"kiwi\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "kiwi",
+   "draft_id": "sample_15-d010",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f280",
+   "video_id": "sample_15",
+   "frame_number": 280,
+   "timestamp_seconds": 139.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "REMOVED_FROM_CART",
+   "action_window_start_seconds": 130.5,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 6,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "212 OFF 20 OFF ¥5 OFF",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.4948,
+      "x_max": 0.7877,
+      "y_max": 0.5046
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "Select by W, No View Cart >",
+     "bbox": {
+      "x_min": 0.0427,
+      "y_min": 0.9155,
+      "x_max": 0.6683,
+      "y_max": 0.9468
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 7 → 1 items. Changed between 130.5 s and 139.5 s (the bar was not readable in between). New value stable on 3 readings. A change of more than 1 may be several separate actions.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_15-d011",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f290",
+   "video_id": "sample_15",
+   "frame_number": 290,
+   "timestamp_seconds": 144.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 8,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "($9.64) View Cart - 4.6 IE",
+     "bbox": {
+      "x_min": 0.1608,
+      "y_min": 0.9201,
+      "x_max": 0.8693,
+      "y_max": 0.9358
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 1 → 9 items. Exact to one frame: 140.5 s still showed 1, 144.5 s shows 9. New value stable on 10 readings. A change of more than 1 may be several separate actions.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_15-d012",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f349",
+   "video_id": "sample_15",
+   "frame_number": 349,
+   "timestamp_seconds": 174.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "21237 View Cart 331",
+     "bbox": {
+      "x_min": 0.0528,
+      "y_min": 0.9201,
+      "x_max": 0.7575,
+      "y_max": 0.9329
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 9 → 10 items. Exact to one frame: 172.0 s still showed 9, 174.0 s shows 10. New value stable on 3 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_15-d013",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f363",
+   "video_id": "sample_15",
+   "frame_number": 363,
+   "timestamp_seconds": 181.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 175.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "pc View Cart ack (& pe",
+     "bbox": {
+      "x_min": 0.054,
+      "y_min": 0.9172,
+      "x_max": 0.8216,
+      "y_max": 0.9317
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 10 → 11 items. Changed between 175.0 s and 181.0 s (the bar was not readable in between). New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_15-d014",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_15#f394",
+   "video_id": "sample_15",
+   "frame_number": 394,
+   "timestamp_seconds": 196.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"< Payment Options\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_15-d015",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

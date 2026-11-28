@@ -117,6 +117,14 @@ export default function LabelsPage() {
       notes: `From AI suggestion ${d.draft_id}; checked by me.` });
   }
 
+  // N: open the next pending suggestion (from the open one, else from the current frame); wraps around.
+  function nextPending(after?: string | null) {
+    const pending = drafts.filter((d) => !d.review && d.draft_id !== after);
+    if (!pending.length) { setError("No pending suggestions left in this recording."); return; }
+    const fromFrame = after ? (drafts.find((d) => d.draft_id === after)?.frame_number ?? 0) : (frames[i]?.frame_id ?? 0);
+    applyDraft(pending.find((d) => d.frame_number > fromFrame) ?? pending[0]);
+  }
+
   async function reviewDraft(d: Draft, status: "accepted" | "rejected" | "pending", labelId?: string) {
     if (!video) return;
     const r = await api<{ draft: Draft }>(`/admin/labels/videos/${video}/drafts/${d.draft_id}/review`,
@@ -188,10 +196,17 @@ export default function LabelsPage() {
       else if (e.key === "ArrowLeft") { e.preventDefault(); if (e.shiftKey) jump(-1); else step(-1); }
       else if (/^[0-9]$/.test(e.key) && ov) setAct(ov.activities[(Number(e.key) + 9) % 10] ?? null);
       else if (e.key === "Enter") { e.preventDefault(); save(); }
+      else if (e.key === "n" || e.key === "N") { e.preventDefault(); nextPending(fromDraft); }
+      else if ((e.key === "x" || e.key === "X") && fromDraft) {
+        e.preventDefault();
+        const d = drafts.find((x) => x.draft_id === fromDraft);
+        if (d) reviewDraft(d, "rejected").then(() => { clearForm(); nextPending(d.draft_id); });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [video, ov, save, step, jump]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- helpers read the state listed here
+  }, [video, ov, save, step, jump, drafts, fromDraft, frames, i]);
 
   if (!ov) {
     return (
@@ -282,6 +297,11 @@ export default function LabelsPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {img && <img src={img} alt={`${video} frame ${f?.frame_id}`} className="max-h-[68vh] max-w-full rounded-2xl border border-line bg-black" />}
                   <div className="relative h-2 w-full max-w-xl" aria-hidden>
+                    {drafts.filter((d) => !d.review).map((d) => (
+                      <span key={d.draft_id} title={`suggestion: ${nice(d.activity)}`}
+                        className={`absolute top-0 h-2 w-0.5 ${d.draft_id === fromDraft ? "bg-black" : "bg-black/25"}`}
+                        style={{ left: `${(100 * (d.frame_number - 1)) / Math.max(1, frames.length - 1)}%` }} />
+                    ))}
                     {doc?.events.map((e) => (
                       <span key={e.id} title={nice(e.activity)} className="absolute top-0 h-2 w-0.5 bg-bad"
                         style={{ left: `${(100 * (e.frame_id - 1)) / Math.max(1, frames.length - 1)}%` }} />
@@ -295,7 +315,7 @@ export default function LabelsPage() {
                     <button className="btn btn-ghost !px-3 !py-1.5 text-xs" onClick={() => step(1)}>frame →</button>
                     <button className="btn btn-ghost !px-3 !py-1.5 text-xs" onClick={() => jump(1)}>next change ⇥</button>
                   </div>
-                  <p className="text-[11px] text-muted">Keys: ←/→ frame · Shift+←/→ screen change · 1–0 activity · Enter save</p>
+                  <p className="text-[11px] text-muted">Keys: ←/→ frame · Shift+←/→ screen change · 1–0 activity · Enter save · N next suggestion · X reject it</p>
                 </>
               )}
             </section>
@@ -374,7 +394,8 @@ export default function LabelsPage() {
                   </p>
                   <ul className="mt-3 max-h-[40vh] space-y-2 overflow-y-auto">
                     {drafts.map((d) => (
-                      <li key={d.draft_id} className={`rounded-xl border p-2.5 text-xs ${d.review ? "border-line opacity-60" : "border-dashed border-black/40"}`}>
+                      <li key={d.draft_id} ref={(el) => { if (el && d.draft_id === fromDraft) el.scrollIntoView({ block: "nearest" }); }}
+                        className={`rounded-xl border p-2.5 text-xs ${d.review ? "border-line opacity-60" : d.draft_id === fromDraft ? "border-black ring-1 ring-black" : "border-dashed border-black/40"}`}>
                         <p>
                           <span className="font-medium">{nice(d.activity)}</span> · {d.timestamp_seconds.toFixed(1)} s
                           {d.action_window_start_seconds != null && <span className="text-muted"> (between {d.action_window_start_seconds.toFixed(1)}–{d.timestamp_seconds.toFixed(1)} s)</span>}

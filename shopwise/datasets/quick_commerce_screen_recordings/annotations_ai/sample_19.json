@@ -1,0 +1,395 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:31:59+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_19",
+ "frame_size": [
+  386,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 249,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 1,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_19#f18",
+   "video_id": "sample_19",
+   "frame_number": 18,
+   "timestamp_seconds": 8.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Cart bar first read as 2 items at 8.5 s (stable reading, 22 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_19-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f77",
+   "video_id": "sample_19",
+   "frame_number": 77,
+   "timestamp_seconds": 38.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6347,
+      "y_min": 0.7928,
+      "x_max": 0.9145,
+      "y_max": 0.8333
+     },
+     "bbox_source": "pixel_button_detector"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "pb | 3litems A View Cart",
+     "bbox": {
+      "x_min": 0.0842,
+      "y_min": 0.8715,
+      "x_max": 0.921,
+      "y_max": 0.9045
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items. The button at the item changed ADD → − 1 + at 38.0 s (exact); the counter shows the new value at 40.5 s. New value stable on 38 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change+button",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_19-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f158",
+   "video_id": "sample_19",
+   "frame_number": 158,
+   "timestamp_seconds": 78.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6347,
+      "y_min": 0.7431,
+      "x_max": 0.9145,
+      "y_max": 0.7824
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "Cart counter 3 → 4 items. The button at the item changed ADD → − 1 + at 78.5 s (exact); the counter shows the new value at 80.0 s. New value stable on 26 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change+button",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_19-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f182",
+   "video_id": "sample_19",
+   "frame_number": 182,
+   "timestamp_seconds": 90.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"Notepad\"\" (query \"Notepad\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "Notepad",
+   "draft_id": "sample_19-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f205",
+   "video_id": "sample_19",
+   "frame_number": 205,
+   "timestamp_seconds": 102.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"Notopad”\" (query \"Notopad\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "Notopad",
+   "draft_id": "sample_19-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f265",
+   "video_id": "sample_19",
+   "frame_number": 265,
+   "timestamp_seconds": 132.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"Digital Notepad\"\" (query \"Digital Notepad\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "Digital Notepad",
+   "draft_id": "sample_19-d006",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f280",
+   "video_id": "sample_19",
+   "frame_number": 280,
+   "timestamp_seconds": 139.5,
+   "end_frame_number": 283,
+   "end_timestamp_seconds": 141.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Portronics Ruffpad 15 Re-Writable LCD Screen 38.1cm (15-inch) Writing Pad for Drawing, Playing, Handwriting Gifts for Kids & Adults (Grey)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "7) ¥125 OFF",
+     "bbox": {
+      "x_min": 0.1062,
+      "y_min": 0.7708,
+      "x_max": 0.3005,
+      "y_max": 0.7824
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 3 OCR'd frames (139.5–141.0 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Portronics Ruffpad 15 Re-Writable LCD Screen 38.1cm (15-inch) Writing Pad for Drawing, Playing, Handwriting Gifts for Kids & Adults (Grey)\" (AI, unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_19-d007",
+   "possible_repeat_of": null,
+   "detector_name": "Portronics Ruffpad 15 Re-Writable LCD Screen 38.1cm (15-inch) Writing Pad for Drawing, Playing, Handwriting Gifts for Kids & Adults (Grey)",
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_19#f306",
+   "video_id": "sample_19",
+   "frame_number": 306,
+   "timestamp_seconds": 152.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Portronics Ruffpad 15 Re-Writable LCD Screen 38.1cm (15-inch) Writing Pad for Drawing, Playing, Handwriting Gifts for Kids & Adults (Grey)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6347,
+      "y_min": 0.7176,
+      "x_max": 0.9145,
+      "y_max": 0.7569
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 152.5 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"Portronics Ruffpad 15 Re-Writable LCD Screen 38.1cm (15-inch) Writing Pad for Drawing, Playing, Handwriting Gifts for Kids & Adults (Grey)\" (name from the element detector; unverified).",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_19-d008",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_19#f368",
+   "video_id": "sample_19",
+   "frame_number": 368,
+   "timestamp_seconds": 183.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"& Select Your Location\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_19-d009",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_19#f571",
+   "video_id": "sample_19",
+   "frame_number": 571,
+   "timestamp_seconds": 285.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"&— Payment Options\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_19-d010",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

@@ -1,0 +1,48 @@
+{
+  "epoch": 9,
+  "pages": 600,
+  "map50": 0.7007,
+  "mean_top1_hit_rate": 0.7098,
+  "per_class": {
+    "PRODUCT_NAME": {
+      "ap50": 0.7587,
+      "top1_hit_rate": 0.7458,
+      "labelled_pages": 598,
+      "false_positive_rate": 0.0,
+      "unlabelled_pages": 2
+    },
+    "PRODUCT_PRICE": {
+      "ap50": 0.5849,
+      "top1_hit_rate": 0.5866,
+      "labelled_pages": 595,
+      "false_positive_rate": 0.2,
+      "unlabelled_pages": 5
+    },
+    "PRODUCT_IMAGE": {
+      "ap50": 0.8272,
+      "top1_hit_rate": 0.8762,
+      "labelled_pages": 509,
+      "false_positive_rate": 0.8242,
+      "unlabelled_pages": 91
+    },
+    "ADD_TO_CART_BUTTON": {
+      "ap50": 0.7777,
+      "top1_hit_rate": 0.7882,
+      "labelled_pages": 595,
+      "false_positive_rate": 0.4,
+      "unlabelled_pages": 5
+    },
+    "CART_ICON": {
+      "ap50": 0.5552,
+      "top1_hit_rate": 0.5522,
+      "labelled_pages": 556,
+      "false_positive_rate": 0.4773,
+      "unlabelled_pages": 44
+    }
+  },
+  "latency_ms": {
+    "mean": 86.2,
+    "median": 85.4,
+    "p95": 100.5
+  }
+}

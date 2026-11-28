@@ -33,5 +33,110 @@
         "PURCHASE_CONFIRMED": 0.0
       }
     }
+  },
+  "product_extraction_klarna_en": {
+    "model": "element-detection/element-detector-v1",
+    "pages": 300,
+    "selection": "seeded random US/GB Klarna test pages with labelled name and price (merchants unseen in training)",
+    "truth": "Klarna analysts' labelled Name / Price node text",
+    "ocr": "production Tesseract.js pipeline, same lines for both",
+    "name_rule": "token F1 >= 0.8 against the labelled name",
+    "price_rule": "numeric value equal to the labelled price",
+    "product_name": {
+      "n": 300,
+      "existing": {
+        "correct": 50,
+        "rate": 0.1667,
+        "ci95": [
+          0.1288,
+          0.213
+        ]
+      },
+      "ml": {
+        "correct": 215,
+        "rate": 0.7167,
+        "ci95": [
+          0.6632,
+          0.7647
+        ]
+      },
+      "only_existing_correct": 4,
+      "only_ml_correct": 169,
+      "mcnemar_p": 0.0
+    },
+    "price": {
+      "n": 300,
+      "existing": {
+        "correct": 74,
+        "rate": 0.2467,
+        "ci95": [
+          0.2013,
+          0.2984
+        ]
+      },
+      "ml": {
+        "correct": 129,
+        "rate": 0.43,
+        "ci95": [
+          0.3752,
+          0.4866
+        ]
+      },
+      "only_existing_correct": 17,
+      "only_ml_correct": 72,
+      "mcnemar_p": 0.0
+    },
+    "existing_detector_returned_nothing": 137,
+    "ocr_ms_median": 1208,
+    "not_measured": [
+      "merchant (no merchant label in Klarna)",
+      "quantity (no quantity label in Klarna)"
+    ],
+    "fired_subset": {
+      "n": 161,
+      "selection": "pages where the existing detector produced a record (it returns nothing without shopping trigger words)",
+      "name": {
+        "existing": {
+          "correct": 50,
+          "rate": 0.3106,
+          "ci95": [
+            0.2442,
+            0.3858
+          ]
+        },
+        "ml": {
+          "correct": 113,
+          "rate": 0.7019,
+          "ci95": [
+            0.6272,
+            0.7671
+          ]
+        },
+        "mcnemar_p": 0.0,
+        "only_existing": 4,
+        "only_ml": 67
+      },
+      "price": {
+        "existing": {
+          "correct": 74,
+          "rate": 0.4596,
+          "ci95": [
+            0.3845,
+            0.5367
+          ]
+        },
+        "ml": {
+          "correct": 65,
+          "rate": 0.4037,
+          "ci95": [
+            0.331,
+            0.4809
+          ]
+        },
+        "mcnemar_p": 0.107752,
+        "only_existing": 17,
+        "only_ml": 8
+      }
+    }
   }
 }

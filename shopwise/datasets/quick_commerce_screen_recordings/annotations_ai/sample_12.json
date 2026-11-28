@@ -11,7 +11,7 @@
    "UI element localisation (needs boxes)"
   ]
  },
- "generated": "2026-11-28T01:06:37+00:00",
+ "generated": "2026-11-28T06:31:40+00:00",
  "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
  "video_id": "sample_12",
  "frame_size": [
@@ -20,6 +20,11 @@
  ],
  "fps": 2.0,
  "ocr_frames": 285,
+ "dedup": {
+  "product_view_segments_merged": 2,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 9,
  "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
  "annotations": [
   {
@@ -49,13 +54,14 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "cow milk",
-   "draft_id": "sample_12-d001"
+   "draft_id": "sample_12-d001",
+   "possible_repeat_of": null
   },
   {
-   "sample_id": "sample_12#f53",
+   "sample_id": "sample_12#f47",
    "video_id": "sample_12",
-   "frame_number": 53,
-   "timestamp_seconds": 26.0,
+   "frame_number": 47,
+   "timestamp_seconds": 23.0,
    "end_frame_number": null,
    "end_timestamp_seconds": null,
    "activity": "ADDED_TO_CART",
@@ -66,6 +72,48 @@
     "price": null,
     "currency": null,
     "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "Fresh Milk 0) View Cart > Dremiam",
+     "bbox": {
+      "x_min": 0.0515,
+      "y_min": 0.8889,
+      "x_max": 0.8093,
+      "y_max": 0.9167
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 3 items at 23.0 s (single reading, 1 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_12-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_12#f53",
+   "video_id": "sample_12",
+   "frame_number": 53,
+   "timestamp_seconds": 26.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 23.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
     "merchant": null,
     "category": null,
     "url": null
@@ -94,13 +142,15 @@
      "bbox_source": "ocr_text_line"
     }
    ],
-   "evidence": "Cart bar first read as 4 items at 26.0 s (stable on 5 frames). Something was added, but the cart may already have held items, so the quantity is unknown.",
-   "confidence": "LOW",
+   "evidence": "Cart counter 3 → 4 items. Changed between 23.0 s and 26.0 s (the bar was not readable in between). New value stable on 5 readings. ",
+   "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
-   "rule": "counter_first_seen",
+   "rule": "counter_change",
    "review": null,
-   "draft_id": "sample_12-d002"
+   "timing": "window",
+   "draft_id": "sample_12-d003",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f91",
@@ -129,7 +179,8 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "headphones",
-   "draft_id": "sample_12-d003"
+   "draft_id": "sample_12-d004",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f110",
@@ -163,13 +214,17 @@
      "bbox_source": "ocr_text_line"
     }
    ],
-   "evidence": "Product-detail page cues on 16 OCR'd frames (54.5–70.5 s). Title from the line above price, read on 12 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 16 OCR'd frames (54.5–70.5 s). Title from the line above price, read on 17 frames. A product page being open is evidence of viewing, not of interest or purchase.",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_12-d004"
+   "title_source": "line above price",
+   "draft_id": "sample_12-d005",
+   "possible_repeat_of": null,
+   "detector_name": "Noise Two Wireless Headphone - Bold Black",
+   "detector_agrees_with_rules": true
   },
   {
    "sample_id": "sample_12#f149",
@@ -191,13 +246,59 @@
     "url": null
    },
    "ui_elements": [],
-   "evidence": "Product-detail page cues on 8 OCR'd frames (74.0–81.5 s). Title from the line above price, read on 6 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 8 OCR'd frames (74.0–81.5 s). Title from the line above price, read on 7 frames. A product page being open is evidence of viewing, not of interest or purchase.",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_12-d005"
+   "title_source": "line above price",
+   "draft_id": "sample_12-d006",
+   "possible_repeat_of": null,
+   "detector_name": "Skullcandy Riff Wireless 2 On-Ear Headphones",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_12#f167",
+   "video_id": "sample_12",
+   "frame_number": 167,
+   "timestamp_seconds": 83.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Skullcandy Riff Wireless 2 On-Ear Headphones",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.2526,
+      "y_min": 0.8773,
+      "x_max": 0.9691,
+      "y_max": 0.9352
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 83.0 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"Skullcandy Riff Wireless 2 On-Ear Headphones\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_12-d007",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f231",
@@ -209,7 +310,7 @@
    "activity": "PRODUCT_VIEWED",
    "action_window_start_seconds": null,
    "product": {
-    "name": "Fast&Up Whey Protein Essentials - European",
+    "name": "Fast&Up Whey Protein Essentials - European Chocolate Flavoured Clean Protein",
     "brand": null,
     "price": null,
     "currency": null,
@@ -237,7 +338,53 @@
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_12-d006"
+   "title_source": "line above price",
+   "draft_id": "sample_12-d008",
+   "possible_repeat_of": null,
+   "detector_name": "Fast&Up Whey Protein Essentials - European Chocolate Flavoured Clean Protein",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_12#f272",
+   "video_id": "sample_12",
+   "frame_number": 272,
+   "timestamp_seconds": 135.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Fast&Up Whey Protein Essentials - European Chocolate Flavoured Clean Protein",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.3299,
+      "y_min": 0.8773,
+      "x_max": 0.9691,
+      "y_max": 0.9352
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 135.5 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"Fast&Up Whey Protein Essentials - European Chocolate Flavoured Clean Protein\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_12-d009",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f286",
@@ -249,7 +396,7 @@
    "activity": "PRODUCT_VIEWED",
    "action_window_start_seconds": null,
    "product": {
-    "name": "NATURALTEIN Whey Protein...",
+    "name": "NATURALTEIN Whey Protein Isolate Unflavoured",
     "brand": null,
     "price": null,
     "currency": null,
@@ -271,13 +418,59 @@
      "bbox_source": "ocr_text_line"
     }
    ],
-   "evidence": "Product-detail page cues on 24 OCR'd frames (142.5–165.0 s). Title from the top bar (truncated), read on 1 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 24 OCR'd frames (142.5–165.0 s). Title from the line above price, read on 14 frames. A product page being open is evidence of viewing, not of interest or purchase.",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_12-d007"
+   "title_source": "line above price",
+   "draft_id": "sample_12-d010",
+   "possible_repeat_of": null,
+   "detector_name": "NATURALTEIN Whey Protein Isolate Unflavoured",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_12#f317",
+   "video_id": "sample_12",
+   "frame_number": 317,
+   "timestamp_seconds": 158.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "NATURALTEIN Whey Protein Isolate Unflavoured",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.2526,
+      "y_min": 0.8773,
+      "x_max": 0.9691,
+      "y_max": 0.9352
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 158.0 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"NATURALTEIN Whey Protein Isolate Unflavoured\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_12-d011",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f362",
@@ -306,7 +499,8 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "floor mat",
-   "draft_id": "sample_12-d008"
+   "draft_id": "sample_12-d012",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f374",
@@ -340,13 +534,59 @@
      "bbox_source": "ocr_text_line"
     }
    ],
-   "evidence": "Product-detail page cues on 16 OCR'd frames (186.5–197.5 s). Title from the line above price, read on 14 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 16 OCR'd frames (186.5–197.5 s). Title from the line above price, read on 15 frames. A product page being open is evidence of viewing, not of interest or purchase.",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_12-d009"
+   "title_source": "line above price",
+   "draft_id": "sample_12-d013",
+   "possible_repeat_of": null,
+   "detector_name": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_12#f399",
+   "video_id": "sample_12",
+   "frame_number": 399,
+   "timestamp_seconds": 199.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.518,
+      "y_min": 0.8773,
+      "x_max": 0.9691,
+      "y_max": 0.9352
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 199.0 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_12-d014",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_12#f472",
@@ -374,7 +614,12 @@
    "requires_human_review": true,
    "rule": "checkout_step",
    "review": null,
-   "draft_id": "sample_12-d010"
+   "draft_id": "sample_12-d015",
+   "possible_repeat_of": null
   }
- ]
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
 }

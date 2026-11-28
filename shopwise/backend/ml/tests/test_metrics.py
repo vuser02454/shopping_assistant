@@ -41,3 +41,15 @@ def test_price_parsing_and_name_match():
     assert parse_price("no price") is None
     assert name_match("Efest LUC Blu4 Bluetooth Intelligent 4-Bay Charger", "Efest LUC Blu4 Bluetooth Intelligent 4-Bay Charger")
     assert not name_match("Add to cart", "Efest LUC Blu4 Charger") and not name_match(None, "x")
+
+
+def test_evaluate_detector_precision_recall_and_examples():
+    from ml.evaluation.detection import evaluate_detector
+    samples = [{"page_id": "p1", "boxes": [{"label": "A", "xyxy": [0, 0, 10, 10]}]},
+               {"page_id": "p2", "boxes": [{"label": "A", "xyxy": [0, 0, 10, 10]}]}]
+    preds = {"p1": [{"label": "A", "score": 0.9, "xyxy": [0, 0, 10, 10]}, {"label": "A", "score": 0.8, "xyxy": [50, 50, 60, 60]}],
+             "p2": [{"label": "A", "score": 0.3, "xyxy": [0, 0, 10, 10]}]}
+    r = evaluate_detector(lambda s: preds[s["page_id"]], samples, ["A"])
+    a = r["per_class"]["A"]
+    assert (a["tp"], a["fp"], a["fn"]) == (1, 1, 1) and a["precision"] == 0.5 and a["recall"] == 0.5
+    assert r["false_positive_examples"]["A"][0]["page_id"] == "p1" and r["false_negative_examples"]["A"][0]["page_id"] == "p2"

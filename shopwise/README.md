@@ -21,7 +21,8 @@ ShopWise AI is an e-commerce demo that:
    rejected,
 7. has a **screen-activity ML pipeline** ([docs/ML.md](docs/ML.md)): four datasets (Quick Commerce screen recordings,
    Synerise RecSys 2025 events, Klarna product pages as WTL boxes and screenshots) inspected, de-duplicated and split
-   without leakage; a next-event model trained and evaluated on held-out data (a shopping-element detector is in training); a model
+   without leakage; a shopping-element detector (held-out mAP@0.5 0.67 on unseen merchants) and a next-event model
+   trained and evaluated; the detector reads product names far better than the existing rules (70% vs 31%); a model
    registry with promotion rules and rollback,
 8. has a **labelling tool in the app**: **Admin → Label recordings** (`/admin/labels`, admin token). Step through the
    recordings' frames, mark where each shopping action happens (added to cart, removed, wishlisted, checkout, purchase,
@@ -268,11 +269,11 @@ Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers fo
 ## Tests
 
 ```bash
-make test                  # 118 backend tests (engines + API on a Postgres test DB) + 8 frontend screen-text tests + TypeScript + ESLint
+make test                  # 120 backend tests (engines + API on a Postgres test DB) + 8 frontend screen-text tests + TypeScript + ESLint
 make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
 cd desktop && npm test     # 27 desktop tests: detection rules, sensitive-screen guard, purchase flow, training samples, real OCR
 supabase/tests/run.sh      # 51 SQL checks: Supabase migrations, RLS between customers, history triggers, training samples
-cd backend && .venv-ml/bin/python -m pytest -q ml/tests   # 16 ML pipeline tests (metrics, dataset tools, registry)
+make ml-test               # ML pipeline tests (metrics, dataset tools, drafting rules, registry); also run by make test
 ```
 
 ## Accuracy and honesty rules (enforced in code)
@@ -323,7 +324,8 @@ cd backend && .venv-ml/bin/python -m pytest -q ml/tests   # 16 ML pipeline tests
   automatically by default (each with Undo); purchases still wait for confirmation unless an order number is read.
 - Screen activity is still classified with keyword rules on OCR text in the app. The activity model, the comparison with
   the existing detector and the Flagsmith A/B test wait for human labels on the recordings (Admin → Label recordings);
-  the event model is trained and the element detector is in training; neither is used in the recorder yet. See [docs/ML.md](docs/ML.md).
+  the element detector and the event model are trained and evaluated but not used in the recorder yet (both non-commercial).
+  No recording in the dataset shows a completed order, so purchases can't be learned from it. See [docs/ML.md](docs/ML.md).
 - Training samples are sent only by the desktop app (the browser recorder doesn't send them).
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
 - The landing film is 1.2 MB on desktop and 0.6 MB on phones; on slow connections the opening frame

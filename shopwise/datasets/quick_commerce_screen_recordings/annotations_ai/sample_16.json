@@ -1,0 +1,339 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:31:52+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_16",
+ "frame_size": [
+  386,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 232,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 1,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_16#f110",
+   "video_id": "sample_16",
+   "frame_number": 110,
+   "timestamp_seconds": 54.5,
+   "end_frame_number": 122,
+   "end_timestamp_seconds": 60.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Bow & Arrow (Golden) - Aravi",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Bow & Arrow (Golden) - Aravi",
+     "bbox": {
+      "x_min": 0.057,
+      "y_min": 0.4618,
+      "x_max": 0.7163,
+      "y_max": 0.4803
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 3 OCR'd frames (54.5–60.5 s). Title from the line above price, read on 3 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_16-d001",
+   "possible_repeat_of": null,
+   "detector_name": "Bow & Arrow (Golden) - Aravi",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_16#f164",
+   "video_id": "sample_16",
+   "frame_number": 164,
+   "timestamp_seconds": 81.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "as a» View cart oe",
+     "bbox": {
+      "x_min": 0.1788,
+      "y_min": 0.8565,
+      "x_max": 0.6943,
+      "y_max": 0.8964
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 2 items at 81.5 s (stable reading, 5 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_16-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_16#f198",
+   "video_id": "sample_16",
+   "frame_number": 198,
+   "timestamp_seconds": 98.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"moser gun game\"\" (query \"moser gun game\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "moser gun game",
+   "draft_id": "sample_16-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_16#f208",
+   "video_id": "sample_16",
+   "frame_number": 208,
+   "timestamp_seconds": 103.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"mouse toy\"\" (query \"mouse toy\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "mouse toy",
+   "draft_id": "sample_16-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_16#f216",
+   "video_id": "sample_16",
+   "frame_number": 216,
+   "timestamp_seconds": 107.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"mouser toy gun\"\" (query \"mouser toy gun\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "mouser toy gun",
+   "draft_id": "sample_16-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_16#f252",
+   "video_id": "sample_16",
+   "frame_number": 252,
+   "timestamp_seconds": 125.5,
+   "end_frame_number": 283,
+   "end_timestamp_seconds": 141.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "JOYJUNCTION Pistol Toy Gun with Light & Sound",
+    "brand": null,
+    "price": 485.0,
+    "currency": "INR",
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "JOYJUNCTION Pistol Toy Gun with",
+     "bbox": {
+      "x_min": 0.0557,
+      "y_min": 0.4618,
+      "x_max": 0.8381,
+      "y_max": 0.4809
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 16 OCR'd frames (125.5–141.0 s). Title from the line above price, read on 15 frames; price ₹485 on a 'N% OFF' line on 3 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_16-d006",
+   "possible_repeat_of": null,
+   "detector_name": "JOYJUNCTION Pistol Toy Gun with Light & Sound",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_16#f299",
+   "video_id": "sample_16",
+   "frame_number": 299,
+   "timestamp_seconds": 149.0,
+   "end_frame_number": 330,
+   "end_timestamp_seconds": 164.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Wembley Spider Web Shooter Toy Hand Gloves",
+    "brand": null,
+    "price": 187.0,
+    "currency": "INR",
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Wembley Spider Web Shooter Toy",
+     "bbox": {
+      "x_min": 0.0557,
+      "y_min": 0.4618,
+      "x_max": 0.8355,
+      "y_max": 0.4809
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "(we View cart",
+     "bbox": {
+      "x_min": 0.2435,
+      "y_min": 0.7836,
+      "x_max": 0.6386,
+      "y_max": 0.8281
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 27 OCR'd frames (149.0–164.5 s). Title from the line above price, read on 26 frames; price ₹187 on a 'N% OFF' line on 15 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_16-d007",
+   "possible_repeat_of": null,
+   "detector_name": "Wembley Spider Web Shooter Toy Hand Gloves",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_16#f331",
+   "video_id": "sample_16",
+   "frame_number": 331,
+   "timestamp_seconds": 165.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"& Checkout\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_16-d008",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

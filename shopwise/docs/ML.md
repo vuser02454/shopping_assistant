@@ -70,22 +70,53 @@ selector, merchant name) have **no labels in any dataset** and are not trained.
 
 | Model | Data | Status | Held-out result |
 |---|---|---|---|
-| Element detector v1 (Faster R-CNN MobileNetV3-FPN, COCO-pretrained, 5 classes) | Klarna | training in progress | not evaluated yet (held-out results will be in `datasets/reports/classification_report.json`) |
+| Element detector v1 (Faster R-CNN MobileNetV3-FPN, COCO-pretrained, 5 classes, 19 M params) | Klarna | EVALUATED | **held-out test (11,782 pages, unseen merchants): mAP@0.5 0.671**, top-1 hit 0.69; AP name 0.77 · image 0.79 · add-to-cart 0.77 · price 0.54 · cart icon 0.48; latency median 65 ms (p95 80 ms, M5 GPU). Validation (epoch 9, used only for model selection) was 0.70 |
 | Event-transition v1 (gradient boosting, next event from the last 5) | Synerise | EVALUATED | macro-F1 0.373 vs 0.188 for majority / Markov baselines; accuracy 0.61 vs 0.88 (baselines always say "page view"); add-to-cart F1 0.15, purchase F1 0.28: weak, a soft prior only |
 | Activity model | Quick Commerce + human labels | **not started: no labels yet** | — |
-| Existing rules + OCR detector | — | PRODUCTION (fallback) | measured against ML extraction on Klarna EN pages: `extraction_comparison.json` |
+| Existing rules + OCR detector | — | PRODUCTION (fallback) | see the comparison below |
 
 Both trained models are **non-commercial** (training-data licences) and the registry refuses to promote them.
 
+Training: 10 epochs × 4,000 seeded train pages (of 23,684), SGD lr 0.01 with warm-up and cosine decay, batch 4,
+native 375 px width, best checkpoint by validation mAP@0.5. Log: `datasets/reports/train_elements_v1.log`;
+config: `ml/models/element_detection/element-detector-v1/config.json`; confusion matrix and false-positive /
+false-negative examples: `datasets/reports/confusion_matrix.png`, `classification_report.json`, `error_analysis.md`.
+The main errors are misses and extra boxes on page background, not confusing one element type for another.
+
+### Existing detector vs ML: product extraction
+
+300 seeded US/GB Klarna test pages, the same production OCR (Tesseract.js) for both, truth = the analysts' labelled
+name/price text (`datasets/reports/extraction_comparison.json`):
+
+| | Existing (rules on full-page OCR) | ML (detector boxes + same OCR + same price scorer) |
+|---|---|---|
+| Name, all 300 pages | 16.7% [12.9, 21.3] | **71.7%** [66.3, 76.5] (McNemar p < 0.001) |
+| Price, all 300 pages | 24.7% [20.1, 29.8] | **43.0%** [37.5, 48.7] (p < 0.001) |
+| Name, 161 pages where the existing detector fired | 31.1% [24.4, 38.6] | **70.2%** [62.7, 76.7] (p < 0.001) |
+| Price, the same 161 pages | 46.0% [38.5, 53.7] | 40.4% [33.1, 48.1] (p = 0.11: no significant difference) |
+
+The ML path reads product names far better. For prices, its overall gain comes from pages where the existing
+detector stays silent (it needs English shopping trigger words); where it fires, the two are level. These are
+European/US web pages from 2018–19; the existing detector was tuned for Indian ₹ sites.
+Activity detection cannot be compared yet: that needs labelled recordings.
+
 ## Labels: Admin → Label recordings
 
-`/admin/labels` (admin token) shows the 22 recordings, test recordings first. Step through frames (←/→, Shift+arrow to
+`/admin/labels` (admin token) shows the 22 recordings, test recordings first. Keys: N opens the next pending AI
+suggestion (fills the form at its frame), Enter saves it as your label, X rejects it; suggestions are grey marks on
+the timeline, your labels red. Step through frames (←/→, Shift+arrow to
 the next screen change), pick the activity (1–0), add the product / price / quantity seen, Enter to save, and
 **Mark fully reviewed** when the whole recording was watched (then unlabelled time counts as "no action").
 Saved to `datasets/quick_commerce_screen_recordings/annotations/<video>.json`, validated, with annotator and time.
-Labels are never pre-filled automatically. The **AI suggestions** panel lists drafts from `ml/annotation/ai_draft.py`
-(OCR + conservative rules: cart-counter changes, "Showing results for", product-page cues, checkout steps,
-explicit confirmations). **Check and use** jumps to the frame and fills the form. You check it and save it, so it
+Labels are never pre-filled automatically. The **AI suggestions** panel lists drafts (`make ml-drafts`):
+`ml/annotation/ai_draft.py` (OCR + conservative rules: cart-counter changes accepted only when stable or exactly +1
+and clean; an ADD button turning into a − 1 + stepper in place, measured from pixels, which gives exact times;
+"Showing results for" with type-ahead removed; product-page cues, split at cart screens; checkout steps; explicit
+confirmations only, policy text such as "Once order placed…" excluded) and `ml/annotation/detector_names.py` (the
+element detector's name box read on the recordings: fills names the rules missed). 229 suggestions over the 22
+recordings: 140 adds (59 exact, 65 time windows, 20 timing unknown), 31 product views, 32 searches, 22 checkouts,
+4 removals, 0 purchases (no recording shows an order confirmation). Every frame the privacy guard flags is skipped
+(91, partly price rows that look like card numbers); emails, UPI IDs and long numbers are redacted. **Check and use** jumps to the frame and fills the form. You check it and save it, so it
 becomes a human label that records `from_ai_draft`. **Reject** dismisses it. The gate and the comparison never read
 drafts. Per-dataset analysis and the exchange schema: [DATASET_ANNOTATION.md](DATASET_ANNOTATION.md).
 
@@ -104,8 +135,9 @@ consented samples for training, and review them first; nothing retrains automati
 1. ✅ Datasets integrated and inspected; reports written.
 2. ✅ Preprocessing, de-duplication, leakage-free splits, unified taxonomy (`normalize_labels.py`).
 3. ✅ Labelling tool (in the app) and opt-in sample capture.
-4. ⏳ Element detector: training → held-out evaluation → extraction comparison with the existing detector.
-5. ⛔ Activity model: needs human labels (start with test recordings sample_9, 12, 13).
+4. ✅ Element detector: trained, held-out evaluation, extraction comparison with the existing detector.
+5. ⛔ Activity model: needs human labels (start with test recordings sample_9, 12, 13), and recordings with
+   completed orders for PURCHASE_CONFIRMED (none in this dataset).
 6. ⛔ Existing vs ML detector on the same labelled test recordings (paired, McNemar + Wilson intervals).
 7. ⛔ Integration into the recorder as a second detector behind the same rules (sensitive guard, confirmation,
    ledger), existing detector as fallback.

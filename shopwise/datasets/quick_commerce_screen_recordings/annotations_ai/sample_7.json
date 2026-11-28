@@ -1,0 +1,380 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:32:35+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_7",
+ "frame_size": [
+  384,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 249,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 5,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_7#f5",
+   "video_id": "sample_7",
+   "frame_number": 5,
+   "timestamp_seconds": 2.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "— View Cart",
+     "bbox": {
+      "x_min": 0.3555,
+      "y_min": 0.9167,
+      "x_max": 0.5938,
+      "y_max": 0.9282
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 3 items at 2.0 s (stable reading, 43 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_7-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f41",
+   "video_id": "sample_7",
+   "frame_number": 41,
+   "timestamp_seconds": 20.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"healthy snacks’\" (query \"healthy snacks\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "healthy snacks",
+   "draft_id": "sample_7-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f237",
+   "video_id": "sample_7",
+   "frame_number": 237,
+   "timestamp_seconds": 118.0,
+   "end_frame_number": 242,
+   "end_timestamp_seconds": 120.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Pringles Potato Chips Pizza Flavour Combo",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Pringles Potato Chips Pizza Flavour Combo",
+     "bbox": {
+      "x_min": 0.069,
+      "y_min": 0.5741,
+      "x_max": 0.8242,
+      "y_max": 0.5891
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "© Add to cart",
+     "bbox": {
+      "x_min": 0.1276,
+      "y_min": 0.9109,
+      "x_max": 0.7214,
+      "y_max": 0.9387
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 2 OCR'd frames (118.0–120.5 s). Title from the line above price, read on 2 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_7-d003",
+   "possible_repeat_of": null,
+   "detector_name": "Pringles Potato Chips Pizza Flavour Combo",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_7#f241",
+   "video_id": "sample_7",
+   "frame_number": 241,
+   "timestamp_seconds": 120.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Pringles Potato Chips Pizza Flavour Combo",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 2,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.25,
+      "y_min": 0.9039,
+      "x_max": 0.974,
+      "y_max": 0.9606
+     },
+     "bbox_source": "pixel_button_detector"
+    },
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD",
+     "bbox": {
+      "x_min": 0.1927,
+      "y_min": 0.2812,
+      "x_max": 0.263,
+      "y_max": 0.2917
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "In View Cart NOIRNC",
+     "bbox": {
+      "x_min": 0.2201,
+      "y_min": 0.9132,
+      "x_max": 0.9245,
+      "y_max": 0.9323
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 3 → 5 items. The button at the item changed ADD → − 1 + at 120.0 s (exact); the counter shows the new value at 141.0 s. New value stable on 67 readings. A change of more than 1 may be several separate actions. Product page open: \"Pringles Potato Chips Pizza Flavour Combo\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change+button",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_7-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f506",
+   "video_id": "sample_7",
+   "frame_number": 506,
+   "timestamp_seconds": 252.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"oats\"\" (query \"oats\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "oats",
+   "draft_id": "sample_7-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f512",
+   "video_id": "sample_7",
+   "frame_number": 512,
+   "timestamp_seconds": 255.5,
+   "end_frame_number": 519,
+   "end_timestamp_seconds": 259.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Quaker Oats",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Quaker Oats",
+     "bbox": {
+      "x_min": 0.0716,
+      "y_min": 0.4612,
+      "x_max": 0.2904,
+      "y_max": 0.4769
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥83 3% Off",
+     "bbox": {
+      "x_min": 0.0716,
+      "y_min": 0.5272,
+      "x_max": 0.2995,
+      "y_max": 0.5434
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 4 OCR'd frames (255.5–259.0 s). Title from the line above price, read on 5 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_7-d006",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f522",
+   "video_id": "sample_7",
+   "frame_number": 522,
+   "timestamp_seconds": 260.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Quaker Oats",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.25,
+      "y_min": 0.9039,
+      "x_max": 0.974,
+      "y_max": 0.9606
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 260.5 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"Quaker Oats\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_7-d007",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_7#f551",
+   "video_id": "sample_7",
+   "frame_number": 551,
+   "timestamp_seconds": 275.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"Placing your order\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_7-d008",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

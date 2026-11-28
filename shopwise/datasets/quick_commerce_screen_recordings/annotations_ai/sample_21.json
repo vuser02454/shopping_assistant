@@ -1,0 +1,468 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:32:08+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_21",
+ "frame_size": [
+  388,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 234,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 4,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_21#f37",
+   "video_id": "sample_21",
+   "frame_number": 37,
+   "timestamp_seconds": 18.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD @",
+     "bbox": {
+      "x_min": 0.2552,
+      "y_min": 0.7211,
+      "x_max": 0.9523,
+      "y_max": 0.7321
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 3 items at 18.0 s (single reading, 1 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_21-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f72",
+   "video_id": "sample_21",
+   "frame_number": 72,
+   "timestamp_seconds": 35.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 18.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "52 9 View Cart > = 3",
+     "bbox": {
+      "x_min": 0.201,
+      "y_min": 0.901,
+      "x_max": 0.893,
+      "y_max": 0.9387
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 3 → 4 items. Changed between 18.0 s and 35.5 s (the bar was not readable in between). New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_21-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f80",
+   "video_id": "sample_21",
+   "frame_number": 80,
+   "timestamp_seconds": 39.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "Combo on View Cart ombo",
+     "bbox": {
+      "x_min": 0.0619,
+      "y_min": 0.9144,
+      "x_max": 0.7938,
+      "y_max": 0.9311
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 4 → 5 items. Exact to one frame: 37.0 s still showed 4, 39.5 s shows 5. New value stable on 3 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_21-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f105",
+   "video_id": "sample_21",
+   "frame_number": 105,
+   "timestamp_seconds": 52.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"diet coke”\" (query \"diet coke\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "diet coke",
+   "draft_id": "sample_21-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f112",
+   "video_id": "sample_21",
+   "frame_number": 112,
+   "timestamp_seconds": 55.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"diet cake’\" (query \"diet cake\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "diet cake",
+   "draft_id": "sample_21-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f182",
+   "video_id": "sample_21",
+   "frame_number": 182,
+   "timestamp_seconds": 90.5,
+   "end_frame_number": 191,
+   "end_timestamp_seconds": 95.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Good Monk Fruit Drink Mix | Mixed Berries | 50% Less Sugar | 8 Vitamins & Minerals | 24 Sachets",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Less Sugar | 8 Vitamins & Minerals | 24 Sachets",
+     "bbox": {
+      "x_min": 0.0735,
+      "y_min": 0.4797,
+      "x_max": 0.875,
+      "y_max": 0.4948
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 8 OCR'd frames (90.5–95.0 s). Title from the line above price, read on 12 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_21-d006",
+   "possible_repeat_of": null,
+   "detector_name": "Good Monk Fruit Drink Mix | Mixed Berries | 50% Less Sugar | 8 Vitamins & Minerals | 24 Sachets",
+   "detector_agrees_with_rules": true,
+   "name_source": "element detector box + OCR (AI); extends the title the rules read"
+  },
+  {
+   "sample_id": "sample_21#f236",
+   "video_id": "sample_21",
+   "frame_number": 236,
+   "timestamp_seconds": 117.5,
+   "end_frame_number": 250,
+   "end_timestamp_seconds": 124.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Kapiva Him Foeds Testofuel Shilajit Whey Fast Absorb Protein - Cookies & Cream Flavor",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Product-detail page cues on 7 OCR'd frames (117.5–124.5 s). Title from the line above price, read on 4 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_21-d007",
+   "possible_repeat_of": null,
+   "detector_name": "Kapiva Him Foods Testofuel Shilajit Whey Fast Absorb Protein - Cookies & Cream Flavor",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_21#f236",
+   "video_id": "sample_21",
+   "frame_number": 236,
+   "timestamp_seconds": 117.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Kapiva Him Foeds Testofuel Shilajit Whey Fast Absorb Protein - Cookies & Cream Flavor",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 8,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.3711,
+      "y_min": 0.9028,
+      "x_max": 0.9691,
+      "y_max": 0.9583
+     },
+     "bbox_source": "pixel_button_detector"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "¥3 OFF View Cart 248 OFF",
+     "bbox": {
+      "x_min": 0.0606,
+      "y_min": 0.8409,
+      "x_max": 0.8634,
+      "y_max": 0.8594
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 5 → 13 items. The button at the item changed ADD → − 1 + at 117.5 s (exact); the counter shows the new value at 168.5 s. New value stable on 4 readings. A change of more than 1 may be several separate actions. Product page open: \"Kapiva Him Foeds Testofuel Shilajit Whey Fast Absorb Protein - Cookies & Cream Flavor\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change+button",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_21-d008",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f272",
+   "video_id": "sample_21",
+   "frame_number": 272,
+   "timestamp_seconds": 135.5,
+   "end_frame_number": 285,
+   "end_timestamp_seconds": 142.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "GNC Fish Oil for Men & Women (60 Softgels) + GNC Mega Men One Daily Multivitamin for Men 30 Tablets",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "GNC Fish Oil for Men & Women (60 Softgels) +",
+     "bbox": {
+      "x_min": 0.0709,
+      "y_min": 0.4867,
+      "x_max": 0.8827,
+      "y_max": 0.5023
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 8 OCR'd frames (135.5–142.0 s). Title from the line above price, read on 7 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_21-d009",
+   "possible_repeat_of": null,
+   "detector_name": "GNC Fish Oil for Men & Women (60 Softgels) + GNC Mega Men One Daily Multivitamin for Men 30 Tablets",
+   "detector_agrees_with_rules": true,
+   "name_source": "element detector box + OCR (AI); extends the title the rules read"
+  },
+  {
+   "sample_id": "sample_21#f284",
+   "video_id": "sample_21",
+   "frame_number": 284,
+   "timestamp_seconds": 141.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "GNC Fish Oil for Men & Women (60 Softgels) + GNC Mega Men One Daily Multivitamin for Men",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.2474,
+      "y_min": 0.9028,
+      "x_max": 0.9691,
+      "y_max": 0.9583
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 141.5 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it. Product page open: \"GNC Fish Oil for Men & Women (60 Softgels) + GNC Mega Men One Daily Multivitamin for Men\".",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_21-d010",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_21#f325",
+   "video_id": "sample_21",
+   "frame_number": 325,
+   "timestamp_seconds": 162.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"diet coke’\" (query \"diet coke\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "diet coke",
+   "draft_id": "sample_21-d011",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

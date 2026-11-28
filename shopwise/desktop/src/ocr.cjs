@@ -76,4 +76,4 @@ async function close() {
   worker = null;
 }
 
-module.exports = { init, readLines, close };
+module.exports = { init, readLines, close, invertDarkTiles };

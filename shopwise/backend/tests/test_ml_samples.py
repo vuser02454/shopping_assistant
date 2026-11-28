@@ -146,3 +146,7 @@ def test_api_delete_samples_and_admin_stats(client):
     stats = client.get("/admin/ml-samples/stats", headers={"X-Admin-Token": "admin-secret"}).json()
     assert stats["by_predicted_activity"]["ADDED_TO_CART"]["total"] >= 1 and "lines" not in str(stats)
     assert client.delete("/screen/ml-samples", headers=h).json()["deleted"] == 1
+
+
+def test_redaction_removes_upi_ids():
+    assert eng.redact("UPI ID: misrajput9993@okicici · pay 98765@ybl") == "UPI ID: [upi id] · pay [upi id]"

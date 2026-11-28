@@ -1,0 +1,391 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:31:47+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_14",
+ "frame_size": [
+  392,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 285,
+ "dedup": {
+  "product_view_segments_merged": 1,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 0,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_14#f99",
+   "video_id": "sample_14",
+   "frame_number": 99,
+   "timestamp_seconds": 49.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"air\"\" (query \"air\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "air",
+   "draft_id": "sample_14-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_14#f117",
+   "video_id": "sample_14",
+   "frame_number": 117,
+   "timestamp_seconds": 58.0,
+   "end_frame_number": 120,
+   "end_timestamp_seconds": 59.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥12,499 MRP #2000",
+     "bbox": {
+      "x_min": 0.111,
+      "y_min": 0.6047,
+      "x_max": 0.4388,
+      "y_max": 0.6181
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 2 OCR'd frames (58.0–59.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_14-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_14#f119",
+   "video_id": "sample_14",
+   "frame_number": 119,
+   "timestamp_seconds": 59.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥500 Instant Cashback No Cost EMI Offer",
+     "bbox": {
+      "x_min": 0.1314,
+      "y_min": 0.5475,
+      "x_max": 0.7117,
+      "y_max": 0.5567
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥12,499 MRP 32000",
+     "bbox": {
+      "x_min": 0.1122,
+      "y_min": 0.6047,
+      "x_max": 0.4375,
+      "y_max": 0.6181
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "HE i View cart ©",
+     "bbox": {
+      "x_min": 0.2232,
+      "y_min": 0.82,
+      "x_max": 0.7806,
+      "y_max": 0.8744
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 4 items at 59.0 s (stable reading, 17 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_14-d003",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_14#f213",
+   "video_id": "sample_14",
+   "frame_number": 213,
+   "timestamp_seconds": 106.0,
+   "end_frame_number": 217,
+   "end_timestamp_seconds": 108.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Portronics Toofan Mini Portable Fan (Green, 5W)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥739 MRP 3459 Out of stock.",
+     "bbox": {
+      "x_min": 0.1122,
+      "y_min": 0.5955,
+      "x_max": 0.5663,
+      "y_max": 0.6123
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 4 OCR'd frames (106.0–108.0 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Portronics Toofan Mini Portable Fan (Green, 5W)\" (AI, unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_14-d004",
+   "possible_repeat_of": null,
+   "detector_name": "Portronics Toofan Mini Portable Fan (Green, 5W)",
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_14#f249",
+   "video_id": "sample_14",
+   "frame_number": 249,
+   "timestamp_seconds": 124.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 105.5,
+   "product": {
+    "name": "Portronics Toofan Mini Portable Fan (Green, 5W)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 2,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "—- View cart —",
+     "bbox": {
+      "x_min": 0.1518,
+      "y_min": 0.9253,
+      "x_max": 0.8801,
+      "y_max": 0.9479
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 4 → 6 items. Changed between 105.5 s and 124.0 s (the bar was not readable in between). New value stable on 8 readings. A change of more than 1 may be several separate actions. Product page open: \"Portronics Toofan Mini Portable Fan (Green, 5W)\" (name from the element detector; unverified).",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_14-d005",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_14#f296",
+   "video_id": "sample_14",
+   "frame_number": 296,
+   "timestamp_seconds": 147.5,
+   "end_frame_number": 306,
+   "end_timestamp_seconds": 152.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "GOBOULT Mustang Torq TWS Earbuds (Silver)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Product-detail page cues on 6 OCR'd frames (147.5–152.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"GOBOULT Mustang Torq TWS Earbuds (Silver)\" (AI, unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_14-d006",
+   "possible_repeat_of": null,
+   "detector_name": "GOBOULT Mustang Torq TWS Earbuds (Silver)",
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_14#f353",
+   "video_id": "sample_14",
+   "frame_number": 353,
+   "timestamp_seconds": 176.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 150.0,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "Greeting C View cart > with 70% ¢",
+     "bbox": {
+      "x_min": 0.0293,
+      "y_min": 0.9172,
+      "x_max": 1.0,
+      "y_max": 0.9398
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 6 → 7 items. Changed between 150.0 s and 176.0 s (the bar was not readable in between). New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later). ",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_14-d007",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_14#f373",
+   "video_id": "sample_14",
+   "frame_number": 373,
+   "timestamp_seconds": 186.0,
+   "end_frame_number": 374,
+   "end_timestamp_seconds": 186.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Product-detail page cues on 2 OCR'd frames (186.0–186.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_14-d008",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_14#f399",
+   "video_id": "sample_14",
+   "frame_number": 399,
+   "timestamp_seconds": 199.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"Vv Select Payment Method\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_14-d009",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

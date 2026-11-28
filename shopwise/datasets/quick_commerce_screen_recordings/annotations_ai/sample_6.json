@@ -1,0 +1,407 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:32:31+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_6",
+ "frame_size": [
+  384,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 261,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 5,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_6#f118",
+   "video_id": "sample_6",
+   "frame_number": 118,
+   "timestamp_seconds": 58.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "“5 View cart > 5",
+     "bbox": {
+      "x_min": 0.043,
+      "y_min": 0.9236,
+      "x_max": 0.944,
+      "y_max": 0.9416
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 1 items at 58.5 s (stable reading, 20 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_6-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_6#f137",
+   "video_id": "sample_6",
+   "frame_number": 137,
+   "timestamp_seconds": 68.0,
+   "end_frame_number": 145,
+   "end_timestamp_seconds": 72.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Full Houz Bag - Small (Jute)",
+    "brand": null,
+    "price": 94.0,
+    "currency": "INR",
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Full Houz Bag - Small (Jute)",
+     "bbox": {
+      "x_min": 0.0508,
+      "y_min": 0.4641,
+      "x_max": 0.5911,
+      "y_max": 0.4792
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "O View cart 5",
+     "bbox": {
+      "x_min": 0.306,
+      "y_min": 0.8472,
+      "x_max": 0.6549,
+      "y_max": 0.8866
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥94 MRP 299 68% OFF Add to cart",
+     "bbox": {
+      "x_min": 0.0221,
+      "y_min": 0.9381,
+      "x_max": 0.9232,
+      "y_max": 0.9491
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 5 OCR'd frames (68.0–72.0 s). Title from the line above price, read on 3 frames; price ₹94 on a 'N% OFF' line on 6 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_6-d002",
+   "possible_repeat_of": null,
+   "detector_name": "Full Houz Bag - Small (Jute)",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_6#f274",
+   "video_id": "sample_6",
+   "frame_number": 274,
+   "timestamp_seconds": 136.5,
+   "end_frame_number": 276,
+   "end_timestamp_seconds": 137.5,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Full Houz Bag - Small (Jute)",
+    "brand": null,
+    "price": 94.0,
+    "currency": "INR",
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Full Houz Bag - Small (Jute)",
+     "bbox": {
+      "x_min": 0.0508,
+      "y_min": 0.1933,
+      "x_max": 0.5911,
+      "y_max": 0.2089
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "« View cart 5 |",
+     "bbox": {
+      "x_min": 0.2812,
+      "y_min": 0.8472,
+      "x_max": 0.9323,
+      "y_max": 0.8906
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥94 MRP 299 68% OFF Add to cart",
+     "bbox": {
+      "x_min": 0.0221,
+      "y_min": 0.9381,
+      "x_max": 0.9232,
+      "y_max": 0.9491
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 3 OCR'd frames (136.5–137.5 s). Title from the line above price, read on 3 frames; price ₹94 on a 'N% OFF' line on 4 frames. A product page being open is evidence of viewing, not of interest or purchase. The same product was viewed earlier with other activity in between: a repeat view, not a duplicate.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_6-d003",
+   "possible_repeat_of": "sample_6-d002",
+   "detector_name": "Full Houz Bag - Small (Jute)",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_6#f281",
+   "video_id": "sample_6",
+   "frame_number": 281,
+   "timestamp_seconds": 140.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 124.5,
+   "product": {
+    "name": "Full Houz Bag - Small (Jute)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "“ View cart > {",
+     "bbox": {
+      "x_min": 0.043,
+      "y_min": 0.9225,
+      "x_max": 0.8099,
+      "y_max": 0.9416
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 1 → 2 items. Changed between 124.5 s and 140.0 s (the bar was not readable in between). New value stable on 6 readings.  Product page open: \"Full Houz Bag - Small (Jute)\" (attribution not verified).",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_6-d004",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_6#f310",
+   "video_id": "sample_6",
+   "frame_number": 310,
+   "timestamp_seconds": 154.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Full Houz Bag - Small (Jute)",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "View cart",
+     "bbox": {
+      "x_min": 0.4714,
+      "y_min": 0.9236,
+      "x_max": 0.6263,
+      "y_max": 0.934
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items. Exact to one frame: 150.0 s still showed 2, 154.5 s shows 3. New value stable on 39 readings.  Product page open: \"Full Houz Bag - Small (Jute)\" (attribution not verified).",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_6-d005",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_6#f450",
+   "video_id": "sample_6",
+   "frame_number": 450,
+   "timestamp_seconds": 224.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "PRODUCT_SEARCHED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Results heading read: \"Showing results for \"choc\"\" (query \"choc\").",
+   "confidence": "HIGH",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "showing_results_for",
+   "review": null,
+   "search_query": "choc",
+   "draft_id": "sample_6-d006",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_6#f464",
+   "video_id": "sample_6",
+   "frame_number": 464,
+   "timestamp_seconds": 231.5,
+   "end_frame_number": 473,
+   "end_timestamp_seconds": 236.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Fabelle Open Secret Milk Chocolate Bar 0]",
+    "brand": null,
+    "price": 503.0,
+    "currency": "INR",
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_NAME",
+     "text": "Fabelle Open Secret Milk Chocolate Bar 0]",
+     "bbox": {
+      "x_min": 0.0508,
+      "y_min": 0.4635,
+      "x_max": 0.9427,
+      "y_max": 0.4792
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥503 MRP ¥595 15% OFF Add to cart",
+     "bbox": {
+      "x_min": 0.0221,
+      "y_min": 0.9381,
+      "x_max": 0.9245,
+      "y_max": 0.9491
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 3 OCR'd frames (231.5–236.0 s). Title from the line above price, read on 2 frames; price ₹503 on a 'N% OFF' line on 3 frames. A product page being open is evidence of viewing, not of interest or purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": "line above price",
+   "draft_id": "sample_6-d007",
+   "possible_repeat_of": null,
+   "detector_name": "Fabelle Open Secret Milk Chocolate Bar 0]",
+   "detector_agrees_with_rules": true
+  },
+  {
+   "sample_id": "sample_6#f477",
+   "video_id": "sample_6",
+   "frame_number": 477,
+   "timestamp_seconds": 238.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"<< Checkout\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_6-d008",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

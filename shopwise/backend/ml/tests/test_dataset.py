@@ -159,6 +159,88 @@ def test_ai_draft_counter_parsing_ignores_ocr_noise():
     from ml.annotation.ai_draft import counter_runs, parse_count
     assert [parse_count(t) for t in ("3litems A View Cart", "Slitems A", "2 Items ~", "4ditems", "Titem A", "12 items")] == [3, 5, 2, 4, 1, 12]
     assert parse_count("Explore all DesiDiya items") is None and parse_count("Free delivery") is None
-    fr = [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810]}]} for i, t in enumerate(
+    fr = [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810], "confidence": 80}]} for i, t in enumerate(
         ["2 items", "2 items", "2 items", "21 items", "3 items", "3 items", "3 items"], 1)]
     assert [(r["value"], r["first_frame"]) for r in counter_runs(fr, 864)] == [(2, 1), (3, 5)]   # one-frame misread ignored
+
+
+def test_counter_short_reading_only_when_plus_one_clean_and_uncontradicted():
+    from ml.annotation.ai_draft import counter_runs
+    mk = lambda seq: [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810], "confidence": c}]}  # noqa: E731
+                      for i, (t, c) in enumerate(seq, 1)]
+    base = [("3 items", 80)] * 3
+    # a single clean "4 items" after a stable 3 is accepted (exactly +1)
+    assert [(r["value"], r["kind"]) for r in counter_runs(mk(base + [("4 Items", 40)]), 864)] == [(3, "stable"), (4, "single")]
+    # not when it is +2, misread ("4ditems"), low-confidence, or contradicted by a later stable lower value
+    assert [r["value"] for r in counter_runs(mk(base + [("5 Items", 90)]), 864)] == [3]
+    assert [r["value"] for r in counter_runs(mk(base + [("4ditems", 90)]), 864)] == [3]
+    assert [r["value"] for r in counter_runs(mk(base + [("4 Items", 20)]), 864)] == [3]
+    assert [r["value"] for r in counter_runs(mk(base + [("4 Items", 90)] + base), 864)] == [3]
+
+
+def test_review_outcome_approved_corrected_rejected_pending():
+    from ml.annotation.consolidated_report import review_outcome
+    d = {"activity": "ADDED_TO_CART", "frame_number": 100, "product": {"name": "Milk"}, "review": None}
+    lab = {"id": "L1", "activity": "ADDED_TO_CART", "frame_id": 101, "product_name": "Milk", "verification_status": "human_verified"}
+    assert review_outcome(d, {}) == "pending"
+    assert review_outcome({**d, "review": {"status": "rejected"}}, {}) == "rejected"
+    acc = {**d, "review": {"status": "accepted", "label_id": "L1"}}
+    assert review_outcome(acc, {"L1": lab}) == "approved"
+    assert review_outcome(acc, {"L1": {**lab, "activity": "REMOVED_FROM_CART"}}) == "corrected"
+    assert review_outcome(acc, {"L1": {**lab, "frame_id": 130}}) == "corrected"
+    assert review_outcome(acc, {"L1": {**lab, "verification_status": "needs_review"}}) == "corrected"   # unsure -> UNKNOWN
+    assert review_outcome(acc, {}) == "corrected"                                                       # label deleted later
+
+
+def test_purchase_rule_ignores_policy_text():
+    from ml.annotation.ai_draft import NOT_CONFIRMATION, PURCHASE
+    policy = "Once order placed, any cancellation may result in a fee. In case of"
+    assert PURCHASE.search(policy) and NOT_CONFIRMATION.search(policy)          # matched before; now excluded
+    for real in ("Order placed successfully!", "Your order is confirmed", "Thank you for your order"):
+        assert PURCHASE.search(real) and not NOT_CONFIRMATION.search(real)
+
+
+def test_counter_drops_lost_digit_misreads():
+    from ml.annotation.ai_draft import counter_runs
+    seq = ["10 items"] * 3 + ["1 items"] * 3 + ["12 items"] * 3
+    fr = [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810], "confidence": 80}]} for i, t in enumerate(seq, 1)]
+    assert [r["value"] for r in counter_runs(fr, 864)] == [10, 12]
+    real = ["3 items"] * 3 + ["2 items"] * 3      # a genuine removal stays
+    fr = [{"frame_id": i, "lines": [{"text": t, "bbox": [0, 800, 10, 810], "confidence": 80}]} for i, t in enumerate(real, 1)]
+    assert [r["value"] for r in counter_runs(fr, 864)] == [3, 2]
+
+
+def test_ai_draft_search_typeahead_and_privacy_on_real_recordings():
+    """Integration check on the real drafts (skipped when the dataset is not present)."""
+    import json as _json
+
+    import pytest as _pytest
+
+    from ml.annotation.store import LabelStore
+    st = LabelStore()
+    d = st.qc / "annotations_ai"
+    if not d.exists():
+        _pytest.skip("dataset not available")
+    for p in d.glob("sample_*.json"):
+        doc = _json.loads(p.read_text())
+        for a in doc["annotations"]:
+            assert a["annotation_source"] == "AI_GENERATED" and a["requires_human_review"] is True
+            assert a["activity"] not in ("PURCHASE_CONFIRMED", "PAYMENT") or "once order placed" not in a["evidence"].lower()
+            blob = _json.dumps(a)
+            assert not __import__("re").search(r"\d{10}|[\w.-]{2,}@(?:ok)?[a-z]{2,}\b", blob.replace("@type", ""))
+
+
+def test_detector_name_text_in_box():
+    from ml.annotation.detector_names import text_in_box
+    lines = [{"text": "Colgate Charcoal Clean", "bbox": [10, 100, 200, 112], "confidence": 90},
+             {"text": "Toothpaste 240 g", "bbox": [10, 113, 150, 125], "confidence": 88},
+             {"text": "₹254 42% OFF", "bbox": [10, 140, 120, 152], "confidence": 90}]
+    assert text_in_box(lines, [5, 98, 260, 127]) == "Colgate Charcoal Clean Toothpaste 240 g"
+    assert text_in_box(lines, [5, 138, 260, 155]) is None          # a price is not a name
+
+
+def test_title_rules_reject_quantities_and_strip_pack_size():
+    from ml.annotation.ai_draft import PACK_TAIL, _title_ok
+    assert not _title_ok("Net Qty: 102g X 2", 90) and not _title_ok("1 pack (20 pieces)", 90)
+    assert _title_ok("Gillette Labs Shaving Blades for Men Pack of 4 Cartridges", 90)
+    assert PACK_TAIL.sub("", "Bow & Arrow (Golden) - Aravi 1 pack (6 pieces)") == "Bow & Arrow (Golden) - Aravi"

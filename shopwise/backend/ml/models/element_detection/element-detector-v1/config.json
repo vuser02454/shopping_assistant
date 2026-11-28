@@ -1,0 +1,30 @@
+{
+  "name": "element-detector",
+  "architecture": "fasterrcnn_mobilenet_v3_large_fpn",
+  "pretrained": "COCO_V1",
+  "classes": [
+    "PRODUCT_NAME",
+    "PRODUCT_PRICE",
+    "PRODUCT_IMAGE",
+    "ADD_TO_CART_BUTTON",
+    "CART_ICON"
+  ],
+  "min_size": 375,
+  "max_size": 2000,
+  "batch_size": 4,
+  "lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "epochs": 10,
+  "images_per_epoch": 4000,
+  "val_images": 600,
+  "patience": 3,
+  "seed": 20261128,
+  "device": "mps",
+  "num_workers": 4,
+  "data_sources": [
+    "klarna_product_page_dataset_WTL_50k",
+    "klarna_product_page_dataset_screenshots_50k"
+  ],
+  "licence": "CC BY-NC-SA 4.0 (training data) -> non-commercial, experiment-only"
+}

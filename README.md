@@ -8,7 +8,8 @@ from your screen, on your device, only when you start it. An **Ask ShopWise** ch
 from your own shopping data.
 
 It also has a **screen-activity ML pipeline** (`shopwise/backend/ml/`): four datasets inspected and split without
-leakage, an event model trained and evaluated (a shopping-element detector is in training), a labelling tool in the app
+leakage, a shopping-element detector (held-out mAP@0.5 0.67; reads product names 70% vs 31% for the existing
+detector) and an event model trained and evaluated, a labelling tool in the app with AI suggestions
 (**Admin → Label recordings**), and an opt-in way for customers to share shopping moments from screen recording as
 future training data. See [shopwise/docs/ML.md](shopwise/docs/ML.md).
 
@@ -46,8 +47,12 @@ Pages: `/` landing film · `/shop` · `/me` (dashboard and Shopping activity) ·
 ML pipeline (optional, separate virtualenv, see [shopwise/docs/ML.md](shopwise/docs/ML.md)):
 
 ```bash
-cd shopwise/backend && python3 -m venv .venv-ml && .venv-ml/bin/pip install -r requirements-ml.txt
-.venv-ml/bin/python -m ml.dataset.fetch_sources all     # Quick Commerce + Synerise downloads, Klarna linked from ~/Downloads
+cd shopwise && make ml-install                              # backend/.venv-ml with pinned versions
+cd backend && .venv-ml/bin/python -m ml.dataset.fetch_sources all && cd ..   # downloads; Klarna linked from ~/Downloads
+make ml-drafts    # OCR + AI suggestions for every recording (never labels)
+make ml-report    # annotation gate + consolidated report (datasets/reports/consolidated_report.md)
+make ml-eval      # held-out detector evaluation + existing-vs-ML comparison
+make ml-test      # ML pipeline tests (also run by make test when .venv-ml exists)
 ```
 
 ## Design

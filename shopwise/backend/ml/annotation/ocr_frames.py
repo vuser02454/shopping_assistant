@@ -55,9 +55,12 @@ def main() -> None:
     ap.add_argument("videos", nargs="*")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--missing", action="store_true", help="only recordings without OCR output yet")
     a = ap.parse_args()
     store = LabelStore()
-    vids = sorted(store.index(), key=lambda v: int(v.split("_")[1])) if a.all else a.videos
+    every = sorted(store.index(), key=lambda v: int(v.split("_")[1]))
+    vids = (every if a.all else [v for v in every if not (store.qc / "ocr" / f"{v}.jsonl").exists()] if a.missing
+            else a.videos)
     for v in vids:
         print(f"{v}: {ocr_video(store, v, a.workers)}", flush=True)
 

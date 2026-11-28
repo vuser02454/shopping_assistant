@@ -1,0 +1,333 @@
+{
+ "dataset": {
+  "name": "Quick Commerce Grocery App Screen Recording Dataset",
+  "source": "https://huggingface.co/datasets/vvijwal/Quick_Commerce_Grocery_App_Screen_Recording_Dataset",
+  "description": "Mobile screen recordings of simulated shopping sessions in Indian quick-commerce grocery apps (browse, search, product pages, cart, checkout). No annotations are shipped with the dataset.",
+  "licence": "CC BY 4.0 (attribution required; dataset card forbids tracking real users or extracting payment/personal details)",
+  "supported_tasks": [
+   "temporal shopping-activity recognition (after human labelling)",
+   "screen-state classification",
+   "OCR-based product extraction",
+   "UI element localisation (needs boxes)"
+  ]
+ },
+ "generated": "2026-11-28T06:32:02+00:00",
+ "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
+ "video_id": "sample_2",
+ "frame_size": [
+  384,
+  864
+ ],
+ "fps": 2.0,
+ "ocr_frames": 381,
+ "dedup": {
+  "product_view_segments_merged": 0,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 0,
+ "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
+ "annotations": [
+  {
+   "sample_id": "sample_2#f376",
+   "video_id": "sample_2",
+   "frame_number": 376,
+   "timestamp_seconds": 187.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "Fresh 22% OFF ¥123 MRP 167",
+     "bbox": {
+      "x_min": 0.0495,
+      "y_min": 0.1678,
+      "x_max": 0.7904,
+      "y_max": 0.1794
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart bar first read as 1 items at 187.5 s (single reading, 2 frames). Something was added, but the cart may already have held items, so quantity and time are unknown.",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_first_seen",
+   "review": null,
+   "timing": "unknown (counter first seen)",
+   "draft_id": "sample_2-d001",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_2#f389",
+   "video_id": "sample_2",
+   "frame_number": 389,
+   "timestamp_seconds": 194.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 189.5,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥77 MRP 108",
+     "bbox": {
+      "x_min": 0.6146,
+      "y_min": 0.5127,
+      "x_max": 0.7812,
+      "y_max": 0.5226
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "[44 v View cart 5 21%",
+     "bbox": {
+      "x_min": 0.2539,
+      "y_min": 0.8837,
+      "x_max": 0.9779,
+      "y_max": 0.919
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 1 → 2 items. Changed between 189.5 s and 194.0 s (the bar was not readable in between). New value stable on 3 readings. ",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_change",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_2-d002",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_2#f399",
+   "video_id": "sample_2",
+   "frame_number": 399,
+   "timestamp_seconds": 199.0,
+   "end_frame_number": 407,
+   "end_timestamp_seconds": 203.0,
+   "activity": "PRODUCT_VIEWED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "CART_ICON",
+     "text": "ee y View cart 3",
+     "bbox": {
+      "x_min": 0.2578,
+      "y_min": 0.8096,
+      "x_max": 0.7018,
+      "y_max": 0.8449
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Product-detail page cues on 7 OCR'd frames (199.0–203.0 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /\" (AI, unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "pdp_cues",
+   "review": null,
+   "title_source": null,
+   "draft_id": "sample_2-d003",
+   "possible_repeat_of": null,
+   "detector_name": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_2#f437",
+   "video_id": "sample_2",
+   "frame_number": 437,
+   "timestamp_seconds": 218.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": 196.5,
+   "product": {
+    "name": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥9 MRP EG 5% OFF T219 MRP #245",
+     "bbox": {
+      "x_min": 0.026,
+      "y_min": 0.3877,
+      "x_max": 0.8633,
+      "y_max": 0.3993
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "ia >. 1 View cart 3 >",
+     "bbox": {
+      "x_min": 0.1667,
+      "y_min": 0.8837,
+      "x_max": 0.9844,
+      "y_max": 0.9144
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items. Changed between 196.5 s and 218.0 s (the bar was not readable in between). New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later).  Product page open: \"Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /\" (name from the element detector; unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "window",
+   "draft_id": "sample_2-d004",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_2#f439",
+   "video_id": "sample_2",
+   "frame_number": 439,
+   "timestamp_seconds": 219.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "¥9 MRP EO 5% OFF 2219 MRP #245",
+     "bbox": {
+      "x_min": 0.026,
+      "y_min": 0.3819,
+      "x_max": 0.8633,
+      "y_max": 0.4034
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "© 8 MINS &8 MINS ¥39 MRP se",
+     "bbox": {
+      "x_min": 0.0273,
+      "y_min": 0.7083,
+      "x_max": 0.8385,
+      "y_max": 0.7193
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "PRODUCT_PRICE",
+     "text": "F176 MRP 295 ¥76 MRO 95",
+     "bbox": {
+      "x_min": 0.026,
+      "y_min": 0.7465,
+      "x_max": 0.5104,
+      "y_max": 0.7569
+     },
+     "bbox_source": "ocr_text_line"
+    },
+    {
+     "type": "CART_ICON",
+     "text": "ig A View cart > A",
+     "bbox": {
+      "x_min": 0.1667,
+      "y_min": 0.8854,
+      "x_max": 0.9844,
+      "y_max": 0.9236
+     },
+     "bbox_source": "ocr_text_line"
+    }
+   ],
+   "evidence": "Cart counter 3 → 4 items. Exact to one frame: 218.0 s still showed 3, 219.0 s shows 4. New value read on only 1-2 frames (accepted because it is exactly +1, read cleanly and not contradicted later).  Product page open: \"Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /\" (name from the element detector; unverified).",
+   "confidence": "LOW",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "counter_single_reading",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_2-d005",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
+  },
+  {
+   "sample_id": "sample_2#f442",
+   "video_id": "sample_2",
+   "frame_number": 442,
+   "timestamp_seconds": 220.5,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "CHECKOUT_STARTED",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": null,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [],
+   "evidence": "Screen text: \"€ Checkout\". Checkout is not a purchase.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "checkout_step",
+   "review": null,
+   "draft_id": "sample_2-d006",
+   "possible_repeat_of": null
+  }
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
+}

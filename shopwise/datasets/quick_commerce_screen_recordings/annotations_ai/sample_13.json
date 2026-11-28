@@ -11,7 +11,7 @@
    "UI element localisation (needs boxes)"
   ]
  },
- "generated": "2026-11-28T01:06:37+00:00",
+ "generated": "2026-11-28T06:31:44+00:00",
  "generator": "ml.annotation.ai_draft v1 (OCR + rules)",
  "video_id": "sample_13",
  "frame_size": [
@@ -20,6 +20,11 @@
  ],
  "fps": 2.0,
  "ocr_frames": 368,
+ "dedup": {
+  "product_view_segments_merged": 1,
+  "duplicates_dropped": 0
+ },
+ "frames_skipped_by_privacy_guard": 7,
  "notice": "AI_GENERATED drafts. Not ground truth. Accept or reject each in Admin → Label recordings.",
  "annotations": [
   {
@@ -49,7 +54,8 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "Toothpaste",
-   "draft_id": "sample_13-d001"
+   "draft_id": "sample_13-d001",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_13#f51",
@@ -61,7 +67,7 @@
    "activity": "PRODUCT_VIEWED",
    "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Colgate Charcoal Clean Toothpaste",
     "brand": null,
     "price": null,
     "currency": null,
@@ -83,25 +89,29 @@
      "bbox_source": "ocr_text_line"
     }
    ],
-   "evidence": "Product-detail page cues on 13 OCR'd frames (25.0–38.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 13 OCR'd frames (25.0–38.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Colgate Charcoal Clean Toothpaste\" (AI, unverified).",
    "confidence": "LOW",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_13-d002"
+   "title_source": null,
+   "draft_id": "sample_13-d002",
+   "possible_repeat_of": null,
+   "detector_name": "Colgate Charcoal Clean Toothpaste",
+   "name_source": "element detector box + OCR (AI)"
   },
   {
-   "sample_id": "sample_13#f62",
+   "sample_id": "sample_13#f61",
    "video_id": "sample_13",
-   "frame_number": 62,
-   "timestamp_seconds": 30.5,
+   "frame_number": 61,
+   "timestamp_seconds": 30.0,
    "end_frame_number": null,
    "end_timestamp_seconds": null,
    "activity": "ADDED_TO_CART",
    "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Colgate Charcoal Clean Toothpaste",
     "brand": null,
     "price": null,
     "currency": null,
@@ -110,14 +120,29 @@
     "category": null,
     "url": null
    },
-   "ui_elements": [],
-   "evidence": "Cart bar first read as 1 items at 30.5 s (stable on 6 frames). Something was added, but the cart may already have held items, so the quantity is unknown.",
-   "confidence": "LOW",
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6418,
+      "y_min": 0.4537,
+      "x_max": 0.9149,
+      "y_max": 0.4919
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "Cart bar first read as 1 items at 30.5 s (stable reading, 6 frames). The ADD button turned into a − 1 + stepper at 30.0 s (exact). Earlier cart contents unknown, so quantity is unknown. Product page open: \"Colgate Charcoal Clean Toothpaste\" (name from the element detector; unverified).",
+   "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
-   "rule": "counter_first_seen",
+   "rule": "counter_first_seen+button",
    "review": null,
-   "draft_id": "sample_13-d003"
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_13-d003",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
   },
   {
    "sample_id": "sample_13#f78",
@@ -129,7 +154,7 @@
    "activity": "ADDED_TO_CART",
    "action_window_start_seconds": 34.0,
    "product": {
-    "name": null,
+    "name": "Colgate Charcoal Clean Toothpaste",
     "brand": null,
     "price": null,
     "currency": null,
@@ -139,13 +164,16 @@
     "url": null
    },
    "ui_elements": [],
-   "evidence": "Cart counter 1 → 2 items between 34.0 s and 38.5 s (each value stable on ≥3 frames).",
+   "evidence": "Cart counter 1 → 2 items. Changed between 34.0 s and 38.5 s (the bar was not readable in between). New value stable on 51 readings.  Product page open: \"Colgate Charcoal Clean Toothpaste\" (name from the element detector; unverified).",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "counter_change",
    "review": null,
-   "draft_id": "sample_13-d004"
+   "timing": "window",
+   "draft_id": "sample_13-d004",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
   },
   {
    "sample_id": "sample_13#f104",
@@ -174,47 +202,20 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "Mosquito Repellent",
-   "draft_id": "sample_13-d005"
+   "draft_id": "sample_13-d005",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_13#f133",
    "video_id": "sample_13",
    "frame_number": 133,
    "timestamp_seconds": 66.0,
-   "end_frame_number": 134,
-   "end_timestamp_seconds": 66.5,
-   "activity": "PRODUCT_VIEWED",
-   "action_window_start_seconds": null,
-   "product": {
-    "name": null,
-    "brand": null,
-    "price": null,
-    "currency": null,
-    "quantity": null,
-    "merchant": null,
-    "category": null,
-    "url": null
-   },
-   "ui_elements": [],
-   "evidence": "Product-detail page cues on 2 OCR'd frames (66.0–66.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
-   "confidence": "LOW",
-   "annotation_source": "AI_GENERATED",
-   "requires_human_review": true,
-   "rule": "pdp_cues",
-   "review": null,
-   "draft_id": "sample_13-d006"
-  },
-  {
-   "sample_id": "sample_13#f159",
-   "video_id": "sample_13",
-   "frame_number": 159,
-   "timestamp_seconds": 79.0,
    "end_frame_number": 195,
    "end_timestamp_seconds": 97.0,
    "activity": "PRODUCT_VIEWED",
    "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Odomos Attack Anti - Mosquito Rechargeable Racquet with 400mAH Battery",
     "brand": "Odomos",
     "price": null,
     "currency": null,
@@ -223,38 +224,30 @@
     "category": null,
     "url": null
    },
-   "ui_elements": [
-    {
-     "type": "PRODUCT_PRICE",
-     "text": "@j) ¥125 OFF",
-     "bbox": {
-      "x_min": 0.1031,
-      "y_min": 0.5747,
-      "x_max": 0.2964,
-      "y_max": 0.588
-     },
-     "bbox_source": "ocr_text_line"
-    }
-   ],
-   "evidence": "Product-detail page cues on 29 OCR'd frames (79.0–97.0 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
+   "ui_elements": [],
+   "evidence": "Product-detail page cues on 31 OCR'd frames (66.0–97.0 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Odomos Attack Anti - Mosquito Rechargeable Racquet with 400mAH Battery\" (AI, unverified).",
    "confidence": "LOW",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_13-d007"
+   "title_source": null,
+   "draft_id": "sample_13-d006",
+   "possible_repeat_of": null,
+   "detector_name": "Odomos Attack Anti - Mosquito Rechargeable Racquet with 400mAH Battery",
+   "name_source": "element detector box + OCR (AI)"
   },
   {
-   "sample_id": "sample_13#f245",
+   "sample_id": "sample_13#f198",
    "video_id": "sample_13",
-   "frame_number": 245,
-   "timestamp_seconds": 122.0,
+   "frame_number": 198,
+   "timestamp_seconds": 98.5,
    "end_frame_number": null,
    "end_timestamp_seconds": null,
    "activity": "ADDED_TO_CART",
-   "action_window_start_seconds": 97.5,
+   "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Odomos Attack Anti - Mosquito Rechargeable Racquet with 400mAH Battery",
     "brand": null,
     "price": null,
     "currency": null,
@@ -263,14 +256,29 @@
     "category": null,
     "url": null
    },
-   "ui_elements": [],
-   "evidence": "Cart counter 2 → 3 items between 97.5 s and 122.0 s (each value stable on ≥3 frames).",
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6418,
+      "y_min": 0.6644,
+      "x_max": 0.9149,
+      "y_max": 0.7037
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "Cart counter 2 → 3 items. The button at the item changed ADD → − 1 + at 98.5 s (exact); the counter shows the new value at 122.0 s. New value stable on 37 readings.  Product page open: \"Odomos Attack Anti - Mosquito Rechargeable Racquet with 400mAH Battery\" (name from the element detector; unverified).",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
-   "rule": "counter_change",
+   "rule": "counter_change+button",
    "review": null,
-   "draft_id": "sample_13-d008"
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_13-d007",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
   },
   {
    "sample_id": "sample_13#f274",
@@ -299,7 +307,8 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "Shaving",
-   "draft_id": "sample_13-d009"
+   "draft_id": "sample_13-d008",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_13#f323",
@@ -311,7 +320,7 @@
    "activity": "PRODUCT_VIEWED",
    "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Gillette Labs Shaving Blades for Men — Pack of 4 Cartridges",
     "brand": "Gillette",
     "price": null,
     "currency": null,
@@ -321,25 +330,29 @@
     "url": null
    },
    "ui_elements": [],
-   "evidence": "Product-detail page cues on 15 OCR'd frames (161.0–171.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase.",
+   "evidence": "Product-detail page cues on 15 OCR'd frames (161.0–171.5 s). No reliable title read. A product page being open is evidence of viewing, not of interest or purchase. Name read inside the element detector's PRODUCT_NAME box: \"Gillette Labs Shaving Blades for Men — Pack of 4 Cartridges\" (AI, unverified).",
    "confidence": "LOW",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_13-d010"
+   "title_source": null,
+   "draft_id": "sample_13-d009",
+   "possible_repeat_of": null,
+   "detector_name": "Gillette Labs Shaving Blades for Men — Pack of 4 Cartridges",
+   "name_source": "element detector box + OCR (AI)"
   },
   {
-   "sample_id": "sample_13#f347",
+   "sample_id": "sample_13#f346",
    "video_id": "sample_13",
-   "frame_number": 347,
-   "timestamp_seconds": 173.0,
+   "frame_number": 346,
+   "timestamp_seconds": 172.5,
    "end_frame_number": null,
    "end_timestamp_seconds": null,
    "activity": "ADDED_TO_CART",
-   "action_window_start_seconds": 171.5,
+   "action_window_start_seconds": null,
    "product": {
-    "name": null,
+    "name": "Gillette Labs Shaving Blades for Men — Pack of 4 Cartridges",
     "brand": null,
     "price": null,
     "currency": null,
@@ -348,14 +361,29 @@
     "category": null,
     "url": null
    },
-   "ui_elements": [],
-   "evidence": "Cart counter 3 → 5 items between 171.5 s and 173.0 s (each value stable on ≥3 frames). A change of more than 1 may be several separate actions.",
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6418,
+      "y_min": 0.434,
+      "x_max": 0.9149,
+      "y_max": 0.4734
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "Cart counter 3 → 5 items. The button at the item changed ADD → − 1 + at 172.5 s (exact); the counter shows the new value at 173.0 s. New value stable on 86 readings. A change of more than 1 may be several separate actions. Product page open: \"Gillette Labs Shaving Blades for Men — Pack of 4 Cartridges\" (name from the element detector; unverified).",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
-   "rule": "counter_change",
+   "rule": "counter_change+button",
    "review": null,
-   "draft_id": "sample_13-d011"
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_13-d010",
+   "possible_repeat_of": null,
+   "name_source": "element detector box + OCR (AI)"
   },
   {
    "sample_id": "sample_13#f498",
@@ -384,17 +412,18 @@
    "rule": "showing_results_for",
    "review": null,
    "search_query": "Gym Bags",
-   "draft_id": "sample_13-d012"
+   "draft_id": "sample_13-d011",
+   "possible_repeat_of": null
   },
   {
-   "sample_id": "sample_13#f560",
+   "sample_id": "sample_13#f557",
    "video_id": "sample_13",
-   "frame_number": 560,
-   "timestamp_seconds": 279.5,
+   "frame_number": 557,
+   "timestamp_seconds": 278.0,
    "end_frame_number": null,
    "end_timestamp_seconds": null,
    "activity": "ADDED_TO_CART",
-   "action_window_start_seconds": 277.5,
+   "action_window_start_seconds": null,
    "product": {
     "name": null,
     "brand": null,
@@ -405,14 +434,28 @@
     "category": null,
     "url": null
    },
-   "ui_elements": [],
-   "evidence": "Cart counter 5 → 6 items between 277.5 s and 279.5 s (each value stable on ≥3 frames).",
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6418,
+      "y_min": 0.6562,
+      "x_max": 0.9149,
+      "y_max": 0.6956
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "Cart counter 5 → 6 items. The button at the item changed ADD → − 1 + at 278.0 s (exact); the counter shows the new value at 279.5 s. New value stable on 16 readings. ",
    "confidence": "MEDIUM",
    "annotation_source": "AI_GENERATED",
    "requires_human_review": true,
-   "rule": "counter_change",
+   "rule": "counter_change+button",
    "review": null,
-   "draft_id": "sample_13-d013"
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_13-d012",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_13#f562",
@@ -452,7 +495,51 @@
    "requires_human_review": true,
    "rule": "pdp_cues",
    "review": null,
-   "draft_id": "sample_13-d014"
+   "title_source": null,
+   "draft_id": "sample_13-d013",
+   "possible_repeat_of": null
+  },
+  {
+   "sample_id": "sample_13#f587",
+   "video_id": "sample_13",
+   "frame_number": 587,
+   "timestamp_seconds": 293.0,
+   "end_frame_number": null,
+   "end_timestamp_seconds": null,
+   "activity": "ADDED_TO_CART",
+   "action_window_start_seconds": null,
+   "product": {
+    "name": null,
+    "brand": null,
+    "price": null,
+    "currency": null,
+    "quantity": 1,
+    "merchant": null,
+    "category": null,
+    "url": null
+   },
+   "ui_elements": [
+    {
+     "type": "ADD_TO_CART_BUTTON",
+     "text": "ADD → − 1 +",
+     "bbox": {
+      "x_min": 0.6418,
+      "y_min": 0.7164,
+      "x_max": 0.9149,
+      "y_max": 0.7558
+     },
+     "bbox_source": "pixel_button_detector"
+    }
+   ],
+   "evidence": "The button changed ADD → − 1 + (the item went into the cart) at 293.0 s, in place, between frames ≤1 s apart (exact). No cart-counter change was readable around it.",
+   "confidence": "MEDIUM",
+   "annotation_source": "AI_GENERATED",
+   "requires_human_review": true,
+   "rule": "button_change",
+   "review": null,
+   "timing": "exact (±0.5 s)",
+   "draft_id": "sample_13-d014",
+   "possible_repeat_of": null
   },
   {
    "sample_id": "sample_13#f620",
@@ -480,7 +567,12 @@
    "requires_human_review": true,
    "rule": "checkout_step",
    "review": null,
-   "draft_id": "sample_13-d015"
+   "draft_id": "sample_13-d015",
+   "possible_repeat_of": null
   }
- ]
+ ],
+ "detector_names": {
+  "model": "element-detection/element-detector-v1",
+  "note": "element detector box + OCR (AI)"
+ }
 }
