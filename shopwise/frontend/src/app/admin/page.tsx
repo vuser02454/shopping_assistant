@@ -1,6 +1,7 @@
 "use client";
 
 import { CrossHeading, Split, SplitCell } from "@/components/Split";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { LabelledBars, TrendLine } from "@/components/charts";
 import { Empty } from "@/components/ui";
@@ -116,6 +117,7 @@ export default function AdminPage() {
             Include simulated shoppers ({data.customers.simulated})
           </label>
           <button className="btn btn-ghost !py-2" onClick={load}>Reload</button>
+          <Link href="/admin/labels" className="btn btn-ghost !py-2">Label recordings</Link>
         </div>
       </SplitCell>
     </Split>

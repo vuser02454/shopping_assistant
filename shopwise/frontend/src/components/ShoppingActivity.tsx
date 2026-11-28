@@ -7,6 +7,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
+import TrainingConsent from "@/components/TrainingConsent";
 import Link from "next/link";
 import { PendingCard, type Detection as ScreenDetection } from "@/components/screen/ScreenDashboard";
 import { useShop } from "@/components/ShopProvider";
@@ -67,7 +68,7 @@ export default function ShoppingActivity() {
           <p className="text-xs font-semibold uppercase tracking-[0.22em]">Shopping activity</p>
           <h2 className="display mt-3 text-[clamp(2.9rem,6.4vw,7.25rem)] leading-[0.95]">What you shopped, <em>wherever you shopped.</em></h2>
           <p className="mt-6 max-w-[52rem] pb-10 text-base leading-relaxed text-ink-2 sm:text-lg lg:pb-0">
-            Record your screen while you shop on other sites. Text is read on your device, and only the product name, price, site and
+            Record your screen while you shop on other sites. Text is read on your device, and unless you choose to help improve detection below, only the product name, price, site and
             action are saved here.
           </p>
         </CrossHeading>
@@ -149,6 +150,7 @@ export default function ShoppingActivity() {
           );
         })}
       </div>
+      <TrainingConsent />
       </div>
     </section>
   );

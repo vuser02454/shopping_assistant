@@ -75,6 +75,20 @@ order reference) return the existing record with `duplicate: true`.
 
 All are scoped to the requesting customer; another customer's ids return 404.
 
+### Opt-in training samples (screen recording)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/screen/ml-consent` | `{level: off\|text\|text_and_screenshot, updated_at, levels}` (default `off`) |
+| PUT | `/screen/ml-consent` | `{level}`. `off` deletes every sample (`deleted_samples` in the response); `text` deletes stored screenshots |
+| POST | `/screen/ml-samples` | `{detection_id, detector, lines: [{text, top, left, width, height, confidence}], screenshot_jpeg_b64?}` → 201. 403 without consent, for `viewed`, for sensitive screens, or a screenshot at the `text` level; 404 for another customer's detection; repeat → `duplicate: true` |
+| GET | `/screen/ml-samples?limit=` | Own samples (no text or images in the list): prediction, label status, verified activity, `has_screenshot` |
+| DELETE | `/screen/ml-samples` · `/screen/ml-samples/{id}` | Delete all / one |
+
+Resolving the detection (`/screen-detections/{id}/resolve`) labels its sample: `confirm_purchase` / `added_to_cart` →
+`verified` (`user_confirmed`, or `user_corrected` when the action changed), `not_purchased` → `rejected`, `ignore` →
+stays `unverified`. Deleting the detection deletes the sample.
+
 ## Chat (Ask ShopWise)
 
 | Method | Path | Body | Returns |
@@ -109,3 +123,10 @@ purchase timeline with repeat counts, recently viewed, searches, wishlist and ca
 | GET | `/experiment` | The experiment, its metrics, and Flagsmith's results and exposures (cached for 30 s), plus a winner computed by the fixed rule |
 | GET | `/admin/overview?include_simulated=true` | Customer, recommendation and budget analytics |
 | POST | `/admin/experiment/refresh` | Asks Flagsmith to recompute results and exposures (Flagsmith throttles this) |
+| GET | `/admin/ml-samples/stats` | Counts of opt-in training samples by predicted activity and label status (no text, no images) |
+| GET | `/admin/labels` | Recordings with frame counts, label counts, split and review state; progress per split and activity |
+| GET | `/admin/labels/videos/{video_id}` | Frames (number, timestamp, screen change) and the recording's labels |
+| GET | `/admin/labels/videos/{video_id}/frames/{n}` | Frame image (JPEG), addressed by number only |
+| POST | `/admin/labels/videos/{video_id}/events` | Add or edit (`id`) a label: `{frame_id, activity, product_name?, brand?, price?, currency?, quantity?, merchant?, notes?, verification_status}`; header `X-Annotator` |
+| DELETE | `/admin/labels/videos/{video_id}/events/{id}` | Delete a label |
+| POST | `/admin/labels/videos/{video_id}/reviewed` | `{reviewed: bool}`: the whole recording was watched; unlabelled time counts as no action |

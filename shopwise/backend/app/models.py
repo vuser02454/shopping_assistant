@@ -24,6 +24,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -89,9 +90,13 @@ class Customer(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)  # seeded demo account
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, index=True)  # traffic simulator
     personalization_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Opt-in: share shopping moments from screen recording as training samples (off | text | text_and_screenshot).
+    ml_consent: Mapped[str] = mapped_column(String(24), default="off", server_default="off")
+    ml_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     __table_args__ = (
         CheckConstraint("kind IN ('registered','anonymous')"),
+        CheckConstraint("ml_consent IN ('off','text','text_and_screenshot')", name="ck_customers_ml_consent"),
     )
 
 
@@ -312,7 +317,8 @@ class ExperimentEvent(Base):
 
 class ScreenDetection(Base):
     """Shopping activity spotted on the customer's screen (the screen-recording activity log).
-    Only extracted text is stored; screenshots never leave the device.
+    Only extracted text is stored here. Screenshots never leave the device unless the customer opts in to
+    sharing shopping moments for training (ScreenMlSample, consent level text_and_screenshot).
 
     status: recorded (non-money event), pending_confirmation (a purchase/payment that needs the customer's OK),
     confirmed, rejected (the customer said it didn't happen)."""
@@ -351,6 +357,44 @@ class ScreenDetection(Base):
         CheckConstraint("source IN ('user','desktop_ocr','browser_ocr')", name="ck_screen_detections_source"),
         Index("ix_screen_detections_customer_created", "customer_id", "created_at"),
         Index("ix_screen_detections_customer_action", "customer_id", "action"),
+    )
+
+
+class ScreenMlSample(Base):
+    """One shopping moment captured for future model training (opt-in, see app/engines/ml_samples.py).
+
+    Written only after the recorder saved a shopping action, linked to that detection (deleted with it).
+    label_status: unverified (nobody checked the prediction) | verified (the customer confirmed or corrected it)
+    | rejected (the customer said it was wrong). Only verified rows are ground truth."""
+
+    __tablename__ = "screen_ml_samples"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), index=True)
+    detection_id: Mapped[int] = mapped_column(ForeignKey("screen_detections.id", ondelete="CASCADE"), unique=True)
+    detector: Mapped[str] = mapped_column(String(64))  # model id, e.g. screen-activity/rules-ocr-v1
+    predicted_action: Mapped[str] = mapped_column(String(24))
+    predicted_activity: Mapped[str] = mapped_column(String(24))
+    detection_confidence: Mapped[float | None] = mapped_column(Float)
+    extraction_confidence: Mapped[float | None] = mapped_column(Float)
+    predicted: Mapped[dict] = mapped_column(JSON, default=dict)  # name, price, currency, quantity, site as read
+    ocr_lines: Mapped[list] = mapped_column(JSON, default=list)  # redacted text + layout
+    screenshot_jpeg: Mapped[bytes | None] = mapped_column(LargeBinary)
+    screenshot_width: Mapped[int | None] = mapped_column(Integer)
+    screenshot_height: Mapped[int | None] = mapped_column(Integer)
+    consent_level: Mapped[str] = mapped_column(String(24))
+    label_status: Mapped[str] = mapped_column(String(16), default="unverified", server_default="unverified")
+    verified_activity: Mapped[str | None] = mapped_column(String(24))
+    is_correct: Mapped[bool | None] = mapped_column(Boolean)
+    verification_source: Mapped[str | None] = mapped_column(String(24))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    __table_args__ = (
+        CheckConstraint("label_status IN ('unverified','verified','rejected')", name="ck_screen_ml_samples_label"),
+        CheckConstraint("consent_level IN ('text','text_and_screenshot')", name="ck_screen_ml_samples_consent"),
+        CheckConstraint("screenshot_jpeg IS NULL OR consent_level = 'text_and_screenshot'", name="ck_screen_ml_samples_shot"),
+        CheckConstraint("predicted_action IN ('added_to_cart','removed_from_cart','wishlisted','checkout_started',"
+                        "'bought','subscription','payment')", name="ck_screen_ml_samples_action"),
+        Index("ix_screen_ml_samples_label", "label_status", "predicted_activity"),
     )
 
 

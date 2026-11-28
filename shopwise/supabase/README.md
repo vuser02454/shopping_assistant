@@ -6,6 +6,10 @@ Supabase Auth as the only place credentials, sessions and verification live.
 `migrations/20261128130000_screen_activity.sql` (run after it) protects the screen-activity ledger and recurring payments
 with the same RLS and logs a screen purchase to the account history once it is confirmed.
 
+`migrations/20261128140000_screen_ml_samples.sql` (run after both, with Alembic at `c4e8a1d2f6b9`) protects the opt-in
+training samples from screen recording: customers can read only their own samples and cannot write samples, labels or
+their training consent (`customers.ml_consent`); all of that goes through the backend.
+
 ## What the migration creates
 
 | Object | Purpose |
@@ -42,8 +46,8 @@ supabase/tests/run.sh
 
 Creates a throwaway database on the ShopWise Postgres, adds a small stand-in for Supabase's `auth` schema and roles
 (`tests/auth_stub.sql`, including Supabase's default table grants), builds the ShopWise schema with Alembic + seed,
-applies both migrations twice (idempotency) and runs `tests/rls_test.sql`: 45 checks covering sign-up, verification,
-login, password events, history, RLS between two customers, anonymous access and account deletion.
+applies the migrations twice (idempotency) and runs `tests/rls_test.sql`: 51 checks covering sign-up, verification,
+login, password events, history, RLS between two customers, training samples and consent, anonymous access and account deletion.
 
 These tests prove the SQL. They don't replace a run against a real Supabase project (real emails, real Auth).
 

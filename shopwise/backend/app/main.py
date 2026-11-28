@@ -54,6 +54,8 @@ def create_app(settings: Settings | None = None, experiment: Experimentation | N
     app.add_middleware(CORSMiddleware, allow_origins=state.settings.cors_origins.split(","),
                        allow_methods=["*"], allow_headers=["*"])
     register(app)
+    from app.labelling import build_router
+    app.include_router(build_router(require_admin))
     return app
 
 
@@ -116,6 +118,17 @@ class ScreenDetectionIn(BaseModel):
     detection_confidence: float | None = Field(None, ge=0, le=1)
     extraction_confidence: float | None = Field(None, ge=0, le=1)
     source: Literal["user", "desktop_ocr", "browser_ocr"] | None = None
+
+
+class MlConsentIn(BaseModel):
+    level: Literal["off", "text", "text_and_screenshot"]
+
+
+class MlSampleIn(BaseModel):
+    detection_id: int = Field(ge=1)
+    detector: str = Field("screen-activity/rules-ocr-v1", max_length=64)
+    lines: list[dict] = Field(default_factory=list, max_length=400)
+    screenshot_jpeg_b64: str | None = Field(None, max_length=560_000)
 
 
 class ScreenResolveIn(BaseModel):
@@ -346,6 +359,52 @@ def register(app: FastAPI) -> None:
         if out is None:
             raise HTTPException(404, "Unknown detection")
         return out
+
+    # opt-in training samples from screen recording (see app/engines/ml_samples.py)
+    @app.get("/screen/ml-consent")
+    def get_ml_consent(customer: Me):
+        return services.ml_consent(customer)
+
+    @app.put("/screen/ml-consent")
+    def put_ml_consent(body: MlConsentIn, db: DB, customer: Me):
+        return services.set_ml_consent(db, customer, body.level)
+
+    @app.post("/screen/ml-samples", status_code=201)
+    def post_ml_sample(body: MlSampleIn, db: DB, customer: Me):
+        import base64
+        import binascii
+
+        from app.engines.ml_samples import SampleRefused
+        try:
+            shot = base64.b64decode(body.screenshot_jpeg_b64, validate=True) if body.screenshot_jpeg_b64 else None
+        except (binascii.Error, ValueError):
+            raise HTTPException(422, "screenshot_jpeg_b64 is not valid base64")
+        try:
+            return services.record_ml_sample(db, customer, detection_id=body.detection_id, detector=body.detector,
+                                             lines=body.lines, screenshot=shot)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc))
+        except SampleRefused as exc:
+            raise HTTPException(403, str(exc))
+
+    @app.get("/screen/ml-samples")
+    def get_ml_samples(db: DB, customer: Me, limit: int = Query(50, ge=1, le=200)):
+        return services.list_ml_samples(db, customer, limit)
+
+    @app.delete("/screen/ml-samples")
+    def delete_all_ml_samples(db: DB, customer: Me):
+        return {"deleted": services.delete_ml_samples(db, customer)}
+
+    @app.delete("/screen/ml-samples/{sample_id}")
+    def delete_ml_sample(sample_id: int, db: DB, customer: Me):
+        n = services.delete_ml_samples(db, customer, sample_id)
+        if not n:
+            raise HTTPException(404, "Unknown sample")
+        return {"deleted": n}
+
+    @app.get("/admin/ml-samples/stats", dependencies=[Depends(require_admin)])
+    def admin_ml_samples(db: DB):
+        return services.admin_ml_sample_stats(db)
 
     @app.patch("/screen-detections/{detection_id}")
     def correct_screen_detection(detection_id: int, body: ScreenCorrectionIn, db: DB, customer: Me):

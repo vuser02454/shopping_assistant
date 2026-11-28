@@ -6,13 +6,15 @@
 // every few seconds the main process captures the primary screen (minus the panel itself), reads it with
 // on-device OCR, and runs detect(). When "buy" / "add to cart" text appears the panel activates and shows
 // the JSON record; the customer confirms Added to cart or Bought and it is sent to the ShopWise API.
-// Screenshots never leave the computer. Nothing is sent without the customer's confirmation.
+// Screenshots never leave the computer unless the customer opts in to "Help improve detection" (My ShopWise), and then
+// only for saved shopping actions (mlsample.cjs). Nothing is sent without the customer's confirmation or that opt-in.
 
 const { app, BrowserWindow, desktopCapturer, ipcMain, Notification, screen, shell, systemPreferences } = require("electron");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { detect, toApiBody } = require("./detect.cjs");
+const { shouldSample, sampleBody } = require("./mlsample.cjs");
 const { fillFromViewed } = require("./flow.cjs");
 const ocr = require("./ocr.cjs");
 
@@ -71,6 +73,8 @@ let overviewTicker = null;
 let busy = false;
 let lastSig = null;
 let lastViewed = null; // { product, site, at }: the product page on screen most recently
+let lastCapture = null; // { lines, image, at }: the screen behind the current detection (memory only, for opt-in samples)
+let mlConsent = "off"; // the customer's choice in My ShopWise (off | text | text_and_screenshot)
 const snoozed = new Map();
 
 function permission() {
@@ -263,6 +267,7 @@ async function handle(found) {
   if (found.action === "sensitive") {
     // Card, OTP, password or banking screen: nothing from it is kept, not even as context for the next screen.
     lastViewed = null;
+    lastCapture = null;
     setStatus("Payment or sign-in screen: not read, nothing saved");
     return;
   }
@@ -295,6 +300,7 @@ async function autoSave(record, { quiet = false } = {}) {
     // otherwise it is kept as pending and the customer is asked.
     const body = toApiBody(record, { confirmation: "auto" });
     const result = await apiFetch("/screen-detections", { method: "POST", body: JSON.stringify(body) });
+    sendSample(record.action, result);
     snoozed.set(key, Date.now() + (record.action === "viewed" ? VIEW_MEMORY_MS : SAVED_SNOOZE_MS));
     remember(record);
     refreshOverview();
@@ -362,6 +368,7 @@ async function scan() {
     setStatus("Reading screen…");
     const lines = await ocr.readLines(image.toPNG());
     const record = detect(lines);
+    lastCapture = record && record.action !== "sensitive" ? { lines, image, at: Date.now() } : null;
     if (record) await handle(record);
     else setStatus("Watching: no buy or add-to-cart on screen");
   } catch (e) {
@@ -391,6 +398,7 @@ async function startWatching() {
 }
 function stopWatching() {
   state.running = false;
+  lastCapture = null;
   clearInterval(ticker);
   clearInterval(overviewTicker);
   ticker = null;
@@ -428,6 +436,7 @@ ipcMain.handle("detection:dismiss", () => {
 ipcMain.handle("detection:confirm", async (_e, record) => {
   const body = toApiBody(record); // throws with a readable message if incomplete
   const result = await apiFetch("/screen-detections", { method: "POST", body: JSON.stringify(body) });
+  sendSample(record.action, result);
   snoozed.set(snoozeKey(state.detection ?? record), Date.now() + SNOOZE_MS);
   remember(record);
   state.detection = null;
@@ -463,7 +472,30 @@ ipcMain.handle("detections:list", (_e, action) => {
 });
 
 // Confirmation cards, monthly summary and recurring payments (screen activity).
+// Opt-in training sample for a saved shopping action (see mlsample.cjs). Fire-and-forget: never blocks or breaks saving.
+function sendSample(action, result) {
+  const capture = lastCapture;
+  if (!shouldSample({ action, consent: mlConsent, result, capture })) return;
+  lastCapture = null; // one sample per capture
+  let jpegB64 = null;
+  if (mlConsent === "text_and_screenshot") {
+    let img = capture.image;
+    if (img.getSize().width > 960) img = img.resize({ width: 960, quality: "good" });
+    for (const q of [70, 55, 40]) {
+      const buf = img.toJPEG(q);
+      if (buf.length <= 380_000) { jpegB64 = buf.toString("base64"); break; }
+    }
+  }
+  apiFetch("/screen/ml-samples", { method: "POST", body: JSON.stringify(sampleBody({ detectionId: result.id, lines: capture.lines, jpegB64, consent: mlConsent })) })
+    .catch(() => { /* refused (consent changed, sensitive) or backend down: nothing is retried or kept */ });
+}
+
+async function refreshConsent() {
+  try { mlConsent = (await apiFetch("/screen/ml-consent")).level ?? "off"; } catch { mlConsent = "off"; }
+}
+
 async function refreshOverview() {
+  refreshConsent();
   try {
     state.overview = await apiFetch("/screen/overview");
     if (state.pending && !state.overview.pending_confirmations.some((p) => p.id === state.pending.id)) state.pending = null;

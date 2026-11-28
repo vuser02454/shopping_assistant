@@ -78,6 +78,15 @@ update screen_transactions set status = 'confirmed' where customer_id = 'cust_a'
 select pg_temp.check(exists (select 1 from account_activity where user_id = :'A' and activity_type = 'purchase_confirmed'
                              and description like 'Confirmed purchase: Aurora Headphones%'),
                      'confirming a screen purchase adds it to the account history');
+-- opt-in training samples: one for A, one for B (written by the backend)
+insert into screen_detections (customer_id, action, status, detected_name, quantity, source, keywords, match_score, created_at)
+values ('cust_a', 'added_to_cart', 'recorded', 'Aurora Headphones', 1, 'desktop_ocr', '[]', 0, now()),
+       ('cust_b', 'bought', 'pending_confirmation', 'Smart Watch', 1, 'desktop_ocr', '[]', 0, now());
+insert into screen_ml_samples (customer_id, detection_id, detector, predicted_action, predicted_activity, predicted, ocr_lines,
+                               consent_level, label_status, created_at)
+select customer_id, id, 'screen-activity/rules-ocr-v1', action,
+       case action when 'bought' then 'PURCHASE_CONFIRMED' else 'ADDED_TO_CART' end, '{}', '[]', 'text', 'unverified', now()
+from screen_detections where customer_id in ('cust_a', 'cust_b');
 
 -- ---------------------------------------------------------------- RLS as customer A
 set role authenticated;
@@ -157,6 +166,18 @@ do $$ begin
   raise exception 'FAIL: customer wrote a confirmed purchase directly';
 exception when insufficient_privilege then raise notice 'PASS: customers cannot forge confirmed purchases';
 end $$;
+select pg_temp.check((select count(*) = 1 and bool_and(customer_id = 'cust_a') from screen_ml_samples),
+                     'A sees only their own training samples');
+do $$ begin
+  update screen_ml_samples set label_status = 'verified', verified_activity = 'PURCHASE_CONFIRMED', is_correct = true;
+  raise exception 'FAIL: customer labelled a sample directly';
+exception when insufficient_privilege then raise notice 'PASS: sample labels are written only by the backend';
+end $$;
+do $$ begin
+  update customers set ml_consent = 'text_and_screenshot' where id = 'cust_a';
+  raise exception 'FAIL: customer changed training consent directly';
+exception when insufficient_privilege then raise notice 'PASS: training consent changes go through the backend';
+end $$;
 do $$ begin
   update screen_transactions set status = 'refunded';
   raise exception 'FAIL: customer changed a payment status directly';
@@ -185,6 +206,11 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'PASS: anonymous visitors cannot read profiles';
 end $$;
 do $$ begin
+  perform * from screen_ml_samples;
+  raise exception 'FAIL: anon read training samples';
+exception when insufficient_privilege then raise notice 'PASS: anonymous visitors cannot read training samples';
+end $$;
+do $$ begin
   if (select count(*) from cart_items) <> 0 then raise exception 'FAIL: anon read carts'; end if;
   raise notice 'PASS: anonymous visitors see no carts';
 exception when insufficient_privilege then raise notice 'PASS: anonymous visitors see no carts';
@@ -199,6 +225,9 @@ select pg_temp.check(not exists (select 1 from profiles where id = :'A')
                      and not exists (select 1 from cart_items where customer_id = 'cust_a')
                      and not exists (select 1 from account_activity where user_id = :'A'),
                      'deleting the Supabase user removes profile, history and shopping data');
+select pg_temp.check(not exists (select 1 from screen_ml_samples where customer_id = 'cust_a')
+                     and exists (select 1 from screen_ml_samples where customer_id = 'cust_b'),
+                     'deleting the user removes their training samples (only theirs)');
 select pg_temp.check(exists (select 1 from customers where id = 'cust_guest') and exists (select 1 from profiles where id = :'B'),
                      'other customers are untouched');
 \echo 'ALL CHECKS PASSED'

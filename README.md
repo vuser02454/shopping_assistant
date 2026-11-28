@@ -7,6 +7,11 @@ and admin analytics, plus a desktop app (macOS and Windows) that opens the websi
 from your screen, on your device, only when you start it. An **Ask ShopWise** chat on every page answers questions
 from your own shopping data.
 
+It also has a **screen-activity ML pipeline** (`shopwise/backend/ml/`): four datasets inspected and split without
+leakage, an event model trained and evaluated (a shopping-element detector is in training), a labelling tool in the app
+(**Admin → Label recordings**), and an opt-in way for customers to share shopping moments from screen recording as
+future training data. See [shopwise/docs/ML.md](shopwise/docs/ML.md).
+
 **Full documentation, set-up and troubleshooting: [shopwise/README.md](shopwise/README.md).**
 
 ## What's in this repository
@@ -16,6 +21,8 @@ from your own shopping data.
 | [`shopwise/`](shopwise/) | The application: `frontend/` (Next.js 16), `backend/` (FastAPI + PostgreSQL), `desktop/` (Electron), `docs/`, `Makefile` |
 | `flagsmith/` | Self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith) as a git submodule (pinned version), used for the A/B experiment |
 | `kling_20261128_VIDEO_SHOPWISE_A_1601_0.mp4` | Source video for the landing film, with its soundtrack (re-encoded into `shopwise/frontend/public/media/`) |
+| `shopwise/backend/ml/` | Screen-activity ML pipeline: dataset tools, labelling, training, evaluation, model registry ([docs/ML.md](shopwise/docs/ML.md)) |
+| `shopwise/datasets/` | Dataset manifests, licences and reports (the raw data is downloaded or linked, never committed) |
 | `shopping_trends.csv` | Kaggle "Customer Purchase Behavior" dataset (3,900 rows), kept for the planned ML work |
 | `archive/` | Archived earlier project (ShipSafe AI); parts of its Flagsmith client are reused |
 
@@ -33,7 +40,15 @@ make frontend     # web → http://localhost:3000
 cd desktop && npm start                                    # optional: the desktop app
 ```
 
-Pages: `/` landing film · `/shop` · `/me` (dashboard and Shopping activity) · `/admin`.
+Pages: `/` landing film · `/shop` · `/me` (dashboard and Shopping activity) · `/dashboard` (screen activity) ·
+`/admin` · `/admin/labels` (label screen recordings).
+
+ML pipeline (optional, separate virtualenv, see [shopwise/docs/ML.md](shopwise/docs/ML.md)):
+
+```bash
+cd shopwise/backend && python3 -m venv .venv-ml && .venv-ml/bin/pip install -r requirements-ml.txt
+.venv-ml/bin/python -m ml.dataset.fetch_sources all     # Quick Commerce + Synerise downloads, Klarna linked from ~/Downloads
+```
 
 ## Design
 

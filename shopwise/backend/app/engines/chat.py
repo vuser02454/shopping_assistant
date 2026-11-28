@@ -192,7 +192,8 @@ def compose(intent: str, data: dict, query: str | None = None) -> dict:
         reply["actions"] = [{"label": "Open Shopping activity", "href": "/me#activity"}]
 
     elif intent == "privacy":
-        reply["text"] = ("Screen text is read on your device and screenshots are never uploaded. I only save products you confirm, "
+        reply["text"] = ("Screen text is read on your device, and screenshots are never uploaded unless you turn on Help improve detection. "
+                         "I only save products you confirm, "
                          "every save can be undone, and you can switch personalisation off or clear your activity in My ShopWise.")
         reply["actions"] = [{"label": "Privacy controls", "href": "/me"}]
 

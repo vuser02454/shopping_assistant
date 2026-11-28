@@ -18,7 +18,20 @@ ShopWise AI is an e-commerce demo that:
    own data: what to buy, current interests, what they buy regularly, next month's budget, the cart, what was recorded
    from the screen, privacy, and product search, with product cards that can be added to the cart. It works without any
    AI key (template answers); with `GEMINI_API_KEY` set, Gemini rewords the answer but a rewrite that changes any number is
-   rejected.
+   rejected,
+7. has a **screen-activity ML pipeline** ([docs/ML.md](docs/ML.md)): four datasets (Quick Commerce screen recordings,
+   Synerise RecSys 2025 events, Klarna product pages as WTL boxes and screenshots) inspected, de-duplicated and split
+   without leakage; a next-event model trained and evaluated on held-out data (a shopping-element detector is in training); a model
+   registry with promotion rules and rollback,
+8. has a **labelling tool in the app**: **Admin → Label recordings** (`/admin/labels`, admin token). Step through the
+   recordings' frames, mark where each shopping action happens (added to cart, removed, wishlisted, checkout, purchase,
+   payment, subscription…) with the product, price and quantity seen on screen, and mark a recording fully reviewed.
+   These human labels are the only ground truth for the activity model,
+9. lets customers **share shopping moments for training (opt-in)**: in My ShopWise → Shopping activity → *Help improve
+   detection* (Off by default · Text only · Text and a small screenshot). When the desktop assistant saves an add to
+   cart, removal, wishlist, checkout, purchase, payment or subscription, it sends that moment to the database
+   (`screen_ml_samples`) for future training. Views and payment / OTP / sign-in screens are never sent. The customer's
+   confirmation or correction of the detection becomes the sample's label. Turning it off deletes everything shared.
 
 The landing page (`/`) is **the ShopWise film**: your product video playing full-screen on a loop with its own
 soundtrack, one headline per loop ("Every product you look at, *wherever you shop.*" → "Spotted on your screen, *saved
@@ -94,21 +107,30 @@ shopwise/
 │   │   └── models.py       SQLAlchemy schema
 │   ├── alembic/            migrations
 │   ├── scripts/            seed.py · bootstrap_flagsmith.py · simulate_traffic.py
-│   └── tests/              engine, API and live Flagsmith tests
+│   ├── tests/              engine, API and live Flagsmith tests
+│   ├── ml/                 screen-activity ML pipeline (own venv: requirements-ml.txt → .venv-ml), see docs/ML.md
+│   │   ├── dataset/        fetch, inspect, parse WTL boxes, extract frames, de-duplicate, label taxonomy, splits
+│   │   ├── annotation/     label store + schema (shared by /admin/labels and the standalone label_tool)
+│   │   ├── training/ · evaluation/ · registry.py · models/registry.json
+│   │   └── tests/          metrics, dataset pipeline, registry
+│   └── app/labelling.py    Admin → Label recordings API (/admin/labels/*)
 ├── frontend/src/
-│   ├── app/                / (landing film) · /shop · /me (dashboard) · /admin · globals.css (tokens, .app-theme)
+│   ├── app/                / (landing film) · /shop · /me (dashboard) · /dashboard · /admin · /admin/labels · globals.css
 │   ├── components/         LandingVideo.tsx (landing film + headlines + sound) · Reveal.tsx (fade-in on scroll)
 │   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
+│   │                       TrainingConsent.tsx (opt-in: share shopping moments for training)
 │   │                       Split.tsx (split backgrounds + crossing headlines) · ChatPanel.tsx (Ask ShopWise)
 │   │                       AppTheme.tsx · Header.tsx
 │   │                       OldExperience.tsx · NewExperience.tsx
 │   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
 ├── frontend/public/media/  landing.mp4 (desktop) · landing-sm.mp4 (phones), both with sound · hero-app-poster.jpg · hero-app-final.jpg
 ├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
-│   └── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · ui/
-├── supabase/               accounts + privacy migration (profiles, history, RLS) and its tests; see supabase/README.md
+│   ├── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · mlsample.cjs · ui/
+│   └── scripts/            eval-extraction.cjs (offline: existing detector vs ML boxes on the same OCR)
+├── supabase/               accounts + privacy, screen activity and training-sample migrations (RLS) and tests; see supabase/README.md
+├── datasets/               ML data: manifests, licences, reports (raw videos/frames/parquet git-ignored; Klarna symlinked)
 ├── docker/                 PostgreSQL for ShopWise (:5434)
-└── docs/                   ARCHITECTURE.md · API.md · DEMO.md · FLAGSMITH.md
+└── docs/                   ARCHITECTURE.md · API.md · DEMO.md · FLAGSMITH.md · ML.md
 ```
 
 ## Set-up
@@ -245,10 +267,11 @@ Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers fo
 ## Tests
 
 ```bash
-make test                  # 93 backend tests (engines + API on a Postgres test DB) + 7 frontend screen-text tests + TypeScript + ESLint
+make test                  # 118 backend tests (engines + API on a Postgres test DB) + 8 frontend screen-text tests + TypeScript + ESLint
 make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
-cd desktop && npm test     # 25 desktop tests: detection rules, sensitive-screen guard, purchase flow, real OCR (not part of make test)
-supabase/tests/run.sh      # 45 SQL checks: Supabase migrations, RLS between customers, history triggers
+cd desktop && npm test     # 27 desktop tests: detection rules, sensitive-screen guard, purchase flow, training samples, real OCR
+supabase/tests/run.sh      # 51 SQL checks: Supabase migrations, RLS between customers, history triggers, training samples
+cd backend && .venv-ml/bin/python -m pytest -q ml/tests   # 16 ML pipeline tests (metrics, dataset tools, registry)
 ```
 
 ## Accuracy and honesty rules (enforced in code)
@@ -274,6 +297,17 @@ supabase/tests/run.sh      # 45 SQL checks: Supabase migrations, RLS between cus
 - Desktop app: the website window can only switch the assistant on or off and read its status line; it never receives screen
   text or images. Each call is checked to come from the ShopWise site, and other sites open in the normal browser.
 - Customers can switch personalisation off (no behaviour tracked, not enrolled in the experiment) and delete their activity history.
+- Training samples (`app/engines/ml_samples.py`, enforced by the server whatever the client sends): only with the
+  customer's opt-in; only for saved shopping actions, never views; never for sensitive screens; emails, phone numbers and
+  7+ digit runs are redacted; screenshots only at the "text and screenshot" level, as a JPEG of at most 1600 px and
+  400 KB. A sample is *unverified* until the customer confirms or corrects the detection; unverified predictions are
+  never used as labels. Lowering consent deletes the screenshots; turning it off deletes every sample; deleting a
+  detection deletes its sample. In Supabase, customers can read only their own samples and cannot write labels or consent.
+- Labels for the recordings dataset are written only by a person in **Admin → Label recordings** (validated: known
+  activity, frame in range, non-negative price, whole-number quantity); nothing there is ever written by a model.
+- Models trained on Klarna (CC BY-NC-SA) or Synerise (CC BY-NC) data are registered as non-commercial and the registry
+  refuses to promote them to production. No model is promoted automatically; the existing rules detector stays the
+  fallback, with rollback.
 
 ## Known limitations
 
@@ -286,8 +320,10 @@ supabase/tests/run.sh      # 45 SQL checks: Supabase migrations, RLS between cus
 - The desktop app shows the website from a locally running frontend (:3000); it does not bundle the website.
 - The desktop assistant reads the primary display only (no single-window choice yet). It saves shopping activity
   automatically by default (each with Undo); purchases still wait for confirmation unless an order number is read.
-- Screen activity is classified with keyword rules on OCR text; the screen-recording dataset has no labels yet, so no
-  trained model is used (see the ML pipeline once it is added).
+- Screen activity is still classified with keyword rules on OCR text in the app. The activity model, the comparison with
+  the existing detector and the Flagsmith A/B test wait for human labels on the recordings (Admin → Label recordings);
+  the event model is trained and the element detector is in training; neither is used in the recorder yet. See [docs/ML.md](docs/ML.md).
+- Training samples are sent only by the desktop app (the browser recorder doesn't send them).
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
 - The landing film is 1.2 MB on desktop and 0.6 MB on phones; on slow connections the opening frame
   (`hero-app-poster.jpg`) shows until it is ready. Its soundtrack is the 5-second one generated with the clip, looping.

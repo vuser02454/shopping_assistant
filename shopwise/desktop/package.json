@@ -44,7 +44,7 @@
       "category": "public.app-category.shopping",
       "hardenedRuntime": false,
       "extendInfo": {
-        "NSScreenCaptureUsageDescription": "ShopWise reads on-screen text on this Mac to spot Buy and Add to cart. Screenshots never leave your computer."
+        "NSScreenCaptureUsageDescription": "ShopWise reads on-screen text on this Mac to spot Buy and Add to cart. Screenshots stay on your computer unless you turn on Help improve detection in My ShopWise."
       }
     },
     "win": {

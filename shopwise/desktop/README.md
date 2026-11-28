@@ -66,7 +66,15 @@ On **Save**, the app sends `POST /screen-detections` with `action`. ShopWise the
 - The website window gets a narrow bridge (`src/web-preload.cjs`): it can switch the assistant on, pause, resume or stop it
   and read its status line. It never receives screen text or images, each call is checked to come from the ShopWise site,
   and links to other sites open in your normal browser.
-- Screenshots stay in memory on this computer and are never uploaded or saved. OCR is Tesseract with the model bundled in the app.
+- Screenshots stay in memory on this computer and are never uploaded or saved, unless you opt in (below). OCR is Tesseract
+  with the model bundled in the app.
+- **Help improve detection (opt-in, off by default)**, set on the website in My ShopWise → Shopping activity. When the
+  assistant *saves* an add to cart, removal, wishlist, checkout, purchase, payment or subscription, it sends that moment
+  as a training sample (`POST /screen/ml-samples`, `src/mlsample.cjs`): the OCR lines (the server removes emails, phone
+  numbers and long numbers) and, only at the "Text and a small screenshot" level, a JPEG of the screen reduced to 960 px
+  wide. Never for product views, duplicates or payment / OTP / sign-in screens, and only for the capture that produced
+  the save (at most 2 minutes old, held in memory only). The assistant reads your choice from the server every 15 s;
+  turning it off on the website deletes everything shared.
 - Only the name, price, site, action and matched phrases are sent. With auto-save off, only after you confirm. Every save can be undone
   (`DELETE /screen-detections/{id}` removes the record, its purchase line and its interest event). The same product and action
   is saved once per 6 hours, so an order page left open isn't counted twice.

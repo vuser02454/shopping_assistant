@@ -16,6 +16,7 @@ from app.engines import budget as budget_engine
 from app.engines import chat as chat_engine
 from app.engines import expenses as expenses_engine
 from app.engines import recurring_expenses as recurring_expenses_engine
+from app.engines import ml_samples as ml_samples_engine
 from app.engines import screen_activity
 from app.engines import shopping_links
 from app.engines import web_picks
@@ -51,6 +52,7 @@ from app.models import (
     RecurringExpense,
     RecurringPattern,
     ScreenDetection,
+    ScreenMlSample,
     ScreenTransaction,
     ShoppingPlan,
     ShoppingPlanItem,
@@ -994,6 +996,7 @@ def resolve_screen_detection(db: Session, customer: Customer, detection_id: int,
     else:
         raise ValueError("Unknown decision")
     d.resolved_at = now()
+    _label_ml_sample(db, d, decision)
     db.commit()
     db.refresh(d)
     return screen_detection_dict(d)
@@ -1330,3 +1333,110 @@ def chat_web_picks(db: Session, customer: Customer, settings: Settings) -> dict:
     text = ("I also searched the web for products that go with your recent items:" if history
             else "Popular right now on the web:")
     return {"text": text, "links": result["picks"], "sources": result["sources"], "source": "gemini_search"}
+
+
+# ---------------------------------------------------------------- opt-in training samples (screen recording)
+def ml_consent(customer: Customer) -> dict:
+    return {"level": customer.ml_consent, "updated_at": customer.ml_consent_at.isoformat() if customer.ml_consent_at else None,
+            "levels": list(ml_samples_engine.CONSENT_LEVELS)}
+
+
+def set_ml_consent(db: Session, customer: Customer, level: str) -> dict:
+    """Off deletes every sample; going down to text-only deletes the stored screenshots."""
+    if level not in ml_samples_engine.CONSENT_LEVELS:
+        raise ValueError("Unknown consent level")
+    deleted = 0
+    if level == "off":
+        deleted = db.execute(delete(ScreenMlSample).where(ScreenMlSample.customer_id == customer.id)).rowcount or 0
+    elif level == "text":
+        for smp in db.scalars(select(ScreenMlSample).where(ScreenMlSample.customer_id == customer.id,
+                                                           ScreenMlSample.screenshot_jpeg.is_not(None))):
+            smp.screenshot_jpeg, smp.screenshot_width, smp.screenshot_height = None, None, None
+            smp.consent_level = "text"
+    customer.ml_consent, customer.ml_consent_at = level, now()
+    db.commit()
+    return {**ml_consent(customer), "deleted_samples": deleted}
+
+
+def record_ml_sample(db: Session, customer: Customer, *, detection_id: int, detector: str, lines: list[dict],
+                     screenshot: bytes | None) -> dict:
+    """One training sample for a saved shopping action. Raises LookupError (no such detection) or SampleRefused."""
+    d = db.get(ScreenDetection, detection_id)
+    if d is None or d.customer_id != customer.id:
+        raise LookupError("Detection not found")
+    clean = ml_samples_engine.check_sample(consent=customer.ml_consent, action=d.action, lines=lines, screenshot=screenshot)
+    existing = db.scalar(select(ScreenMlSample).where(ScreenMlSample.detection_id == d.id))
+    if existing is not None:
+        return {**ml_sample_dict(existing), "duplicate": True}
+    size = ml_samples_engine.jpeg_size(screenshot) if screenshot else None
+    smp = ScreenMlSample(
+        customer_id=customer.id, detection_id=d.id, detector=detector[:64], predicted_action=d.action,
+        predicted_activity=ml_samples_engine.ACTIVITY[d.action], detection_confidence=d.detection_confidence,
+        extraction_confidence=d.extraction_confidence,
+        predicted={"name": d.detected_name, "price": str(d.detected_price) if d.detected_price is not None else None,
+                   "currency": d.currency, "quantity": d.quantity, "site": d.site, "merchant": d.merchant},
+        ocr_lines=clean, screenshot_jpeg=screenshot, screenshot_width=size[0] if size else None,
+        screenshot_height=size[1] if size else None, consent_level=customer.ml_consent)
+    db.add(smp)
+    db.flush()
+    if d.resolved_at is not None:  # the customer answered before the sample arrived: apply that answer now
+        decision = ("not_purchased" if d.status == "rejected" else
+                    "added_to_cart" if d.action == "added_to_cart" else "confirm_purchase" if d.status == "confirmed" else None)
+        if decision:
+            _label_ml_sample(db, d, decision)
+    db.commit()
+    db.refresh(smp)
+    return {**ml_sample_dict(smp), "duplicate": False}
+
+
+def _label_ml_sample(db: Session, d: ScreenDetection, decision: str) -> None:
+    smp = db.scalar(select(ScreenMlSample).where(ScreenMlSample.detection_id == d.id))
+    if smp is None:
+        return
+    lab = ml_samples_engine.label_from_resolution(smp.predicted_action, decision, d.action)
+    for k, v in lab.items():
+        setattr(smp, k, v)
+    smp.verified_at = now() if lab["label_status"] != "unverified" else None
+
+
+def ml_sample_dict(smp: ScreenMlSample) -> dict:
+    return {"id": smp.id, "detection_id": smp.detection_id, "detector": smp.detector, "predicted_action": smp.predicted_action,
+            "predicted_activity": smp.predicted_activity, "predicted": smp.predicted, "has_screenshot": smp.screenshot_jpeg is not None,
+            "lines": len(smp.ocr_lines or []), "consent_level": smp.consent_level, "label_status": smp.label_status,
+            "verified_activity": smp.verified_activity, "is_correct": smp.is_correct,
+            "verification_source": smp.verification_source, "created_at": smp.created_at.isoformat()}
+
+
+def list_ml_samples(db: Session, customer: Customer, limit: int = 50) -> dict:
+    rows = db.scalars(select(ScreenMlSample).where(ScreenMlSample.customer_id == customer.id)
+                      .order_by(ScreenMlSample.created_at.desc()).limit(limit)).all()
+    total = db.scalar(select(func.count()).select_from(ScreenMlSample).where(ScreenMlSample.customer_id == customer.id))
+    return {"total": total, "samples": [ml_sample_dict(r) for r in rows], **ml_consent(customer)}
+
+
+def delete_ml_samples(db: Session, customer: Customer, sample_id: int | None = None) -> int:
+    q = delete(ScreenMlSample).where(ScreenMlSample.customer_id == customer.id)
+    if sample_id is not None:
+        q = q.where(ScreenMlSample.id == sample_id)
+    n = db.execute(q).rowcount or 0
+    db.commit()
+    return n
+
+
+def admin_ml_sample_stats(db: Session) -> dict:
+    """Counts only (no text, no images): how much opt-in training data exists and how much of it is labelled."""
+    rows = db.execute(select(ScreenMlSample.predicted_activity, ScreenMlSample.label_status, ScreenMlSample.is_correct,
+                             func.count(), func.count(ScreenMlSample.screenshot_jpeg))
+                      .group_by(ScreenMlSample.predicted_activity, ScreenMlSample.label_status, ScreenMlSample.is_correct)).all()
+    by_activity: dict[str, dict] = {}
+    for activity, status, correct, n, shots in rows:
+        a = by_activity.setdefault(activity, {"total": 0, "verified": 0, "rejected": 0, "unverified": 0, "correct": 0, "with_screenshot": 0})
+        a["total"] += n
+        a[status] += n
+        a["with_screenshot"] += shots
+        if correct:
+            a["correct"] += n
+    customers = db.scalar(select(func.count(func.distinct(ScreenMlSample.customer_id))))
+    return {"customers": customers, "by_predicted_activity": by_activity,
+            "total": sum(a["total"] for a in by_activity.values()),
+            "note": "Only verified samples are ground truth. Unverified predictions are never used as labels."}
