@@ -15,13 +15,15 @@ type Props = {
   onRecurringRefresh: () => void;
 };
 
-export default function NewExperience({ recurring, prediction, setPrediction, onRecurringRefresh }: Props) {
+export default function NewExperience({ recurring, prediction, setPrediction, onRecurringRefresh, showBudget = true }: Props & { showBudget?: boolean }) {
+  // Experiment 2: variant A (shopping intelligence) shows the patterns only; the budget prediction, monthly budget and
+  // shopping plan are variant B. Nothing is removed from the backend.
   return (
     <main className="pb-32 lg:pl-48">
-      <Assistant />
+      <Assistant showBudget={showBudget} />
       <Patterns recurring={recurring} />
-      <PredictSection prediction={prediction} setPrediction={(p) => { setPrediction(p); if (p.status === "completed") onRecurringRefresh(); }} />
-      {prediction?.status === "completed" && (
+      {showBudget && <PredictSection prediction={prediction} setPrediction={(p) => { setPrediction(p); if (p.status === "completed") onRecurringRefresh(); }} />}
+      {showBudget && prediction?.status === "completed" && (
         <>
           <Budget prediction={prediction} />
           <Insights prediction={prediction} />
@@ -32,13 +34,13 @@ export default function NewExperience({ recurring, prediction, setPrediction, on
   );
 }
 
-function Assistant() {
-  const steps = ["Purchase History", "Pattern Detection", "Future Prediction", "Monthly Budget"];
+function Assistant({ showBudget }: { showBudget: boolean }) {
+  const steps = showBudget ? ["Purchase History", "Pattern Detection", "Future Prediction", "Monthly Budget"] : ["Purchase History", "Pattern Detection"];
   return (
     <section id="assistant" className="mx-auto flex min-h-[85vh] max-w-6xl scroll-mt-32 flex-col justify-center px-4 py-20 sm:px-6">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet">Chapter 2 · Your AI shopping assistant</p>
       <h1 className="display mt-4 max-w-4xl text-6xl leading-none sm:text-8xl"><StaggerText text="Meet your smarter shopping companion." /></h1>
-      <div className="mt-14 grid gap-3 sm:grid-cols-4">
+      <div className={`mt-14 grid gap-3 ${showBudget ? "sm:grid-cols-4" : "sm:grid-cols-2"}`}>
         {steps.map((s, i) => (
           <Reveal key={s} delay={0.15 * i} className="card relative p-5">
             <p className="num text-xs text-night-muted">0{i + 1}</p>
@@ -61,7 +63,7 @@ function Ring({ progress, color, label }: { progress: number; color: string; lab
   const r = 26, c = 2 * Math.PI * r;
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={label}>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="5" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke="var(--chapter-fill)" strokeWidth="5" />
       <motion.circle cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" transform="rotate(-90 32 32)"
         strokeDasharray={c} initial={{ strokeDashoffset: c }} whileInView={{ strokeDashoffset: c * (1 - Math.min(progress, 1)) }}
         viewport={{ once: true }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
@@ -110,7 +112,7 @@ function Patterns({ recurring }: { recurring: RecurringItem[] | null }) {
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1" aria-label="Purchase dates">
                   {r.evidence.purchase_dates.slice(-12).map((d) => (
-                    <span key={d} className="num rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-night-muted" title={d}>
+                    <span key={d} className="num rounded bg-chapter-fill px-1.5 py-0.5 text-[10px] text-night-muted" title={d}>
                       {new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                     </span>
                   ))}
@@ -168,12 +170,12 @@ function PredictSection({ prediction, setPrediction }: { prediction: Prediction 
   return (
     <section id="prediction" className="relative mx-auto flex min-h-[90vh] max-w-5xl scroll-mt-32 flex-col items-center justify-center px-4 py-24 text-center sm:px-6">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 opacity-60"
-        style={{ background: "radial-gradient(50% 40% at 50% 45%, rgba(255,255,255,.18), transparent 70%)" }} />
+        style={{ background: "radial-gradient(50% 40% at 50% 45%, color-mix(in srgb, var(--night-ink) 14%, transparent), transparent 70%)" }} />
       <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-violet">03 · AI prediction</p>
       <h2 className="display relative mt-4 text-6xl leading-none sm:text-7xl"><StaggerText text="What will you need next month?" /></h2>
       <p className="relative mt-5 max-w-xl text-lg text-night-muted">Let AI understand your shopping patterns and help you prepare your monthly budget.</p>
       <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={predict} disabled={busy}
-        className="btn relative mt-10 bg-violet !px-8 !py-4 text-sm tracking-wider text-white shadow-[0_10px_40px_-10px_rgba(255,255,255,.8)]">
+        className="btn btn-primary relative mt-10 !px-8 !py-4 text-sm tracking-wider shadow-[var(--shadow)]">
         {busy ? "PREDICTING…" : prediction ? "PREDICT AGAIN WITH LATEST HISTORY" : "PREDICT MY UPCOMING MONTH’S BUDGET"}
       </motion.button>
       {error && <p className="relative mt-4 text-sm text-bad">{error}</p>}
@@ -182,7 +184,7 @@ function PredictSection({ prediction, setPrediction }: { prediction: Prediction 
           {shown.steps.map((s) => (
             <motion.li key={s.key} layout className="card flex items-start gap-3 px-4 py-3 text-sm">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px]"
-                style={{ background: s.status === "done" ? "var(--ok)" : s.status === "running" ? "var(--violet)" : "rgba(255,255,255,.1)" }}>
+                style={{ background: s.status === "done" ? "var(--ok)" : s.status === "running" ? "var(--violet)" : "var(--chapter-fill)" }}>
                 {s.status === "done" ? "✓" : s.status === "running" ? <motion.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}>◌</motion.span> : ""}
               </span>
               <span className="flex-1">
@@ -225,7 +227,7 @@ function Budget({ prediction }: { prediction: Prediction }) {
           <div className="card mt-6 p-5">
             <p className="mb-3 text-xs text-night-muted">Actual vs predicted (recurring consumables)</p>
             <LabelledBars dark format={(v) => inr(v)} rows={[
-              { label: "Actual spend last month", value: actual, color: "rgba(255,255,255,.55)", note: "actual" },
+              { label: "Actual spend last month", value: actual, color: "color-mix(in srgb, var(--night-ink) 55%, transparent)", note: "actual" },
               { label: `Predicted for ${month.toLocaleDateString("en-IN", { month: "long" })}`, value: total, color: "var(--violet)", note: "predicted" },
             ]} />
             <p className="mt-3 text-[11px] text-night-muted">Last month’s actual spend covers every completed order. The prediction covers only confirmed and likely recurring products.</p>
@@ -243,7 +245,7 @@ function Budget({ prediction }: { prediction: Prediction }) {
               const iso = new Date(Date.UTC(month.getFullYear(), month.getMonth(), d + 1)).toISOString().slice(0, 10);
               const hits = included.filter((i) => i.expected_dates.includes(iso));
               return (
-                <div key={d} className="flex min-h-12 flex-col items-center rounded-lg bg-white/5 p-1" title={hits.map((h) => h.product.name).join(", ")}>
+                <div key={d} className="flex min-h-12 flex-col items-center rounded-lg bg-chapter-fill p-1" title={hits.map((h) => h.product.name).join(", ")}>
                   <span className="num text-[10px] text-night-muted">{d + 1}</span>
                   <span className="text-sm leading-tight">{hits.slice(0, 2).map((h) => h.product.image).join("")}</span>
                 </div>
@@ -257,7 +259,7 @@ function Budget({ prediction }: { prediction: Prediction }) {
         <table className="w-full min-w-[720px] text-sm">
           <caption className="p-5 text-left font-semibold">Product-wise forecast <span className="font-normal text-night-muted">(Expected quantity × estimated price)</span></caption>
           <thead className="text-left text-xs text-night-muted">
-            <tr className="border-y border-white/10">
+            <tr className="border-y border-chapter-border">
               <th className="px-5 py-3 font-medium">Product</th><th className="px-3 font-medium">Pattern</th><th className="px-3 font-medium">Restock dates</th>
               <th className="px-3 text-right font-medium">Qty</th><th className="px-3 text-right font-medium">Unit price</th><th className="px-3 text-right font-medium">Estimated cost</th><th className="px-5 font-medium">Confidence</th>
             </tr>
@@ -266,7 +268,7 @@ function Budget({ prediction }: { prediction: Prediction }) {
             {[...included, ...optional].map((i) => <ForecastRow key={i.id} item={i} />)}
           </tbody>
           <tfoot>
-            <tr className="border-t border-white/10 font-semibold">
+            <tr className="border-t border-chapter-border font-semibold">
               <td className="px-5 py-3" colSpan={5}>Predicted total</td><td className="num px-3 text-right">{inr(total, 2)}</td><td />
             </tr>
           </tfoot>
@@ -292,7 +294,7 @@ function Budget({ prediction }: { prediction: Prediction }) {
 
 function ForecastRow({ item: i }: { item: PredictionItem }) {
   return (
-    <tr className={`border-b border-white/5 ${i.included ? "" : "opacity-55"}`}>
+    <tr className={`border-b border-chapter-border/50 ${i.included ? "" : "opacity-55"}`}>
       <td className="px-5 py-3">
         <div className="flex items-center gap-3">
           <ProductArt product={i.product} size="sm" />

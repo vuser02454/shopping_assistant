@@ -1,20 +1,20 @@
 // Split-background compositions where large headlines cross the boundary.
 //
 // <Split> paints ONE background across the whole composition (a hard-stop gradient on desktop), so
-// its children are not boxed into a column. <CrossHeading> spans both columns and uses
-// mix-blend-mode: difference with white text: over white it renders black, over black it renders
-// white. It is a single text layer, so the letters stay perfectly aligned, nothing is duplicated
-// and nothing is clipped. Keep cross headings over plain background (not over cards or images).
+// its children are not boxed into a column. <CrossHeading> spans both columns; both halves share the
+// theme's polarity (light panels in light mode, blue in dark mode), so it is one plain text colour.
 //
 // On phones (< lg) the composition stacks: each <SplitCell> paints its own side's background and
 // text colour, and the heading sits on the left side's colour without blending.
 
 type Tone = "white" | "off-white" | "black";
 
+// Every tone now sits on the one continuous page background (no split halves, no background blocks): the
+// composition keeps only its two-column layout. "black" still marks a chapter for `.night` component styles.
 const TONE: Record<Tone, { bg: string; ink: string; dark: boolean }> = {
-  white: { bg: "var(--white)", ink: "var(--black)", dark: false },
-  "off-white": { bg: "var(--off-white)", ink: "var(--black)", dark: false },
-  black: { bg: "var(--black)", ink: "var(--white)", dark: true },
+  white: { bg: "transparent", ink: "var(--ink)", dark: false },
+  "off-white": { bg: "transparent", ink: "var(--ink)", dark: false },
+  black: { bg: "transparent", ink: "var(--ink)", dark: true },
 };
 
 export function Split({ left, right, at = 50, className = "", children }: {

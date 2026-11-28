@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
@@ -24,7 +25,7 @@ export default function Header() {
       <header className="app-theme sticky top-0 z-40 border-b border-line backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-sm font-bold text-white">S</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-sm font-bold text-on-primary">S</span>
             <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight max-[419px]:sr-only">
               ShopWise <span className="text-accent">AI</span>
             </span>
@@ -32,12 +33,13 @@ export default function Header() {
           <nav className="ml-4 hidden gap-1 sm:flex">
             {links.map((l) => (
               <Link key={l.href} href={l.href}
-                className={`rounded-full px-3 py-1.5 text-sm transition ${path === l.href ? "bg-ink text-white" : "text-ink-2 hover:bg-surface-2"}`}>
+                className={`rounded-full px-3 py-1.5 text-sm transition ${path === l.href ? "bg-primary text-on-primary" : "text-ink-2 hover:bg-surface-2"}`}>
                 {l.label}
               </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <div className="hidden sm:block"><ThemeSwitcher /></div>
             <button className="btn btn-ghost !px-3 !py-2 text-xs" onClick={() => window.dispatchEvent(new Event(OPEN_CHAT))} aria-label="Ask ShopWise">
               <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
               <span className="hidden sm:inline">Ask</span>
@@ -67,19 +69,20 @@ export default function Header() {
               </AnimatePresence>
             </div>
             <button className="btn btn-primary !px-4 !py-2" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} items`}>
-              Cart <span className="num rounded-full bg-white/20 px-1.5 text-xs">{count}</span>
+              Cart <span className="num rounded-full bg-surface/40 px-1.5 text-xs">{count}</span>
             </button>
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-4 pb-2 sm:hidden">
           {links.map((l) => (
             <Link key={l.href} href={l.href}
-              className={`shrink-0 rounded-full px-3 py-1 text-sm ${path === l.href ? "bg-ink text-white" : "text-ink-2"}`}>
+              className={`shrink-0 rounded-full px-3 py-1 text-sm ${path === l.href ? "bg-primary text-on-primary" : "text-ink-2"}`}>
               {l.label}
             </Link>
           ))}
+          <div className="ml-auto"><ThemeSwitcher compact /></div>
         </nav>
-        {error && <div className="bg-bad px-4 py-2 text-center text-sm text-white">{error}</div>}
+        {error && <div className="bg-bad px-4 py-2 text-center text-sm text-on-bad">{error}</div>}
       </header>
       <CartDrawer />
     </>
@@ -113,7 +116,7 @@ function CartDrawer() {
     <AnimatePresence>
       {cartOpen && (
         <>
-          <motion.div className="fixed inset-0 z-50 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          <motion.div className="fixed inset-0 z-50 bg-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => { setCartOpen(false); setDone(null); }} />
           <motion.aside role="dialog" aria-label="Cart"
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-surface shadow-2xl"

@@ -13,7 +13,7 @@ export function ProductArt({ product, size = "md" }: { product: Product; size?: 
       className={`relative flex items-center justify-center overflow-hidden ${dims}`}
       style={{
         // --tile is set by the monochrome app theme; elsewhere the tile takes its category tint.
-        background: `var(--tile, radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, ${color} 22%, white), color-mix(in srgb, ${color} 8%, #eeece5)))`,
+        background: `var(--tile, radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, ${color} 22%, var(--surface)), color-mix(in srgb, ${color} 8%, var(--surface-2))))`,
       }}
     >
       <span className="drop-shadow-sm" style={{ filter: "saturate(1.1)" }}>{product.image}</span>
@@ -85,7 +85,7 @@ export function ConfidenceBar({ value, dark = false }: { value: number; dark?: b
   const color = value >= 0.75 ? "var(--ok)" : value >= 0.5 ? "var(--warn)" : "var(--bad)";
   return (
     <div className="flex items-center gap-2" title={`Confidence ${pct}%`}>
-      <div className={`h-1.5 w-20 overflow-hidden rounded-full ${dark ? "bg-white/10" : "bg-black/5"}`}>
+      <div className={`h-1.5 w-20 overflow-hidden rounded-full ${dark ? "bg-chapter-fill" : "bg-track"}`}>
         <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }}
           whileInView={{ width: `${pct}%` }} viewport={{ once: true }} transition={{ duration: 0.9 }} />
       </div>

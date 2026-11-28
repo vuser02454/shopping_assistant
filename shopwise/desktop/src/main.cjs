@@ -9,13 +9,13 @@
 // Screenshots never leave the computer unless the customer opts in to "Help improve detection" (My ShopWise), and then
 // only for saved shopping actions (mlsample.cjs). Nothing is sent without the customer's confirmation or that opt-in.
 
-const { app, BrowserWindow, desktopCapturer, ipcMain, Notification, screen, shell, systemPreferences } = require("electron");
+const { app, BrowserWindow, desktopCapturer, ipcMain, nativeImage, Notification, screen, shell, systemPreferences } = require("electron");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { detect, toApiBody } = require("./detect.cjs");
 const { shouldSample, sampleBody } = require("./mlsample.cjs");
-const { fillFromViewed } = require("./flow.cjs");
+const { fillFromViewed, isRecorded, cartItemRecords } = require("./flow.cjs");
 const ocr = require("./ocr.cjs");
 
 const IS_MAC = process.platform === "darwin";
@@ -23,6 +23,9 @@ const IS_WIN = process.platform === "win32";
 const SCAN_MS = 3000;
 const SNOOZE_MS = 10 * 60 * 1000;
 const SAVED_SNOOZE_MS = 6 * 60 * 60 * 1000; // an order page can stay open for hours: save it once
+// Customers' home currency: used only to read an ambiguous "¥" (Tesseract's usual reading of "₹") and unmarked prices.
+const HOME_CURRENCY = "INR";
+const DUMP_DIR = process.env.SHOPWISE_DUMP_DIR || null;
 const VIEW_MEMORY_MS = 30 * 60 * 1000; // a cart / order page that doesn't name the product uses the one viewed just before
 const PANEL_W = 380;
 const COLLAPSED_W = 84;
@@ -222,7 +225,8 @@ function createPanel() {
   });
   panel.setAlwaysOnTop(true, "floating");
   panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  panel.setContentProtection(true); // hidden from screen sharing where the OS supports it
+  // Not content-protected: the customer's own screenshots and screen shares show the panel. The scan blanks the
+  // panel's rectangle in its capture instead (scan()).
   panel.loadFile(path.join(__dirname, "ui", "panel.html"));
   panel.once("ready-to-show", () => panel.showInactive());
   panel.on("closed", () => { panel = null; stopWatching(); });
@@ -255,7 +259,11 @@ function withViewedProduct(record) {
 }
 
 function remember(record) {
-  if (record.product.name) lastViewed = { product: { ...record.product }, site: record.site, at: Date.now() };
+  // Only a product role is remembered (detect() never names a product from a rider, status or recommendation line).
+  if (record.product.name) {
+    lastViewed = { product: { ...record.product }, site: record.site, at: Date.now(),
+                   role: record.product_role ?? null, role_confidence: record.product_role_confidence ?? null };
+  }
 }
 
 const SAVED_AS = {
@@ -272,20 +280,30 @@ async function handle(found) {
     return;
   }
   if (found.action === "needs_choice") {
-    // A product page is not a purchase: remember it for the cart/order screen and record it as "viewed".
+    // A product page is not a purchase and is not saved: only remembered, to name the item on the cart/order screen.
     remember(found);
-    const key = snoozeKey({ ...found, action: "viewed" });
-    if (settings.autoSave && found.product.name && (snoozed.get(key) ?? 0) <= Date.now()) {
-      await autoSave({ ...found, action: "viewed" }, { quiet: true });
-    } else {
-      setStatus(found.product.name ? `Seen: ${found.product.name}` : "Watching: product page on screen");
-    }
+    setStatus(found.product.name ? `Seen: ${found.product.name}` : "Watching: product page on screen");
     return;
   }
+  if (!isRecorded(found.action)) {
+    // Checkout, payment, wishlist, removal, subscription: recognised but not recorded.
+    setStatus("Watching for add to cart / placed order…");
+    return;
+  }
+  // A cart showing several items: each orderable item is recorded on its own (name, price, quantity from its row).
+  const perItem = cartItemRecords(found);
+  if (perItem.length > 1 && settings.autoSave) return saveCartItems(perItem);
   const record = withViewedProduct(found);
   if ((snoozed.get(snoozeKey(record)) ?? 0) > Date.now()) { setStatus("Watching: already saved this"); return; }
   if (!settings.autoSave || !record.product.name) return maybeAsk(record);
   await autoSave(record);
+}
+
+async function saveCartItems(records) {
+  const fresh = records.filter((r) => (snoozed.get(snoozeKey(r)) ?? 0) <= Date.now());
+  if (!fresh.length) { setStatus("Watching: cart items already saved"); return; }
+  for (const r of fresh) await autoSave(r, { quiet: r !== fresh.at(-1) });
+  if (fresh.length > 1) setStatus(`Saved ${fresh.length} cart items: ${fresh.map((r) => r.product.name).join("; ").slice(0, 160)}`);
 }
 
 function maybeAsk(record) {
@@ -315,7 +333,7 @@ async function autoSave(record, { quiet = false } = {}) {
       setStatus(`Waiting for your confirmation: ${body.name}`);
       return;
     }
-    if (quiet) { setStatus(result.duplicate ? `Seen: ${body.name}` : `Viewed: ${body.name}`); return; }
+    if (quiet) { setStatus(result.duplicate ? `Already saved: ${body.name}` : `Saved to ${SAVED_AS[record.action] ?? "ShopWise"}: ${body.name}`); return; }
     const where = SAVED_AS[record.action] ?? "ShopWise";
     state.lastResult = { ...result, sent: body, record, auto: true, undone: false, at: new Date().toISOString() };
     if (!result.duplicate) {
@@ -349,13 +367,9 @@ async function scan() {
     let image = source?.thumbnail;
     if (!image || image.isEmpty()) { setStatus("Couldn't capture the screen"); return; }
 
-    // Cut the panel out of the capture so the assistant never reads its own text.
-    if (panel) {
-      const pb = panel.getBounds();
-      const k = image.getSize().width / display.size.width;
-      const keep = Math.max(1, Math.round((pb.x - display.bounds.x) * k));
-      if (keep < image.getSize().width) image = image.crop({ x: 0, y: 0, width: keep, height: image.getSize().height });
-    }
+    // The assistant never reads its own text: the panel's rectangle is blanked in the capture. Only that rectangle:
+    // cutting off everything right of the panel hid a cart's price column and "Place order" above and below it.
+    if (panel?.isVisible()) image = blankRect(image, panel.getBounds(), display);
 
     const tiny = image.resize({ width: 32, height: 18 }).toBitmap();
     const sig = [];
@@ -367,8 +381,12 @@ async function scan() {
 
     setStatus("Reading screen…");
     const lines = await ocr.readLines(image.toPNG());
-    const record = detect(lines);
+    const record = detect(lines, { homeCurrency: HOME_CURRENCY });
     lastCapture = record && record.action !== "sensitive" ? { lines, image, at: Date.now() } : null;
+    // Developer diagnosis only (off unless SHOPWISE_DUMP_DIR is set): what OCR read on each screen that gave a record.
+    if (DUMP_DIR && record && record.action !== "sensitive") {
+      fs.writeFileSync(path.join(DUMP_DIR, `${Date.now()}-${record.action}.json`), JSON.stringify({ record, lines }));
+    }
     if (record) await handle(record);
     else setStatus("Watching: no buy or add-to-cart on screen");
   } catch (e) {
@@ -552,6 +570,18 @@ ipcMain.handle("web:assistant-stop", (e) => {
   panel?.close();
 });
 ipcMain.handle("app:quit", () => app.quit());
+
+/** The capture with one window's rectangle (screen coordinates) painted white. */
+function blankRect(image, bounds, display) {
+  const { width: W, height: H } = image.getSize();
+  const k = W / display.size.width;
+  const x0 = Math.max(0, Math.floor((bounds.x - display.bounds.x) * k)), y0 = Math.max(0, Math.floor((bounds.y - display.bounds.y) * k));
+  const x1 = Math.min(W, Math.ceil((bounds.x - display.bounds.x + bounds.width) * k)), y1 = Math.min(H, Math.ceil((bounds.y - display.bounds.y + bounds.height) * k));
+  if (x1 <= x0 || y1 <= y0) return image;
+  const bmp = Buffer.from(image.toBitmap());
+  for (let y = y0; y < y1; y++) bmp.fill(255, (y * W + x0) * 4, (y * W + x1) * 4);
+  return nativeImage.createFromBitmap(bmp, { width: W, height: H });
+}
 
 // ------------------------------------------------------------------ lifecycle
 app.whenReady().then(async () => {

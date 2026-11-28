@@ -1,0 +1,127 @@
+{
+ "detector": "new detect.cjs, first run before fixes",
+ "screens": 36,
+ "cases": 27,
+ "sequences": 3,
+ "apps": 12,
+ "action_accuracy": 1,
+ "product": {
+  "precision": 0.933,
+  "recall": 1,
+  "tp": 28,
+  "fp": 2,
+  "fn": 0,
+  "correct_none": 6,
+  "false_identification_rate": 0.067
+ },
+ "false_purchase_rate": 0.1,
+ "false_purchases": 2,
+ "money_screens": 20,
+ "false_auto_confirmations": 0,
+ "missed_auto_confirmations": 0,
+ "delivery_person_named_as_product": 1,
+ "roles": {
+  "labelled": 66,
+  "accuracy": 0.879,
+  "unknown_rate": 0.045,
+  "wrong_rate": 0.076,
+  "delivery_person_as_product_rate": 0.1,
+  "delivery_persons": 10,
+  "recommendation_as_purchase": "3/16",
+  "purchase_as_recommendation": "0/13"
+ },
+ "temporal_checks": "11/11",
+ "latency_ms": {
+  "median": 0.2,
+  "p95": 5.62,
+  "max": 8.01
+ },
+ "by_app": {
+  "food_delivery_tracking": {
+   "frames": 14,
+   "product_ok": 12,
+   "roles": 30,
+   "roles_ok": 26
+  },
+  "grocery": {
+   "frames": 3,
+   "product_ok": 3,
+   "roles": 7,
+   "roles_ok": 6
+  },
+  "ecommerce_product_page": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 4,
+   "roles_ok": 4
+  },
+  "search_results": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 2,
+   "roles_ok": 2
+  },
+  "shopping_cart": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 4,
+   "roles_ok": 4
+  },
+  "checkout": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 2,
+   "roles_ok": 2
+  },
+  "wishlist": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 2,
+   "roles_ok": 2
+  },
+  "order_confirmation": {
+   "frames": 3,
+   "product_ok": 3,
+   "roles": 7,
+   "roles_ok": 4
+  },
+  "delivery_tracking": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 3,
+   "roles_ok": 3
+  },
+  "subscription": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 2,
+   "roles_ok": 2
+  },
+  "payment": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 3,
+   "roles_ok": 3
+  },
+  "ecommerce": {
+   "frames": 4,
+   "product_ok": 4,
+   "roles": 0,
+   "roles_ok": 0
+  }
+ },
+ "errors": [
+  "food-restaurant-and-rider: \"Tokyo Curry House\" -> UNKNOWN [\"PURCHASED_PRODUCT\",\"PRODUCT_RECOMMENDATION\"] (expected MERCHANT_NAME)",
+  "food-no-headers: product \"Katsu Curry Bowl\" (expected null)",
+  "food-no-headers: FALSE PURCHASE \"Katsu Curry Bowl\"",
+  "food-no-headers: \"Katsu Curry Bowl\" -> PURCHASED_PRODUCT (expected PRODUCT_RECOMMENDATION)",
+  "food-no-headers: \"Pad Thai Noodles\" -> PURCHASED_PRODUCT (expected PRODUCT_RECOMMENDATION)",
+  "food-rider-heading-only: product \"Whiskers the Cat\" (expected null)",
+  "food-rider-heading-only: FALSE PURCHASE \"Whiskers the Cat\"",
+  "food-rider-heading-only: \"Whiskers the Cat\" -> PURCHASED_PRODUCT (expected DELIVERY_PERSON)",
+  "grocery-order-placed: \"Arjun\" -> DELIVERY_STATUS (expected DELIVERY_PERSON)",
+  "order-confirm-also-bought: \"Kindle Paperwhite Leather Cover\" -> PURCHASED_PRODUCT (expected PRODUCT_RECOMMENDATION)",
+  "order-confirm-grid-recs: \"Philips Air Fryer HD9252\" -> UNKNOWN [\"PRODUCT_RECOMMENDATION\",\"PURCHASED_PRODUCT\"] (expected PRODUCT_RECOMMENDATION)",
+  "order-confirm-grid-recs: \"Prestige Induction Cooktop\" -> UNKNOWN [\"PRODUCT_RECOMMENDATION\",\"PURCHASED_PRODUCT\"] (expected PRODUCT_RECOMMENDATION)"
+ ]
+}

@@ -13,6 +13,9 @@ from sqlalchemy.orm import Session
 from app import db as dbmod
 from app.config import Settings
 from app.engines import budget as budget_engine
+from app.engines import catalogue as catalogue_engine
+from app.engines import budget_intelligence as bi
+from app.experiment import BUDGET_EVENTS, SHOPPING, SHOPPING_BUDGET
 from app.engines import chat as chat_engine
 from app.engines import expenses as expenses_engine
 from app.engines import recurring_expenses as recurring_expenses_engine
@@ -887,7 +890,8 @@ def record_screen_detection(db: Session, customer: Customer, session_id: str, *,
                             confirmation: str = "user", merchant: str | None = None, brand: str | None = None,
                             quantity: int = 1, product_url: str | None = None, order_reference: str | None = None,
                             detection_confidence: float | None = None, extraction_confidence: float | None = None,
-                            source: str | None = None) -> dict:
+                            source: str | None = None, product_role: str | None = None,
+                            product_role_confidence: float | None = None, product_role_source: str | None = None) -> dict:
     """Stores shopping activity spotted on screen and feeds it to the interest engine.
 
     confirmation='user': the customer confirmed it (browser popup, desktop Save). confirmation='auto': the desktop
@@ -911,7 +915,9 @@ def record_screen_detection(db: Session, customer: Customer, session_id: str, *,
                 "recorded_as_purchase": duplicate.purchase_id is not None, "duplicate": True}
 
     decision = screen_activity.decide(action, confirmation=confirmation, detection_confidence=detection_confidence,
-                                      order_reference=order_reference, has_amount=price is not None)
+                                      order_reference=order_reference, has_amount=price is not None,
+                                      product_role=product_role, product_role_confidence=product_role_confidence,
+                                      product_role_source=product_role_source)
     products = all_products(db)
     catalog = [screen_match.CatalogEntry(p.id, p.name, p.brand, p.category_id, p.category.name, p.category.group,
                                          tuple(p.tags)) for p in products]
@@ -1440,3 +1446,731 @@ def admin_ml_sample_stats(db: Session) -> dict:
     return {"customers": customers, "by_predicted_activity": by_activity,
             "total": sum(a["total"] for a in by_activity.values()),
             "note": "Only verified samples are ground truth. Unverified predictions are never used as labels."}
+
+
+# ---------------------------------------------------------------- purchase-driven personal catalogue
+INVALID_TX = ("refunded", "cancelled")
+SOURCE_LABEL = {"checkout": "ShopWise checkout", "seed_demo": "Demo purchase history", "simulated": "Simulated purchase",
+                "screen": "Purchase confirmed from screen recording"}
+
+
+def _invalidated_purchase_ids(db: Session, customer: Customer) -> set[int]:
+    """Purchase lines whose screen transaction was later refunded or cancelled: no longer purchase evidence."""
+    rows = db.execute(select(ScreenDetection.purchase_id).join(ScreenTransaction, ScreenTransaction.detection_id == ScreenDetection.id)
+                      .where(ScreenDetection.customer_id == customer.id, ScreenDetection.purchase_id.is_not(None),
+                             ScreenTransaction.status.in_(INVALID_TX)))
+    return {r[0] for r in rows}
+
+
+def purchase_evidence(db: Session, customer: Customer) -> list[catalogue_engine.Evidence]:
+    """Confirmed purchases only: purchase_history lines (minus refunded / cancelled ones) and confirmed screen ledger
+    purchases that matched no catalogue product (their category still counts, from the existing category matcher).
+    Views, carts, wishlists, checkouts, pending detections and predictions are never evidence."""
+    invalid = _invalidated_purchase_ids(db, customer)
+    out = [catalogue_engine.Evidence(category_slug=p.product.category.slug, name=p.product.name, purchased_at=p.purchased_at,
+                                     source=p.source, product_id=p.product_id, brand=p.product.brand)
+           for p in db.scalars(select(Purchase).where(Purchase.customer_id == customer.id)) if p.id not in invalid]
+    unmatched = db.execute(
+        select(ScreenDetection, ScreenTransaction).join(ScreenTransaction, ScreenTransaction.detection_id == ScreenDetection.id)
+        .where(ScreenTransaction.customer_id == customer.id, ScreenTransaction.kind == "purchase",
+               ScreenTransaction.status == "confirmed", ScreenDetection.purchase_id.is_(None), ScreenDetection.category_id.is_not(None)))
+    for d, tx in unmatched:
+        cat = db.get(ProductCategory, d.category_id)
+        out.append(catalogue_engine.Evidence(category_slug=cat.slug if cat else None, name=d.detected_name, purchased_at=tx.occurred_at,
+                                             source="screen_ledger", brand=d.brand, merchant=d.merchant))
+    return out
+
+
+def personal_catalogue(db: Session, customer: Customer) -> dict:
+    """Recomputed on every request from the current purchase evidence, so a new confirmed purchase, a refund or a
+    cancellation shows up immediately."""
+    evidence = purchase_evidence(db, customer)
+    products = all_products(db)
+    items = [catalogue_engine.Item(p.id, p.name, p.brand, p.category.slug, p.category.name, p.category.group, tuple(p.tags),
+                                   p.rating, p.rating_count) for p in products]
+    built = catalogue_engine.build(evidence, items, related_map(db))
+    by_id = {p.id: p for p in products}
+    last_bought: dict[int, datetime] = {}
+    for e in evidence:
+        if e.product_id is not None and (e.product_id not in last_bought or e.purchased_at > last_bought[e.product_id]):
+            last_bought[e.product_id] = e.purchased_at
+    return {
+        "state": "ready" if built["products"] else "empty",
+        "evidence_count": len(evidence),
+        "categories": built["categories"],
+        "products": [{**product_dict(by_id[r["id"]]), "relevance": r["relevance"], "reason": r["reason"],
+                      "last_purchased_at": last_bought[r["id"]].isoformat() if r["id"] in last_bought else None}
+                     for r in built["products"]],
+        "computed_at": now().isoformat(),
+    }
+
+
+def _money_by_currency(rows: list[tuple[Decimal, str]]) -> dict[str, str]:
+    out: dict[str, Decimal] = defaultdict(Decimal)
+    for amount, cur in rows:
+        out[cur or "INR"] += amount
+    return {k: str(budget_engine.money(v)) for k, v in out.items()}
+
+
+def product_intelligence(db: Session, customer: Customer, product_id: int) -> dict | None:
+    """What ShopWise observed, extracted and verified about one catalogue product, for THIS customer only.
+    Screen events are linked by the catalogue product ID with a near-certain match (>= PURCHASE_MATCH_THRESHOLD):
+    two similar products are never merged. Nothing is generated to fill gaps: missing values are None."""
+    product = db.get(Product, product_id)
+    if product is None:
+        return None
+    in_catalogue = any(p["id"] == product_id for p in personal_catalogue(db, customer)["products"])
+    detections = list(db.scalars(select(ScreenDetection).where(
+        ScreenDetection.customer_id == customer.id, ScreenDetection.matched_product_id == product_id,
+        ScreenDetection.match_score >= PURCHASE_MATCH_THRESHOLD).order_by(ScreenDetection.created_at, ScreenDetection.id)))
+    purchases = list(db.scalars(select(Purchase).where(Purchase.customer_id == customer.id, Purchase.product_id == product_id)
+                                .order_by(Purchase.purchased_at)))
+    wishlisted = db.scalar(select(WishlistItem.id).where(WishlistItem.customer_id == customer.id, WishlistItem.product_id == product_id))
+    if not in_catalogue and not detections and not purchases and wishlisted is None:
+        return None  # not this customer's product: nothing to show (and nothing about anyone else)
+    invalid = _invalidated_purchase_ids(db, customer)
+    ledger = {t.detection_id: t for t in db.scalars(select(ScreenTransaction).where(
+        ScreenTransaction.customer_id == customer.id, ScreenTransaction.detection_id.in_([d.id for d in detections] or [-1])))}
+    samples = {smp.detection_id: smp for smp in db.scalars(select(ScreenMlSample).where(
+        ScreenMlSample.customer_id == customer.id, ScreenMlSample.detection_id.in_([d.id for d in detections] or [-1])))}
+    detection_purchase = {d.purchase_id for d in detections if d.purchase_id}
+
+    timeline = []
+    for d in detections:
+        tx, smp = ledger.get(d.id), samples.get(d.id)
+        automatic = d.source in ("desktop_ocr", "browser_ocr")
+        timeline.append({
+            "at": d.created_at.isoformat(), "kind": "screen", "action": d.action, "status": d.status, "detection_id": d.id,
+            "name_read": d.detected_name, "price_read": str(d.detected_price) if d.detected_price is not None else None,
+            "currency": d.currency, "quantity": d.quantity, "site": d.site, "merchant": d.merchant, "product_url": d.product_url,
+            "order_reference": d.order_reference,
+            "evidence": {
+                "ai_detected": {"detector": smp.detector if smp else ("screen-activity/rules-ocr" if automatic else None),
+                                "source": d.source, "detection_confidence": d.detection_confidence,
+                                "extraction_confidence": d.extraction_confidence, "match_score": d.match_score,
+                                "detected_at": d.created_at.isoformat()} if automatic else None,
+                "customer_confirmed": {"how": "entered by the customer" if d.source == "user" else "confirmed in the assistant",
+                                       "at": (d.resolved_at or d.created_at).isoformat()}
+                if (d.source == "user" or (tx is not None and tx.confirmation_source == "user_confirmed")) else None,
+                "transaction": {"status": tx.status, "amount": str(tx.amount), "currency": tx.currency,
+                                "order_reference": tx.order_reference, "confirmation_source": tx.confirmation_source,
+                                "verified": tx.status == "confirmed" and bool(tx.order_reference)} if tx else None,
+                "screenshot_sample_id": smp.id if (smp is not None and smp.screenshot_jpeg is not None) else None,
+            },
+        })
+    for p in purchases:
+        if p.id in detection_purchase:
+            continue  # already on the timeline as the screen event that created it
+        timeline.append({"at": p.purchased_at.isoformat(), "kind": "purchase", "action": "bought", "status": "confirmed",
+                         "purchase_id": p.id, "source": p.source, "source_label": SOURCE_LABEL.get(p.source, p.source),
+                         "quantity": p.quantity, "unit_price": str(p.unit_price), "currency": "INR",
+                         "order_reference": p.order_id, "refunded_or_cancelled": p.id in invalid})
+    timeline.sort(key=lambda e: e["at"])
+
+    # Confirmed purchases: purchase lines not refunded / cancelled. A screen purchase's amount is the confirmed
+    # ledger amount; other lines are quantity x unit price (INR). Currencies are never mixed.
+    valid = [p for p in purchases if p.id not in invalid]
+    tx_by_purchase = {d.purchase_id: ledger.get(d.id) for d in detections if d.purchase_id}
+    spend: list[tuple[Decimal, str]] = []
+    for p in valid:
+        tx = tx_by_purchase.get(p.id)
+        spend.append((tx.amount, tx.currency) if tx is not None and tx.status == "confirmed" else (p.unit_price * p.quantity, "INR"))
+    dates = sorted(p.purchased_at for p in valid)
+    frequency = None
+    if len(dates) >= 2:
+        gaps = [(b - a).total_seconds() / 86400 for a, b in zip(dates, dates[1:])]
+        frequency = {"median_days_between": round(statistics.median(gaps), 1), "purchases": len(dates)}
+    count = Counter(d.action for d in detections if d.status != "rejected")
+    prices = [{"at": d.created_at.isoformat(), "price": str(d.detected_price), "currency": d.currency,
+               "how": "entered by the customer" if d.source == "user" else "read from the screen"}
+              for d in detections if d.detected_price is not None and d.status != "rejected"]
+    statuses = [{"purchase_id": p.id, "status": "refunded_or_cancelled" if p.id in invalid else "confirmed",
+                 "at": p.purchased_at.isoformat()} for p in purchases]
+    tx_status = {t.status for t in ledger.values()}
+
+    sites = sorted({d.site for d in detections if d.site})
+    merchants = sorted({d.merchant for d in detections if d.merchant})
+    urls = sorted({d.product_url for d in detections if d.product_url})
+    return {
+        "product": product_dict(product),
+        "identity": {"name": product.name, "brand": product.brand, "category": product.category.name,
+                     "group": product.category.group, "merchants": merchants, "sites": sites, "product_urls": urls,
+                     "names_read": sorted({d.detected_name for d in detections})},
+        "in_catalogue": in_catalogue,
+        "summary": {
+            "confirmed_purchases": len(valid),
+            "confirmed_spending": _money_by_currency(spend),
+            "last_confirmed_purchase": dates[-1].isoformat() if dates else None,
+            "status": ("refunded" if "refunded" in tx_status and not valid else "cancelled" if "cancelled" in tx_status and not valid
+                       else "purchased" if valid else "awaiting_confirmation" if any(d.status == "pending_confirmation" for d in detections)
+                       else "not_purchased"),
+            "purchase_statuses": statuses,
+        },
+        "insights": {
+            "views": count["viewed"], "added_to_cart": count["added_to_cart"], "removed_from_cart": count["removed_from_cart"],
+            "wishlisted": count["wishlisted"], "checkouts_started": count["checkout_started"],
+            "purchase_frequency": frequency,  # None with fewer than two confirmed purchases
+            "recorded_prices": prices,
+        },
+        "timeline": timeline,
+    }
+
+
+def product_screenshot(db: Session, customer: Customer, sample_id: int) -> bytes | None:
+    """A consented, stored screenshot (consent level text_and_screenshot) of THIS customer only."""
+    smp = db.get(ScreenMlSample, sample_id)
+    if smp is None or smp.customer_id != customer.id or smp.screenshot_jpeg is None or smp.consent_level != "text_and_screenshot":
+        return None
+    return smp.screenshot_jpeg
+
+
+# ---------------------------------------------------------------- budget intelligence (planning over confirmed spending)
+def _pref(db: Session, customer: Customer) -> BudgetPreference:
+    pref = db.get(BudgetPreference, customer.id)
+    if pref is None:
+        pref = BudgetPreference(customer_id=customer.id, category_limits={}, allocations={}, alert_thresholds=[70, 90, 100],
+                                category_overrides={}, acknowledged_alerts=[], estimate_decisions={}, saved_scenarios=[])
+        db.add(pref)
+        db.flush()
+    return pref
+
+
+def actual_transactions(db: Session, customer: Customer, overrides: dict | None = None) -> list[bi.Txn]:
+    """ACTUAL spending, one row per real money movement:
+    * confirmed screen ledger rows (purchases, subscriptions, payments); refunded / cancelled / pending never count;
+    * purchase_history lines (ShopWise checkouts, demo history), except those already in the ledger (a screen purchase
+      that matched a catalogue product is in both: counted once, from the ledger) and except lines whose screen
+      transaction was refunded or cancelled.
+    Views, searches, carts, wishlists, checkouts and predictions are not here at all."""
+    overrides = overrides or {}
+    recurring_tx = set()
+    for r in db.scalars(select(RecurringExpense).where(RecurringExpense.customer_id == customer.id)):
+        if r.user_decision != "dismissed":
+            recurring_tx |= {p.get("transaction_id") for p in (r.evidence or {}).get("payments", [])}
+    out: list[bi.Txn] = []
+    in_ledger: set[int] = set()
+    rows = db.execute(select(ScreenTransaction, ScreenDetection).outerjoin(ScreenDetection, ScreenDetection.id == ScreenTransaction.detection_id)
+                      .where(ScreenTransaction.customer_id == customer.id))
+    for t, d in rows:
+        if d is not None and d.purchase_id:
+            in_ledger.add(d.purchase_id)
+        if t.status != "confirmed":
+            continue
+        key = f"ledger:{t.id}"
+        slug = None
+        if d is not None and d.matched_product_id and d.match_score >= PURCHASE_MATCH_THRESHOLD and d.matched_product:
+            slug = d.matched_product.category.slug
+        elif d is not None and d.category_id:
+            cat = db.get(ProductCategory, d.category_id)
+            slug = cat.slug if cat else None
+        category, basis = bi.classify(slug=slug, group=t.category, kind=t.kind, override=overrides.get(key))
+        unit = (t.amount / t.quantity) if t.kind == "purchase" and t.quantity else None
+        out.append(bi.Txn(key, t.occurred_at.date(), t.amount, t.currency, category, basis, t.kind, t.description, t.merchant,
+                          d.matched_product_id if (d is not None and d.match_score >= PURCHASE_MATCH_THRESHOLD) else None,
+                          t.quantity, unit, t.id in recurring_tx))
+    invalid = _invalidated_purchase_ids(db, customer)
+    for p in db.scalars(select(Purchase).where(Purchase.customer_id == customer.id)):
+        if p.id in in_ledger or p.id in invalid:
+            continue
+        key = f"purchase:{p.id}"
+        category, basis = bi.classify(slug=p.product.category.slug, group=p.product.category.group, kind="purchase",
+                                      override=overrides.get(key))
+        out.append(bi.Txn(key, p.purchased_at.date(), bi.money(p.unit_price * p.quantity), "INR", category, basis, "purchase",
+                          p.product.name, SOURCE_LABEL.get(p.source, p.source), p.product_id, p.quantity, p.unit_price))
+    return sorted(out, key=lambda t: (t.day, t.key))
+
+
+def _tracking_start(db: Session, customer: Customer, txns: list[bi.Txn]) -> date | None:
+    """When ShopWise started recording this customer's spending: the earliest transaction or screen record. Months
+    before it have no data (not zero spending)."""
+    first_det = db.scalar(select(func.min(ScreenDetection.created_at)).where(ScreenDetection.customer_id == customer.id))
+    days = [t.day for t in txns] + ([first_det.date()] if first_det else [])
+    return min(days) if days else None
+
+
+def _upcoming(db: Session, customer: Customer, today: date, decisions: dict) -> list[dict]:
+    """Upcoming ESTIMATED expenses (never actual): confirmed/likely recurring payments in the next 45 days and
+    replenishment estimates from recurring purchase patterns. Each carries its confidence and the customer's decision."""
+    out = []
+    for r in refresh_recurring_expenses(db, customer):
+        if r["user_decision"] == "dismissed" or not r["estimated_next_payment"]:
+            continue
+        if r["detection_status"] != "likely" and r["user_decision"] != "confirmed":
+            continue
+        when = r["estimated_next_payment"]
+        if today <= when <= today + timedelta(days=45):
+            key = f"recurring:{r['id']}:{when.isoformat()}"
+            out.append({"key": key, "kind": "recurring", "name": r["expense_name"], "merchant": r["merchant"],
+                        "date": when.isoformat(), "amount": r["amount"], "currency": r["currency"],
+                        "confidence": r["confidence"], "status": "confirmed recurring" if r["user_decision"] == "confirmed" else "likely recurring",
+                        "monthly_equivalent": str(recurring_expenses_engine.monthly_equivalent(Decimal(r["amount"]), r["interval_days"])),
+                        "decision": decisions.get(key)})
+    for product, pattern in detect_patterns(db, customer.id, now()):
+        if pattern.classification not in ("likely", "confirmed") or not pattern.next_expected_at:
+            continue
+        when = max(pattern.next_expected_at.date(), today)
+        if when > today + timedelta(days=45):
+            continue
+        price = pattern.last_unit_price if pattern.last_unit_price else product.price
+        qty = pattern.median_quantity
+        key = f"replenish:{product.id}:{when.isoformat()[:7]}"
+        out.append({"key": key, "kind": "replenishment", "name": product.name, "merchant": None, "date": when.isoformat(),
+                    "quantity": qty, "amount": str(bi.money(Decimal(str(price)) * Decimal(str(qty)))), "currency": "INR",
+                    "confidence": pattern.confidence, "status": f"{pattern.classification} repeat purchase",
+                    "category": bi.classify(slug=product.category.slug, group=product.category.group, kind="purchase")[0],
+                    "decision": decisions.get(key)})
+    return sorted(out, key=lambda u: u["date"])
+
+
+def budget_intelligence(db: Session, customer: Customer, today: date | None = None) -> dict:
+    today = today or now().date()
+    pref = _pref(db, customer)
+    txns = actual_transactions(db, customer, pref.category_overrides or {})
+    start = _tracking_start(db, customer, txns)
+    currencies = sorted({t.currency for t in txns}) or ["INR"]
+    primary = "INR" if "INR" in currencies else currencies[0]
+    mine = [t for t in txns if t.currency == primary]
+    hist = bi.history(mine, primary, start, today)
+    full = hist.pop("_full_series")
+    one_off = bi.one_off_keys(mine)
+    full_months = [m["month"] for m in full]
+    base_totals = []
+    for m in full:
+        m1 = bi.add_months(m["month"], 1)
+        base_totals.append(sum((t.amount for t in mine if m["month"] <= t.day < m1 and t.key not in one_off), bi.ZERO))
+    fc = bi.forecast_total(base_totals)
+    upcoming = _upcoming(db, customer, today, pref.estimate_decisions or {})
+    commitments = sum((Decimal(u["monthly_equivalent"]) for u in upcoming if u["kind"] == "recurring" and u["currency"] == primary), bi.ZERO)
+    cat_needs = bi.category_forecast(mine, primary, full_months, one_off)
+    forecast_value = fc["value"]
+    if forecast_value is not None and commitments > forecast_value:
+        forecast_value = commitments  # recurring commitments are already inside history; never below them, never added twice
+    needs = bi.reconcile_to(cat_needs, forecast_value) if forecast_value and cat_needs else cat_needs
+    this_month = bi.month_start(today)
+    actual_now: dict[str, Decimal] = defaultdict(Decimal)
+    for t in mine:
+        if bi.month_start(t.day) == this_month:
+            actual_now[t.category] += t.amount
+    budget = pref.monthly_budget
+    savings = pref.savings_target or bi.ZERO
+    allocations = {k: Decimal(str(v)) for k, v in (pref.allocations or {}).items()}
+    avg3 = Decimal(hist["windows"]["3"]["average"]) if hist["windows"]["3"].get("available") else None
+    mon = bi.monitor(month=this_month, today=today, actual_by_cat=dict(actual_now), budget=budget, allocations=allocations,
+                     forecast_month=forecast_value, thresholds=list(pref.alert_thresholds or bi.DEFAULT_THRESHOLDS),
+                     upcoming=upcoming, average_month=avg3, currency=primary)
+    acked = set(pref.acknowledged_alerts or [])
+    mon["alerts"] = [a for a in mon["alerts"] if a["key"] not in acked]
+    observed = {}
+    for d in db.scalars(select(ScreenDetection).where(ScreenDetection.customer_id == customer.id, ScreenDetection.detected_price.is_not(None),
+                                                      ScreenDetection.match_score >= PURCHASE_MATCH_THRESHOLD, ScreenDetection.status != "rejected")
+                        .order_by(ScreenDetection.created_at)):
+        if d.matched_product_id:
+            observed[d.matched_product_id] = {"price": str(d.detected_price), "currency": d.currency, "at": d.created_at.isoformat(),
+                                              "kind": "observed on screen (not necessarily paid)"}
+    split = defaultdict(Decimal)
+    last_full = full_months[-1] if full_months else None
+    for t in mine:
+        if last_full and bi.month_start(t.day) == last_full:
+            split[bi.NEED.get(t.category, "uncertain")] += t.amount
+    split_total = sum(split.values(), bi.ZERO)
+    db.commit()
+    return {
+        "currency": primary,
+        "other_currencies": [c for c in currencies if c != primary],
+        "today": today.isoformat(),
+        "planned": {"monthly_budget": bi.s(budget), "savings_target": bi.s(savings), "allocations": {k: bi.s(v) for k, v in allocations.items()},
+                    "alert_thresholds": pref.alert_thresholds, "legacy_category_limits": pref.category_limits or {}},
+        "actual": {"this_month": mon["actual"], "by_category": {k: bi.s(v) for k, v in actual_now.items()}},
+        "predicted": {"next_month": bi.s(forecast_value), "method": fc["method"], "confidence": fc["confidence"], "reason": fc["reason"],
+                      "projected_month_end": mon["projected_month_end"], "by_category": {k: bi.s(v) for k, v in needs.items()},
+                      "recurring_commitment_monthly": bi.s(commitments), "one_off_excluded": len(one_off)},
+        "history": hist,
+        "monitor": mon,
+        "allocation_suggestion": bi.suggest_allocation(budget, savings, needs, commitments) if budget else None,
+        "upcoming": upcoming,
+        "price_intelligence": bi.price_intelligence(mine, observed)[:12],
+        "needs_vs_wants": {"month": last_full.isoformat()[:7] if last_full else None,
+                           **{k: {"total": bi.s(v), "share_pct": round(float(v / split_total * 100), 1) if split_total else None}
+                              for k, v in split.items()}},
+        "performance": _performance(db, customer, full, fc, base_totals),
+        "categories": bi.CBS,
+        "transactions": [{"key": t.key, "date": t.day.isoformat(), "name": t.name, "amount": bi.s(t.amount), "currency": t.currency,
+                          "category": t.category, "basis": t.basis, "uncertain": t.basis in ("unknown", "product_group"),
+                          "need": bi.NEED.get(t.category, "uncertain"), "one_off": t.key in one_off, "recurring": t.recurring}
+                         for t in sorted(txns, key=lambda t: t.day, reverse=True)[:40]],
+        "saved_scenarios": pref.saved_scenarios or [],
+        "annual": bi.annual(mine, primary, start, today, {
+            p.month: p.budget for p in db.scalars(select(ShoppingPlan).where(ShoppingPlan.customer_id == customer.id))
+            if p.budget is not None} | ({this_month: budget} if budget else {})),
+        "tips": bi.budget_tips(today=today, monitor_out=mon, budget=budget, allocations=allocations, full_months=len(full),
+                               forecast_confidence=fc["confidence"], upcoming=upcoming, currency=primary),
+    }
+
+
+def _performance(db: Session, customer: Customer, full: list[dict], fc: dict, base_totals: list[Decimal]) -> dict:
+    """Past complete months: the planned budget (saved shopping plan), the backtest forecast of the chosen method,
+    the stored product forecast (if one was made for that month) and the actual."""
+    plans = {p.month: p for p in db.scalars(select(ShoppingPlan).where(ShoppingPlan.customer_id == customer.id))}
+    preds = {}
+    for p in db.scalars(select(BudgetPrediction).where(BudgetPrediction.customer_id == customer.id, BudgetPrediction.status == "completed")
+                        .order_by(BudgetPrediction.created_at)):
+        preds[p.month] = p
+    detail = {d["index"]: d for d in (fc["backtest"].get(fc["method"], {}).get("detail", []) if fc["method"] else [])}
+    rows = []
+    for i, m in enumerate(full):
+        plan, pred = plans.get(m["month"]), preds.get(m["month"])
+        actual = m["total"]
+        rows.append({"month": m["month"].isoformat()[:7], "actual": bi.s(actual),
+                     "planned": bi.s(plan.budget) if plan and plan.budget is not None else None,
+                     "budget_variance": bi.s(actual - plan.budget) if plan and plan.budget is not None else None,
+                     "backtest_forecast": str(detail[i]["predicted"]) if i in detail else None,
+                     "product_forecast": bi.s(pred.total_predicted) if pred and pred.total_predicted is not None else None})
+    return {"method": fc["method"], "models": {k: {kk: vv for kk, vv in v.items() if kk != "detail"} for k, v in fc["backtest"].items()},
+            "months": rows,
+            "note": "The method is re-chosen from this backtest every time, so it adapts as months accumulate; nothing else is trained."}
+
+
+def update_budget_settings(db: Session, customer: Customer, *, monthly_budget: Decimal | None = None, savings_target: Decimal | None = None,
+                           allocations: dict | None = None, alert_thresholds: list[int] | None = None, fields: set[str]) -> dict:
+    pref = _pref(db, customer)
+    if "monthly_budget" in fields:
+        pref.monthly_budget = monthly_budget
+    if "savings_target" in fields:
+        pref.savings_target = savings_target
+    if "allocations" in fields:
+        unknown = set(allocations or {}) - set(bi.CBS)
+        custom = {k for k in unknown if k.startswith("Custom: ")}
+        if unknown - custom:
+            raise ValueError(f"Unknown categories: {', '.join(sorted(unknown - custom))}")
+        pref.allocations = {k: str(bi.money(v)) for k, v in (allocations or {}).items()}
+    if "alert_thresholds" in fields:
+        pref.alert_thresholds = sorted({int(t) for t in alert_thresholds or []})
+    db.commit()
+    return budget_intelligence(db, customer)
+
+
+def set_category_override(db: Session, customer: Customer, key: str, category: str | None) -> dict:
+    """The customer's own category for one of THEIR transactions; kept across recalculations."""
+    if category is not None and category not in bi.CBS and not category.startswith("Custom: "):
+        raise ValueError("Unknown category")
+    if key not in {t.key for t in actual_transactions(db, customer)}:
+        raise LookupError("Unknown transaction")
+    pref = _pref(db, customer)
+    ov = dict(pref.category_overrides or {})
+    if category is None:
+        ov.pop(key, None)
+    else:
+        ov[key] = category
+    pref.category_overrides = ov
+    db.commit()
+    return budget_intelligence(db, customer)
+
+
+def acknowledge_alerts(db: Session, customer: Customer, keys: list[str]) -> dict:
+    pref = _pref(db, customer)
+    pref.acknowledged_alerts = sorted(set(pref.acknowledged_alerts or []) | set(keys))[-500:]
+    db.commit()
+    return {"acknowledged": len(keys)}
+
+
+def decide_estimate(db: Session, customer: Customer, key: str, decision: str, amount: Decimal | None) -> dict:
+    """Accept (optionally with an edited amount) or dismiss an upcoming ESTIMATE. Accepting plans it; it never
+    becomes actual spending."""
+    if decision not in ("accepted", "dismissed", "reset"):
+        raise ValueError("Unknown decision")
+    pref = _pref(db, customer)
+    d = dict(pref.estimate_decisions or {})
+    if decision == "reset":
+        d.pop(key, None)
+    else:
+        d[key] = {"decision": decision, "amount": str(bi.money(amount)) if amount is not None else None, "at": now().isoformat()}
+    pref.estimate_decisions = d
+    db.commit()
+    return {"key": key, "decision": d.get(key)}
+
+
+def budget_scenario(db: Session, customer: Customer, sc: bi.Scenario, save_as: str | None = None) -> dict:
+    data = budget_intelligence(db, customer)
+    needs = {k: Decimal(v) for k, v in data["predicted"]["by_category"].items()}
+    budget = Decimal(data["planned"]["monthly_budget"]) if data["planned"]["monthly_budget"] else None
+    result = bi.simulate(needs, budget, Decimal(data["planned"]["savings_target"] or "0"), sc)
+    if save_as:
+        pref = _pref(db, customer)
+        pref.saved_scenarios = [*(pref.saved_scenarios or []), {"name": save_as[:80], "at": now().isoformat(), "result": result}][-20:]
+        db.commit()
+    return result
+
+
+def budget_insights(db: Session, customer: Customer, settings: Settings) -> dict:
+    """Gemini only rewords facts computed above; every number in its sentences is validated against the facts."""
+    d = budget_intelligence(db, customer)
+    cur = d["currency"]
+    facts = []
+
+    def add(kind: str, text: str, **numbers):
+        facts.append({"id": f"bud-{len(facts) + 1}", "kind": kind, "text": text, "numbers": numbers})
+
+    pl, mon, pr = d["planned"], d["monitor"], d["predicted"]
+    fmt = (lambda v: chat_engine.inr(v)) if cur == "INR" else (lambda v: f"{cur} {v}")
+    method = {"mean_3": "3-month average", "weighted_moving_average": "weighted moving average",
+              "exponential_smoothing": "exponential smoothing", "last_month": "last month's spending"}
+    if pl["monthly_budget"] and mon["total"]:
+        t = mon["total"]
+        add("budget", f"You have spent {fmt(t['actual'])} of your {fmt(t['budget'])} budget this month ({t['utilization_pct']}%), "
+            f"leaving {fmt(t['remaining'])}.", actual=t["actual"], budget=t["budget"], remaining=t["remaining"], pct=t["utilization_pct"])
+    if pr["projected_month_end"]:
+        add("projection", f"At your usual pace, this month may end at about {fmt(pr['projected_month_end'])} "
+            f"(forecast confidence {round(pr['confidence'] * 100)}%).", projected=pr["projected_month_end"], conf=round(pr["confidence"] * 100))
+    if pr["next_month"]:
+        add("forecast", f"Next month's spending is forecast at {fmt(pr['next_month'])}, from your {method.get(pr['method'], pr['method'])}.",
+            value=pr["next_month"])
+    for c in d["history"]["categories"][:2]:
+        if c["share_pct"] is not None:
+            add("category", f"{c['category']} is {c['share_pct']}% of your spending in complete months ({fmt(c['total'])}).",
+                share=c["share_pct"], total=c["total"])
+    for a in mon["alerts"][:3]:
+        add("alert", a["text"])
+    for p in [p for p in d["price_intelligence"] if p["significant"]][:2]:
+        add("price", f"{p['name']} went from {fmt(p['previous_price'])} to {fmt(p['latest_price'])} ({p['change_pct']}%).",
+            before=p["previous_price"], after=p["latest_price"], change=p["change_pct"])
+    if not facts:
+        return {"insights": [], "source": "template", "note": "Not enough confirmed spending to explain yet."}
+    insights, source = insights_engine.generate(facts, settings.gemini_api_key, settings.gemini_model)
+    return {"insights": insights, "source": source}
+
+
+# ---------------------------------------------------------------- experiment 2: Shopping vs Shopping + Budget Intelligence
+def budget_variant(db: Session, customer: Customer, exp: Experimentation, settings: Settings) -> dict:
+    """The customer's variant, decided on the server from their customer id (never from the request).
+    Not enrolled (personalisation off, experiment not running, Flagsmith unavailable): the full experience as it was
+    before the experiment (B), so nothing changes for anyone until the experiment is started."""
+    version = settings.budget_experiment_version
+    if settings.budget_experiment_force in (SHOPPING, SHOPPING_BUDGET):
+        return {"variant": settings.budget_experiment_force, "enrolled": False, "source": "forced_for_testing", "version": version}
+    if not customer.personalization_enabled:
+        return {"variant": SHOPPING_BUDGET, "enrolled": False, "source": "opted_out", "version": version}
+    a = exp.assign_feature(settings.flagsmith_budget_feature_name, experiment_identifier(customer), control=SHOPPING,
+                           variation=SHOPPING_BUDGET, default=SHOPPING_BUDGET)
+    variant = a.variant if a.enrolled else SHOPPING_BUDGET
+    if a.enrolled:
+        seen = db.scalar(select(ExperimentEvent.id).where(
+            ExperimentEvent.customer_id == customer.id, ExperimentEvent.experiment == BUDGET_EXPERIMENT_NAME,
+            ExperimentEvent.event_name == "budget_exposure", ExperimentEvent.variant == variant).limit(1))
+        if seen is None:  # one local exposure row per customer and variant (Flagsmith records its own $flag_exposure)
+            db.add(ExperimentEvent(customer_id=customer.id, identifier=experiment_identifier(customer), variant=variant,
+                                   event_name="budget_exposure", sent_to_flagsmith=False, experiment=BUDGET_EXPERIMENT_NAME,
+                                   experiment_version=version))
+            db.commit()
+    return {"variant": variant, "enrolled": a.enrolled, "source": a.source, "version": version}
+
+
+BUDGET_EXPERIMENT_NAME = "budget_intelligence_experience"
+
+
+def track_budget_event(db: Session, customer: Customer, exp: Experimentation, settings: Settings, event: str,
+                       value: float | None = None, product_id: int | None = None) -> dict:
+    """An allow-listed event of experiment 2. The variant comes from the server; events of customers who are not
+    enrolled are not counted (and never sent to Flagsmith)."""
+    if event not in BUDGET_EVENTS or event == "budget_adherence":  # adherence is written only by the month-close job
+        raise ValueError("Unknown event")
+    v = budget_variant(db, customer, exp, settings)
+    if not v["enrolled"]:
+        return {"recorded": False, **v}
+    identifier = experiment_identifier(customer)
+    sent = exp.track(event, identifier, value)
+    db.add(ExperimentEvent(customer_id=customer.id, identifier=identifier, variant=v["variant"], event_name=event, value=value,
+                           product_id=product_id, sent_to_flagsmith=sent, experiment=BUDGET_EXPERIMENT_NAME,
+                           experiment_version=v["version"]))
+    db.commit()
+    return {"recorded": True, **v}
+
+
+def close_budget_month(db: Session, customer: Customer, exp: Experimentation, settings: Settings, month: date) -> dict | None:
+    """Primary metric, written once per customer-month: 1 when a customer with an active budget ended `month` at or
+    under it (confirmed spending only), else 0. Eligible: enrolled, a monthly budget set, and the month tracked (not
+    'not_tracked'). Customers without a budget are not in the denominator."""
+    pref = db.get(BudgetPreference, customer.id)
+    if pref is None or not pref.monthly_budget:
+        return None
+    v = budget_variant(db, customer, exp, settings)
+    if not v["enrolled"]:
+        return None
+    txns = [t for t in actual_transactions(db, customer, pref.category_overrides or {}) if t.currency == "INR"]
+    start = _tracking_start(db, customer, txns)
+    if bi.coverage(month, start, bi.add_months(month, 1)) == "not_tracked":
+        return None
+    exists = db.scalar(select(ExperimentEvent.id).where(
+        ExperimentEvent.customer_id == customer.id, ExperimentEvent.experiment == BUDGET_EXPERIMENT_NAME,
+        ExperimentEvent.event_name == "budget_adherence", ExperimentEvent.experiment_version == month.isoformat()[:7]))
+    if exists:
+        return None
+    m1 = bi.add_months(month, 1)
+    spent = sum((t.amount for t in txns if month <= t.day < m1), bi.ZERO)
+    adhered = 1.0 if spent <= pref.monthly_budget else 0.0
+    identifier = experiment_identifier(customer)
+    sent = exp.track("budget_adherence", identifier, adhered)
+    # experiment_version holds the closed month here, so a month is never counted twice.
+    db.add(ExperimentEvent(customer_id=customer.id, identifier=identifier, variant=v["variant"], event_name="budget_adherence",
+                           value=adhered, sent_to_flagsmith=sent, experiment=BUDGET_EXPERIMENT_NAME,
+                           experiment_version=month.isoformat()[:7]))
+    db.commit()
+    return {"month": month.isoformat()[:7], "spent": bi.s(spent), "budget": bi.s(pref.monthly_budget), "adhered": adhered}
+
+
+# ---------------------------------------------------------------- favourites and related products (both variants)
+def favourite_products(db: Session, customer: Customer, limit: int = 8) -> list[dict]:
+    """The products this customer comes back to most, from their own activity: screen detections linked to a
+    catalogue product with a near-certain match, ShopWise wishlist and confirmed purchases. Scored by action
+    (bought 5, cart 3, wishlist 3, view 1) and returned with what was seen where."""
+    weight = {"bought": 5, "added_to_cart": 3, "wishlisted": 3, "checkout_started": 2, "viewed": 1}
+    score: dict[int, float] = defaultdict(float)
+    seen: dict[int, dict] = {}
+    for d in db.scalars(select(ScreenDetection).where(ScreenDetection.customer_id == customer.id, ScreenDetection.status != "rejected",
+                                                      ScreenDetection.match_score >= PURCHASE_MATCH_THRESHOLD,
+                                                      ScreenDetection.matched_product_id.is_not(None)).order_by(ScreenDetection.created_at)):
+        score[d.matched_product_id] += weight.get(d.action, 0)
+        seen[d.matched_product_id] = {"merchant": d.merchant or d.site, "price": str(d.detected_price) if d.detected_price is not None else None,
+                                      "currency": d.currency, "at": d.created_at.isoformat(), "product_url": d.product_url,
+                                      "site": d.site}
+    invalid = _invalidated_purchase_ids(db, customer)
+    for p in db.scalars(select(Purchase).where(Purchase.customer_id == customer.id)):
+        if p.id not in invalid:
+            score[p.product_id] += weight["bought"]
+    for w in db.scalars(select(WishlistItem).where(WishlistItem.customer_id == customer.id)):
+        score[w.product_id] += weight["wishlisted"]
+    out = []
+    for pid, sc in sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]:
+        prod = db.get(Product, pid)
+        if prod is None or sc <= 0:
+            continue
+        out.append({**product_dict(prod), "score": sc, "last_seen_on_screen": seen.get(pid)})
+    return out
+
+
+def related_products(db: Session, customer: Customer, settings: Settings, product_id: int, include_web: bool = False) -> dict | None:
+    """Related products from real sources only, each labelled by where its price comes from:
+    * catalogue: same category and the categories the catalogue lists as related, at ShopWise's catalogue price;
+    * seen_on_screen: other products in those categories that THIS customer looked at on real shops, with the price
+      read on screen and the exact link read (or a search link on that shop, or Google Shopping: never invented);
+    * web: optional Gemini picks grounded in Google Search, with search links and no prices."""
+    prod = db.get(Product, product_id)
+    if prod is None:
+        return None
+    rel = related_map(db).get(prod.category.slug, [])
+    cats = {prod.category.slug, *rel}
+    catalogue = [{**product_dict(p), "relation": "same category" if p.category.slug == prod.category.slug else "related category",
+                  "price_kind": "ShopWise catalogue price"}
+                 for p in all_products(db) if p.id != prod.id and p.category.slug in cats]
+    catalogue.sort(key=lambda p: (p["relation"] != "same category", -p["rating"]))
+    seen = []
+    keys = set()
+    for d in db.scalars(select(ScreenDetection).where(ScreenDetection.customer_id == customer.id, ScreenDetection.status != "rejected")
+                        .order_by(ScreenDetection.created_at.desc()).limit(500)):
+        cat = (d.matched_product.category.slug if (d.matched_product and d.match_score >= PURCHASE_MATCH_THRESHOLD)
+               else (db.get(ProductCategory, d.category_id).slug if d.category_id else None))
+        if cat not in cats or (d.matched_product_id == prod.id and d.match_score >= PURCHASE_MATCH_THRESHOLD):
+            continue
+        k = (d.detected_name.lower(), (d.site or "").lower())
+        if k in keys:
+            continue
+        keys.add(k)
+        link = shopping_links.shopping_link(d.detected_name, site=d.site, product_url=d.product_url)
+        seen.append({"name": d.detected_name, "merchant": d.merchant or d.site, "site": d.site,
+                     "price": str(d.detected_price) if d.detected_price is not None else None, "currency": d.currency,
+                     "price_kind": "listed price read from your screen" if d.detected_price is not None else None,
+                     "seen_at": d.created_at.isoformat(), "link": link, "image": None})
+    web: list[dict] = []
+    web_note = None
+    if include_web:
+        if settings.gemini_api_key:
+            try:
+                found = web_picks.find([prod.name], [prod.category.name], settings.gemini_api_key, settings.gemini_model, n=3)
+                web = [{**p, "price": None, "price_kind": "not available (ShopWise never takes prices from web search)"}
+                       for p in found.get("picks", [])]
+                web_note = "Found by Gemini with Google Search; check the sources." if web else None
+            except Exception:
+                web, web_note = [], "Web search is unavailable right now."
+        else:
+            web_note = "Web suggestions need a Gemini key; none are shown."
+    return {"product": product_dict(prod), "categories": sorted(cats), "catalogue": catalogue[:8], "seen_on_screen": seen[:8],
+            "web": web, "web_note": web_note,
+            "note": "ShopWise doesn't sell these products. Catalogue prices are ShopWise's demo prices; prices read from "
+                    "your screen were the listed price when you saw them and may have changed."}
+
+
+# ---------------------------------------------------------------- experiment 2 analytics
+def _wilson(k: int, n: int) -> list[float] | None:
+    if n == 0:
+        return None
+    z, p = 1.96, k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return [round(c - h, 4), round(c + h, 4)]
+
+
+def _two_prop(k1: int, n1: int, k2: int, n2: int) -> dict:
+    if min(n1, n2) < 30:
+        return {"decided": False, "reason": f"Too few customers (need 30 per variant; have {n1} and {n2})."}
+    p1, p2, p = k1 / n1, k2 / n2, (k1 + k2) / (n1 + n2)
+    se = (p * (1 - p) * (1 / n1 + 1 / n2)) ** 0.5
+    if se == 0:
+        return {"decided": False, "reason": "No variation in the outcome."}
+    import math
+    zv = (p2 - p1) / se
+    pval = math.erfc(abs(zv) / math.sqrt(2))
+    return {"decided": pval < 0.05, "difference": round(p2 - p1, 4), "z": round(zv, 3), "p_value": round(pval, 4)}
+
+
+def budget_experiment_analytics(db: Session, include_simulated: bool) -> dict:
+    """Per variant and per population (real / demo / simulated), from the local event copy and the shared screen
+    tables. Flagsmith's own results are fetched separately; nothing here declares a winner without enough data."""
+    rows = db.execute(select(ExperimentEvent, Customer).join(Customer, Customer.id == ExperimentEvent.customer_id)
+                      .where(ExperimentEvent.experiment == BUDGET_EXPERIMENT_NAME)).all()
+    pops: dict[str, dict[str, dict]] = {}
+    members: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for e, c in rows:
+        pop = "simulated" if c.is_simulated else "demo" if c.is_demo else "real"
+        if pop == "simulated" and not include_simulated:
+            continue
+        v = pops.setdefault(pop, {}).setdefault(e.variant, {"participants": set(), "events": Counter(), "adherence": [0, 0]})
+        if e.event_name == "budget_exposure":
+            v["participants"].add(e.customer_id)
+            members[(pop, e.variant)].add(e.customer_id)
+        elif e.event_name == "budget_adherence":
+            v["adherence"][1] += 1
+            v["adherence"][0] += int((e.value or 0) >= 1)
+        else:
+            v["events"][e.event_name] += 1
+    out = {}
+    for pop, variants in pops.items():
+        out[pop] = {}
+        for variant, v in variants.items():
+            ids = list(members[(pop, variant)])
+            dets = db.execute(select(ScreenDetection.action, ScreenDetection.status, ScreenDetection.source, func.count())
+                              .where(ScreenDetection.customer_id.in_(ids or ["-"]))
+                              .group_by(ScreenDetection.action, ScreenDetection.status, ScreenDetection.source)).all()
+            total = sum(n for *_, n in dets)
+            auto = sum(n for a, st, src, n in dets if src != "user")
+            rejected = sum(n for a, st, src, n in dets if st == "rejected" and src != "user")
+            money_auto = sum(n for a, st, src, n in dets if a in ("bought", "payment", "subscription") and src != "user")
+            money_rejected = sum(n for a, st, src, n in dets if a in ("bought", "payment", "subscription") and src != "user" and st == "rejected")
+            confirmed = db.scalar(select(func.count()).select_from(ScreenTransaction).where(
+                ScreenTransaction.customer_id.in_(ids or ["-"]), ScreenTransaction.kind == "purchase", ScreenTransaction.status == "confirmed")) or 0
+            recording = db.scalar(select(func.count(func.distinct(ScreenDetection.customer_id))).where(ScreenDetection.customer_id.in_(ids or ["-"]))) or 0
+            k, n = v["adherence"]
+            out[pop][variant] = {
+                "participants": len(v["participants"]), "customers_recording": recording, "screen_detections": total,
+                "confirmed_screen_purchases": confirmed, "events": dict(v["events"]),
+                "budget_adherence": {"months": n, "adhered": k, "rate": round(k / n, 4) if n else None, "ci95": _wilson(k, n)},
+                "correction_rate": round(rejected / auto, 4) if auto else None,
+                "purchase_false_positive_rate": round(money_rejected / money_auto, 4) if money_auto else None,
+            }
+    real = out.get("real", {})
+    a, b = real.get(SHOPPING), real.get(SHOPPING_BUDGET)
+    decision = (_two_prop(a["budget_adherence"]["adhered"], a["budget_adherence"]["months"], b["budget_adherence"]["adhered"],
+                          b["budget_adherence"]["months"]) if a and b else
+                {"decided": False, "reason": "No real customers in both variants yet."})
+    return {"experiment": BUDGET_EXPERIMENT_NAME, "primary_metric": "budget_adherence", "populations": out,
+            "primary_decision_real_customers": decision,
+            "note": "Rates are per customer-month with an active budget. Demo and simulated customers are never mixed into real results."}

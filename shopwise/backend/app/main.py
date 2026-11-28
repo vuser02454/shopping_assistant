@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, condecimal
 from sqlalchemy import func, or_, select
@@ -118,6 +118,11 @@ class ScreenDetectionIn(BaseModel):
     detection_confidence: float | None = Field(None, ge=0, le=1)
     extraction_confidence: float | None = Field(None, ge=0, le=1)
     source: Literal["user", "desktop_ocr", "browser_ocr"] | None = None
+    # Semantic role of the name on screen. Non-product roles (delivery person, status, ...) are rejected outright.
+    product_role: Literal["PURCHASED_PRODUCT", "VIEWED_PRODUCT", "PRODUCT_RECOMMENDATION", "WISHLIST_PRODUCT",
+                          "CART_PRODUCT", "SEARCH_RESULT_PRODUCT", "UNKNOWN"] | None = None
+    product_role_confidence: float | None = Field(None, ge=0, le=1)
+    product_role_source: Literal["this_screen", "earlier_frame"] | None = None
 
 
 class MlConsentIn(BaseModel):
@@ -201,6 +206,45 @@ class PlanIn(BaseModel):
     items: list[PlanItemIn] = Field(max_length=200)
 
 
+class BudgetSettingsIn(BaseModel):
+    """Planned figures only. Omitted fields are left as they are."""
+    monthly_budget: Money | None = None
+    savings_target: Money | None = None
+    allocations: dict[Annotated[str, Field(max_length=60)], Money] | None = None
+    alert_thresholds: list[Annotated[int, Field(ge=1, le=200)]] | None = Field(None, max_length=6)
+
+
+class CategoryOverrideIn(BaseModel):
+    key: str = Field(max_length=40, pattern=r"^(ledger|purchase):\d+$")
+    category: str | None = Field(None, max_length=60)
+
+
+class AlertAckIn(BaseModel):
+    keys: list[Annotated[str, Field(max_length=120)]] = Field(max_length=50)
+
+
+class EstimateDecisionIn(BaseModel):
+    key: str = Field(max_length=120)
+    decision: Literal["accepted", "dismissed", "reset"]
+    amount: Money | None = None
+
+
+class BudgetEventIn(BaseModel):
+    event: str = Field(max_length=40)
+    value: float | None = Field(None, ge=0, le=1_000_000)
+    product_id: int | None = None
+
+
+class ScenarioIn(BaseModel):
+    """A what-if over the forecast: never changes actual records. Saved only when save_as is given."""
+    monthly_budget: Money | None = None
+    savings_target: Money | None = None
+    category_change_pct: dict[Annotated[str, Field(max_length=60)], Annotated[float, Field(ge=-100, le=500)]] = {}
+    price_change_pct: dict[Annotated[str, Field(max_length=60)], Annotated[float, Field(ge=-90, le=500)]] = {}
+    cancel_recurring: list[dict[str, Annotated[str, Field(max_length=120)]]] = Field([], max_length=20)
+    save_as: str | None = Field(None, max_length=80)
+
+
 # ---------------------------------------------------------------- routes
 def register(app: FastAPI) -> None:
     @app.get("/health")
@@ -236,6 +280,25 @@ def register(app: FastAPI) -> None:
             stmt = stmt.where(or_(func.lower(Product.name).like(like), func.lower(Product.brand).like(like),
                                   func.lower(ProductCategory.name).like(like), func.lower(ProductCategory.group).like(like)))
         return [services.product_dict(p) for p in db.scalars(stmt.order_by(Product.id))]
+
+    # Purchase-driven personal catalogue: built only from this customer's confirmed purchases (server-side identity).
+    @app.get("/catalogue/personal")
+    def personal_catalogue(db: DB, customer: Me):
+        return services.personal_catalogue(db, customer)
+
+    @app.get("/catalogue/personal/products/{product_id}")
+    def personal_product(product_id: int, db: DB, customer: Me):
+        out = services.product_intelligence(db, customer, product_id)
+        if out is None:
+            raise HTTPException(404, "No shopping activity of yours for this product")
+        return out
+
+    @app.get("/catalogue/personal/screenshots/{sample_id}")
+    def personal_screenshot(sample_id: int, db: DB, customer: Me):
+        jpeg = services.product_screenshot(db, customer, sample_id)
+        if jpeg is None:
+            raise HTTPException(404, "No stored screenshot")
+        return Response(content=jpeg, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 
     @app.get("/products/{product_id}")
     def product(product_id: int, db: DB):
@@ -333,7 +396,8 @@ def register(app: FastAPI) -> None:
                 site=body.site, keywords=body.keywords, action=body.action, confirmation=body.confirmation,
                 merchant=body.merchant, brand=body.brand, quantity=body.quantity, product_url=body.product_url,
                 order_reference=body.order_reference, detection_confidence=body.detection_confidence,
-                extraction_confidence=body.extraction_confidence, source=body.source)
+                extraction_confidence=body.extraction_confidence, source=body.source, product_role=body.product_role,
+                product_role_confidence=body.product_role_confidence, product_role_source=body.product_role_source)
         except PermissionError as exc:
             raise HTTPException(409, str(exc))
 
@@ -498,6 +562,77 @@ def register(app: FastAPI) -> None:
         db.refresh(p)
         return services.prediction_dict(db, p)
 
+    # Experiment 2 (Shopping vs Shopping + Budget Intelligence). Variant decided on the server from the customer id.
+    @app.get("/experiments/budget-intelligence")
+    def budget_experiment_variant(db: DB, customer: Me):
+        return services.budget_variant(db, customer, state.experiment, state.settings)
+
+    @app.post("/experiments/budget-intelligence/events", status_code=202)
+    def budget_experiment_event(body: BudgetEventIn, db: DB, customer: Me):
+        try:
+            return services.track_budget_event(db, customer, state.experiment, state.settings, body.event, body.value, body.product_id)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+
+    @app.get("/shopping/favourites")
+    def shopping_favourites(db: DB, customer: Me):
+        return services.favourite_products(db, customer)
+
+    @app.get("/shopping/related/{product_id}")
+    def shopping_related(product_id: int, db: DB, customer: Me, web: bool = False):
+        out = services.related_products(db, customer, state.settings, product_id, include_web=web)
+        if out is None:
+            raise HTTPException(404, "Product not found")
+        return out
+
+    @app.get("/admin/budget-experiment", dependencies=[Depends(require_admin)])
+    def admin_budget_experiment(db: DB, include_simulated: bool = False):
+        out = services.budget_experiment_analytics(db, include_simulated)
+        out["flagsmith"] = _budget_flagsmith_status()
+        return out
+
+    # Budget intelligence: actual (confirmed only) / planned / predicted, kept apart. Customer from the session only.
+    @app.get("/budget/intelligence")
+    def budget_intelligence(db: DB, customer: Me):
+        return services.budget_intelligence(db, customer)
+
+    @app.put("/budget/settings")
+    def budget_settings(body: BudgetSettingsIn, db: DB, customer: Me):
+        try:
+            return services.update_budget_settings(db, customer, monthly_budget=body.monthly_budget, savings_target=body.savings_target,
+                                                   allocations=body.allocations, alert_thresholds=body.alert_thresholds,
+                                                   fields=body.model_fields_set)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+
+    @app.put("/budget/categories")
+    def budget_category(body: CategoryOverrideIn, db: DB, customer: Me):
+        try:
+            return services.set_category_override(db, customer, body.key, body.category)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+        except LookupError:
+            raise HTTPException(404, "Unknown transaction")
+
+    @app.post("/budget/alerts/ack")
+    def budget_alert_ack(body: AlertAckIn, db: DB, customer: Me):
+        return services.acknowledge_alerts(db, customer, body.keys)
+
+    @app.post("/budget/estimates")
+    def budget_estimate(body: EstimateDecisionIn, db: DB, customer: Me):
+        return services.decide_estimate(db, customer, body.key, body.decision, body.amount)
+
+    @app.post("/budget/scenario")
+    def budget_scenario(body: ScenarioIn, db: DB, customer: Me):
+        from app.engines.budget_intelligence import Scenario
+        sc = Scenario(budget=body.monthly_budget, savings=body.savings_target, category_change_pct=body.category_change_pct,
+                      price_change_pct=body.price_change_pct, cancel_recurring=body.cancel_recurring)
+        return services.budget_scenario(db, customer, sc, body.save_as)
+
+    @app.get("/budget/insights")
+    def budget_insights(db: DB, customer: Me):
+        return services.budget_insights(db, customer, state.settings)
+
     @app.get("/budget/preferences")
     def prefs(db: DB, customer: Me):
         return services.get_preferences(db, customer)
@@ -596,3 +731,25 @@ def winner(data: dict) -> dict:
     if not any(metric.get("inference", {}).values()):
         return {"decided": False, "reason": "Not enough data for inference yet."}
     return {"decided": False, "reason": "No variation is ahead with 95% certainty yet."}
+
+
+def _budget_flagsmith_status() -> dict:
+    """Experiment 2 as Flagsmith sees it (status, results). Same winner rule as experiment 1; nothing computed here."""
+    s = state.settings
+    if not (s.flagsmith_master_api_key and s.flagsmith_environment_key and s.flagsmith_budget_experiment_id):
+        return {"configured": False, "message": "Run scripts/bootstrap_flagsmith.py --budget-experiment to create it (it is not started)."}
+    admin = FlagsmithAdminClient(s.flagsmith_api_url, s.flagsmith_master_api_key, timeout=15)
+    try:
+        exp = admin.get_experiment(s.flagsmith_environment_key, s.flagsmith_budget_experiment_id)
+        results = admin.get_results(s.flagsmith_environment_key, s.flagsmith_budget_experiment_id)
+        metrics = {m["id"]: m for m in admin.list_metrics(s.flagsmith_environment_key)}
+    except Exception as exc:
+        return {"configured": True, "error": f"Could not reach Flagsmith: {exc}"}
+    finally:
+        admin.close()
+    data = {"configured": True, "experiment": {k: exp.get(k) for k in ("id", "name", "status", "hypothesis", "started_at", "completed_at")},
+            "metrics": [{"id": m["metric"] if isinstance(m, dict) else m,
+                         "event": metrics.get(m["metric"] if isinstance(m, dict) else m, {}).get("definition", {}).get("event")}
+                        for m in exp.get("metrics", [])], "results": results}
+    data["winner"] = winner(data)
+    return data

@@ -1,0 +1,56 @@
+{
+ "generated_at": "2026-11-28T22:07:09.605505+00:00",
+ "customers_evaluated": 1,
+ "customers": [
+  {
+   "customer": "Asha (demo)",
+   "complete_months": 5,
+   "chosen": "mean_3"
+  }
+ ],
+ "models": {
+  "mean_3": {
+   "points": 2,
+   "mae": 1566.0,
+   "rmse": 1609.58,
+   "wape_pct": 61.4,
+   "bias": -372.0
+  },
+  "weighted_moving_average": {
+   "points": 2,
+   "mae": 1703.55,
+   "rmse": 1725.44,
+   "wape_pct": 66.8,
+   "bias": -273.95
+  },
+  "exponential_smoothing": {
+   "points": 2,
+   "mae": 1689.88,
+   "rmse": 1724.46,
+   "wape_pct": 66.2,
+   "bias": -343.62
+  },
+  "last_month": {
+   "points": 2,
+   "mae": 2341.5,
+   "rmse": 2341.6,
+   "wape_pct": 91.8,
+   "bias": 21.5
+  }
+ },
+ "category_mean3": {
+  "Groceries": {
+   "points": 2,
+   "mae": 104.0
+  },
+  "Health & Wellness": {
+   "points": 2,
+   "mae": 1366.0
+  },
+  "Personal Care": {
+   "points": 2,
+   "mae": 140.0
+  }
+ },
+ "note": "Seeded demo / simulated history only; no real customer has 5+ complete months yet. Treat as a smoke test of the method, not as accuracy evidence."
+}

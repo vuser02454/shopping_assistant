@@ -16,6 +16,10 @@ def anon():
     return {"X-Session-Id": f"test-{uuid.uuid4().hex}"}
 
 
+# What the desktop sends for a name read as the order's item on the confirmation screen itself.
+ITEM = {"product_role": "PURCHASED_PRODUCT", "product_role_confidence": 0.95, "product_role_source": "this_screen"}
+
+
 def post(client, h, **body):
     base = {"name": "Aurora Wireless Headphones", "price": "4999", "currency": "INR", "site": "www.shop.example.com",
             "keywords": ["add to cart"], "confirmation": "auto", "detection_confidence": 0.9}
@@ -47,8 +51,25 @@ def test_rules__non_money_actions_never_create_money():
 def test_rules__auto_purchase_needs_order_reference_and_confidence():
     assert decide("bought", confirmation="auto", detection_confidence=0.99, order_reference=None, has_amount=True).status == "pending_confirmation"
     assert decide("bought", confirmation="auto", detection_confidence=0.6, order_reference="402-77", has_amount=True).status == "pending_confirmation"
-    assert decide("bought", confirmation="auto", detection_confidence=0.9, order_reference="402-77", has_amount=True).status == "confirmed"
+    assert decide("bought", confirmation="auto", detection_confidence=0.9, order_reference="402-77", has_amount=True,
+                  product_role="PURCHASED_PRODUCT", product_role_confidence=0.9, product_role_source="this_screen").status == "confirmed"
     assert decide("bought", confirmation="user", detection_confidence=None, order_reference=None, has_amount=True).status == "confirmed"
+
+
+def test_rules__auto_purchase_needs_the_order_item_read_on_this_screen():
+    """Semantic role gate: only a PURCHASED_PRODUCT read on the confirmation screen itself is auto-confirmed."""
+    strong = dict(confirmation="auto", detection_confidence=0.95, order_reference="402-77", has_amount=True)
+    ok = dict(product_role="PURCHASED_PRODUCT", product_role_confidence=0.9, product_role_source="this_screen")
+    assert decide("bought", **strong, **ok).status == "confirmed"
+    for change in ({"product_role": None}, {"product_role": "PRODUCT_RECOMMENDATION"}, {"product_role": "VIEWED_PRODUCT"},
+                   {"product_role": "CART_PRODUCT"}, {"product_role": "UNKNOWN"}, {"product_role_source": "earlier_frame"},
+                   {"product_role_source": None}, {"product_role_confidence": 0.6}, {"product_role_confidence": None}):
+        for action in ("bought", "payment", "subscription"):
+            d = decide(action, **strong, **{**ok, **change})
+            assert d.status == "pending_confirmation" and d.ledger_status == "pending_confirmation", (action, change)
+    # The customer's own confirmation is unaffected: they decide.
+    assert decide("bought", confirmation="user", detection_confidence=None, order_reference=None, has_amount=True,
+                  product_role="PRODUCT_RECOMMENDATION").status == "confirmed"
 
 
 def test_rules__merchant_from_site():
@@ -96,9 +117,28 @@ def test_4_confirm_purchase__ledger_confirmed__cart_updated__spending_updated(cl
 
 def test_4b_order_reference_with_high_confidence__auto_confirmed(client):
     h = anon()
-    r = post(client, h, action="bought", order_reference="402-1234567-1", detection_confidence=0.95)
+    r = post(client, h, action="bought", order_reference="402-1234567-1", detection_confidence=0.95, **ITEM)
     assert r["status"] == "confirmed"
     assert month_total(client, h) == D("4999")
+
+
+def test_4e_recommendation_or_earlier_frame_on_order_screen__never_auto_confirmed(client):
+    for i, role in enumerate(({"product_role": "PRODUCT_RECOMMENDATION", "product_role_confidence": 0.85, "product_role_source": "this_screen"},
+                              {**ITEM, "product_role_source": "earlier_frame"}, {})):
+        h = anon()
+        r = post(client, h, action="bought", order_reference=f"FNC-{i}", detection_confidence=0.95, **role)
+        assert r["status"] == "pending_confirmation" and r["requires_confirmation"], role
+        assert month_total(client, h) == 0
+        assert [t["status"] for t in client.get("/screen/transactions", headers=h).json()] == ["pending_confirmation"]
+
+
+def test_4f_non_product_role_is_rejected(client):
+    h = anon()
+    for role in ("DELIVERY_PERSON", "ORDER_STATUS", "MERCHANT_NAME"):
+        r = client.post("/screen-detections", headers=h, json={"name": "Whiskers the Cat", "action": "bought", "confirmation": "auto",
+                                                              "product_role": role})
+        assert r.status_code == 422, role
+    assert client.get("/screen/transactions", headers=h).json() == []
 
 
 def test_4c_not_purchased__nothing_counted(client):
@@ -123,8 +163,8 @@ def test_5_same_screen_repeatedly__one_event(client):
     first = post(client, h, action="added_to_cart")
     again = post(client, h, action="added_to_cart")
     assert again["duplicate"] and again["id"] == first["id"]
-    r1 = post(client, h, action="bought", order_reference="ORD-77", detection_confidence=0.95, name="Order summary item")
-    r2 = post(client, h, action="bought", order_reference="ORD-77", detection_confidence=0.95, name="Order summary item")
+    r1 = post(client, h, action="bought", order_reference="ORD-77", detection_confidence=0.95, **ITEM, name="Order summary item")
+    r2 = post(client, h, action="bought", order_reference="ORD-77", detection_confidence=0.95, **ITEM, name="Order summary item")
     assert r2["duplicate"] and r1["id"] == r2["id"]
     assert len(client.get("/screen/transactions", headers=h).json()) == 1
 
@@ -165,7 +205,7 @@ def test_7_two_unrelated_purchases_same_merchant__not_recurring(client):
 
 def test_8_refund__excluded_from_spending(client):
     h = anon()
-    r = post(client, h, action="bought", order_reference="R-1", detection_confidence=0.95)
+    r = post(client, h, action="bought", order_reference="R-1", detection_confidence=0.95, **ITEM)
     assert month_total(client, h) == D("4999")
     tx = client.get("/screen/transactions", headers=h).json()[0]
     client.post(f"/screen/transactions/{tx['id']}/status", headers=h, json={"status": "refunded"})
@@ -176,8 +216,8 @@ def test_8_refund__excluded_from_spending(client):
 
 def test_8b_currencies_are_never_added_together(client):
     h = anon()
-    post(client, h, action="bought", order_reference="U-1", detection_confidence=0.95, price="20", currency="USD", name="Ebook one")
-    post(client, h, action="bought", order_reference="I-1", detection_confidence=0.95, price="300", currency="INR", name="Ebook two")
+    post(client, h, action="bought", order_reference="U-1", detection_confidence=0.95, **ITEM, price="20", currency="USD", name="Ebook one")
+    post(client, h, action="bought", order_reference="I-1", detection_confidence=0.95, **ITEM, price="300", currency="INR", name="Ebook two")
     cur = client.get("/screen/expenses", headers=h).json()["currencies"]
     assert cur["USD"]["total_spending"] == "20.00" and cur["INR"]["total_spending"] == "300.00"
 
@@ -194,7 +234,7 @@ def test_9_desktop_detection_visible_to_web_overview(client):
 
 def test_10_customer_a_cannot_touch_customer_b(client):
     a, b = anon(), anon()
-    r = post(client, b, action="bought", order_reference="B-1", detection_confidence=0.95)
+    r = post(client, b, action="bought", order_reference="B-1", detection_confidence=0.95, **ITEM)
     tx = client.get("/screen/transactions", headers=b).json()[0]
     assert client.post(f"/screen-detections/{r['id']}/resolve", headers=a, json={"decision": "not_purchased"}).status_code == 404
     assert client.patch(f"/screen-detections/{r['id']}", headers=a, json={"price": "1"}).status_code == 404

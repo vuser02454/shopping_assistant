@@ -100,6 +100,18 @@ detector stays silent (it needs English shopping trigger words); where it fires,
 European/US web pages from 2018–19; the existing detector was tuned for Indian ₹ sites.
 Activity detection cannot be compared yet: that needs labelled recordings.
 
+### Semantic roles (which text is the purchased product)
+
+Production uses rules + layout (`desktop/src/semantics.cjs`, see ARCHITECTURE.md), not a trained model. The existing
+models cannot supply roles: the element detector's PRODUCT_NAME box says "a product title" but not whose (order item vs
+recommendation), and no dataset here has order-confirmation or delivery-tracking screens or any role labels (Klarna labels
+only the main product on product pages; the Quick Commerce recordings have no confirmations and no human labels yet).
+Detector boxes are accepted as extra evidence (`detect(lines, { elements })`) for offline evaluation only; they can
+raise a product role's confidence and turn a conflicting DELIVERY_PERSON into UNKNOWN, never pick the role.
+Annotation events may now carry `entities: [{text, role}]` (validated in `ml/annotation/schema.py`) so human labels can
+include roles. A learned role classifier needs those labels from several app types (food delivery, grocery, e-commerce,
+subscriptions, payments) with positives and negatives, split by recording / merchant, and evaluated on unseen apps.
+
 ## Labels: Admin → Label recordings
 
 `/admin/labels` (admin token) shows the 22 recordings, test recordings first. Keys: N opens the next pending AI

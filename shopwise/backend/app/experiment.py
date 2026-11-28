@@ -21,6 +21,17 @@ log = logging.getLogger("shopwise.experiment")
 
 TRADITIONAL, PERSONALIZED = "traditional", "personalized"
 
+# Experiment 2: "ShopWise Shopping vs Budget Intelligence" (feature `budget_intelligence_experience`).
+# Both variants keep the whole screen-recording pipeline; only how its intelligence is presented differs.
+SHOPPING, SHOPPING_BUDGET = "shopping", "shopping_budget"  # control (A) / variation (B)
+BUDGET_EXPERIMENT = "budget_intelligence_experience"
+# Events of experiment 2 (each is a Flagsmith metric; also copied to experiment_events).
+BUDGET_EVENTS = {
+    "budget_adherence",          # primary: value 1 / 0 per customer-month with an active budget (scripts/close_budget_month.py)
+    "budget_dashboard_view", "budget_tip_view", "budget_tip_action", "budget_simulation",
+    "favourite_click", "related_click", "product_intelligence_view",
+}
+
 # Events sent to Flagsmith (also the metric event names created by the bootstrap script).
 EVENT_ENGAGEMENT = "product_engagement"  # primary: click, wishlist or add-to-cart on a recommended product
 EVENT_REC_CLICK = "recommendation_click"
@@ -63,15 +74,21 @@ class Experimentation:
         return self._client
 
     def assign(self, identifier: str) -> Assignment:
+        return self.assign_feature(self.settings.flagsmith_feature_name, identifier, control=TRADITIONAL,
+                                   variation=PERSONALIZED, default=PERSONALIZED)
+
+    def assign_feature(self, feature: str, identifier: str, *, control: str, variation: str, default: str) -> Assignment:
+        """Evaluates one experiment flag for a stable identifier (Flagsmith hashes it, so a customer keeps their
+        variant across requests and devices). Not configured / failed: the default, not enrolled."""
         client = self.client()
         if client is None:
-            return Assignment(PERSONALIZED, False, "default")
+            return Assignment(default, False, "default")
         try:
-            flag = client.get_experiment_flag(self.settings.flagsmith_feature_name, identifier=identifier)
+            flag = client.get_experiment_flag(feature, identifier=identifier)
         except Exception as exc:
-            log.warning("Flagsmith evaluation failed, using personalized default: %s", exc)
-            return Assignment(PERSONALIZED, False, "default")
-        variant = PERSONALIZED if str(getattr(flag, "value", "")) == PERSONALIZED else TRADITIONAL
+            log.warning("Flagsmith evaluation of %s failed, using default %s: %s", feature, default, exc)
+            return Assignment(default, False, "default")
+        variant = variation if str(getattr(flag, "value", "")) == variation else control
         experiment = getattr(flag, "experiment", None)
         return Assignment(variant, bool(experiment and experiment.in_experiment), "flagsmith")
 

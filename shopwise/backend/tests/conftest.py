@@ -23,6 +23,14 @@ class FakeExperiment:
         variant = self.force or (PERSONALIZED if hash(identifier) % 2 else TRADITIONAL)
         return Assignment(variant, True, "flagsmith")
 
+    def assign_feature(self, feature, identifier, *, control, variation, default):
+        """Second experiment: deterministic per identifier (stable), or forced with force_budget."""
+        forced = getattr(self, "force_budget", None)
+        if forced == "not_enrolled":
+            return Assignment(default, False, "flagsmith")
+        variant = forced or (variation if sum(map(ord, identifier)) % 2 else control)
+        return Assignment(variant, True, "flagsmith")
+
     def track(self, event, identifier, value=None):
         self.tracked.append((event, identifier, value))
         return True

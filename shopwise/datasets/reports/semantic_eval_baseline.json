@@ -1,0 +1,127 @@
+{
+ "detector": "pre-change detect.cjs (git HEAD 6242e53)",
+ "screens": 36,
+ "cases": 27,
+ "sequences": 3,
+ "apps": 12,
+ "action_accuracy": 1,
+ "product": {
+  "precision": 0.743,
+  "recall": 0.929,
+  "tp": 26,
+  "fp": 9,
+  "fn": 2,
+  "correct_none": 1,
+  "false_identification_rate": 0.257
+ },
+ "false_purchase_rate": 0.35,
+ "false_purchases": 7,
+ "money_screens": 20,
+ "false_auto_confirmations": 0,
+ "missed_auto_confirmations": 1,
+ "delivery_person_named_as_product": 2,
+ "roles": "not reported by this detector",
+ "temporal_checks": "6/11",
+ "latency_ms": {
+  "median": 0.14,
+  "p95": 3.1,
+  "max": 4
+ },
+ "by_app": {
+  "food_delivery_tracking": {
+   "frames": 14,
+   "product_ok": 8,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "grocery": {
+   "frames": 3,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "ecommerce_product_page": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "search_results": {
+   "frames": 1,
+   "product_ok": 0,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "shopping_cart": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "checkout": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "wishlist": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "order_confirmation": {
+   "frames": 3,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "delivery_tracking": {
+   "frames": 1,
+   "product_ok": 1,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "subscription": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "payment": {
+   "frames": 2,
+   "product_ok": 2,
+   "roles": 0,
+   "roles_ok": 0
+  },
+  "ecommerce": {
+   "frames": 4,
+   "product_ok": 4,
+   "roles": 0,
+   "roles_ok": 0
+  }
+ },
+ "errors": [
+  "food-fnc-tracking: product \"Katsu Curry\" (expected null)",
+  "food-fnc-tracking: FALSE PURCHASE \"Katsu Curry\"",
+  "food-rider-name-only: product \"Sam Carter\" (expected null)",
+  "food-rider-name-only: FALSE PURCHASE \"Sam Carter\"",
+  "food-no-headers: product \"Katsu Curry Bowl\" (expected null)",
+  "food-no-headers: FALSE PURCHASE \"Katsu Curry Bowl\"",
+  "food-rider-heading-only: product \"Whiskers the Cat\" (expected null)",
+  "food-rider-heading-only: FALSE PURCHASE \"Whiskers the Cat\"",
+  "grocery-search: product \"Amul Gold Full Cream Milk 500 ml\" (expected null)",
+  "ecom-search-grid: product \"Nike Pegasus 40 Running Shoes\" (expected null)",
+  "order-confirm-grid-recs: product \"Philips Air Fryer HD9252\" (expected null)",
+  "order-confirm-grid-recs: FALSE PURCHASE \"Philips Air Fryer HD9252\"",
+  "seq-food-cart-to-delivery#4: product \"Pad Thai Noodles\" (expected \"Katsu Curry Set\")",
+  "seq-food-cart-to-delivery#4: FALSE PURCHASE \"Pad Thai Noodles\"",
+  "seq-food-cart-to-delivery#4: role_source null (expected earlier_frame)",
+  "seq-food-cart-to-delivery#5: product \"Mango Sticky Rice\" (expected \"Katsu Curry Set\")",
+  "seq-food-cart-to-delivery#5: FALSE PURCHASE \"Mango Sticky Rice\"",
+  "seq-food-cart-to-delivery#5: role_source null (expected earlier_frame)",
+  "seq-food-cart-to-delivery#5: duplicate_of_previous false (expected true)",
+  "seq-viewed-then-other-purchase#2: role_source null (expected this_screen)",
+  "seq-viewed-then-other-purchase#2: auto_confirmable false (expected true)"
+ ]
+}

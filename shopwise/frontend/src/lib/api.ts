@@ -226,3 +226,99 @@ export function track(body: {
 }) {
   return api<{ recorded: boolean }>("/events", { method: "POST", json: body }).catch(() => null);
 }
+
+// ---------------------------------------------------------------- purchase-driven personal catalogue
+export type PersonalCategory = { slug: string; name: string; group: string; kind: "purchased" | "related"; purchases: number;
+  last_purchased_at: string | null; because_of: string[] };
+export type PersonalProduct = Product & { relevance: "purchased" | "same_category" | "related_category"; reason: string;
+  last_purchased_at: string | null };
+export type PersonalCatalogue = { state: "empty" | "ready"; evidence_count: number; categories: PersonalCategory[];
+  products: PersonalProduct[]; computed_at: string };
+export type TimelineEvent = {
+  at: string; kind: "screen" | "purchase"; action: string; status: string; detection_id?: number; purchase_id?: number;
+  name_read?: string; price_read?: string | null; currency?: string | null; quantity?: number; site?: string | null;
+  merchant?: string | null; product_url?: string | null; order_reference?: string | null; source?: string; source_label?: string;
+  unit_price?: string; refunded_or_cancelled?: boolean;
+  evidence?: {
+    ai_detected: { detector: string | null; source: string; detection_confidence: number | null; extraction_confidence: number | null;
+      match_score: number; detected_at: string } | null;
+    customer_confirmed: { how: string; at: string } | null;
+    transaction: { status: string; amount: string; currency: string; order_reference: string | null;
+      confirmation_source: string | null; verified: boolean } | null;
+    screenshot_sample_id: number | null;
+  };
+};
+export type ProductIntelligence = {
+  product: Product;
+  identity: { name: string; brand: string; category: string; group: string; merchants: string[]; sites: string[];
+    product_urls: string[]; names_read: string[] };
+  in_catalogue: boolean;
+  summary: { confirmed_purchases: number; confirmed_spending: Record<string, string>; last_confirmed_purchase: string | null;
+    status: "purchased" | "refunded" | "cancelled" | "awaiting_confirmation" | "not_purchased";
+    purchase_statuses: { purchase_id: number; status: string; at: string }[] };
+  insights: { views: number; added_to_cart: number; removed_from_cart: number; wishlisted: number; checkouts_started: number;
+    purchase_frequency: { median_days_between: number; purchases: number } | null;
+    recorded_prices: { at: string; price: string; currency: string | null; how: string }[] };
+  timeline: TimelineEvent[];
+};
+
+/** A binary response (a stored screenshot) with the session headers an <img src> can't send. */
+export async function apiBlob(path: string): Promise<Blob | null> {
+  const headers: Record<string, string> = { "X-Session-Id": sessionId() };
+  const cid = customerId();
+  if (cid) headers["X-Customer-Id"] = cid;
+  const res = await fetch(`${API}${path}`, { headers });
+  return res.ok ? res.blob() : null;
+}
+
+// ---------------------------------------------------------------- budget intelligence (GET /budget/intelligence)
+export type BudgetAlert = { key: string; level: "info" | "warning" | "danger"; text: string };
+export type BudgetUpcoming = { key: string; kind: "recurring" | "replenishment"; name: string; merchant: string | null; date: string;
+  amount: string; currency: string; confidence: number; status: string; quantity?: number; category?: string;
+  monthly_equivalent?: string; decision: { decision: "accepted" | "dismissed"; amount: string | null } | null };
+export type ModelScore = { points: number; mae?: number; rmse?: number; mape_pct?: number | null; wape_pct?: number | null; bias?: number };
+export type BudgetIntelligence = {
+  currency: string; other_currencies: string[]; today: string;
+  planned: { monthly_budget: string | null; savings_target: string | null; allocations: Record<string, string>; alert_thresholds: number[] };
+  actual: { this_month: string; by_category: Record<string, string> };
+  predicted: { next_month: string | null; method: string | null; confidence: number; reason: string; projected_month_end: string | null;
+    by_category: Record<string, string>; recurring_commitment_monthly: string; one_off_excluded: number };
+  history: {
+    series: { month: string; total: string | null; transactions: number; coverage: "full" | "partial" | "in_progress" | "not_tracked" }[];
+    coverage: { tracking_start: string | null; full_months: number; note: string | null };
+    windows: Record<string, { available: boolean; total?: string; average?: string; median?: string; transactions?: number; full_months?: number }>;
+    categories: { category: string; total: string; share_pct: number | null; need: string }[];
+    top_products: { name: string; total: string; count: number; category: string }[];
+    average_transaction: string | null; purchase_frequency_per_month: number | null;
+    growth: { month: string; change_pct: number | null }[]; unusual_months: { month: string; total: string; z: number }[];
+  };
+  monitor: { month: string; actual: string; projected_month_end: string | null; elapsed_days: number; days_in_month: number;
+    total: { budget: string; actual: string; remaining: string; utilization_pct: number; variance: string; overspent: string } | null;
+    categories: { category: string; actual: string; allocated: string | null; remaining: string | null; utilization_pct: number | null; variance: string | null }[];
+    alerts: BudgetAlert[] };
+  allocation_suggestion: { budget: string; savings: string; unallocated: string; insufficient: boolean; shortfall: string; notes: string[];
+    allocations: { category: string; suggested: string; forecast: string; need: string; why: string }[] } | null;
+  upcoming: BudgetUpcoming[];
+  price_intelligence: { product_id: number; name: string; category: string; purchases: number; previous_price: string | null; latest_price: string;
+    average_price: string; change_pct: number | null; significant: boolean; observed_price: { price: string; currency: string | null; at: string } | null }[];
+  needs_vs_wants: { month: string | null } & Record<string, { total: string; share_pct: number | null } | string | null>;
+  performance: { method: string | null; models: Record<string, ModelScore>; note: string;
+    months: { month: string; actual: string; planned: string | null; budget_variance: string | null; backtest_forecast: string | null; product_forecast: string | null }[] };
+  categories: string[];
+  transactions: { key: string; date: string; name: string; amount: string; currency: string; category: string; basis: string; uncertain: boolean;
+    need: string; one_off: boolean; recurring: boolean }[];
+  saved_scenarios: { name: string; at: string }[];
+  annual: { from: string; to: string; currency: string; total: string; transactions: number; average_full_month: string | null;
+    full_months: number; tracked_months: number; highest_month: { month: string; total: string } | null; lowest_month: { month: string; total: string } | null;
+    months: { month: string; total: string | null; coverage: string; target: string | null; variance: string | null }[];
+    by_category: { category: string; total: string; share_pct: number | null }[] };
+  tips: BudgetTip[];
+};
+export type BudgetTip = { id: string; condition: string; title: string; why: string; action: string; period: string; currency: string;
+  figures: Record<string, string | number>; text?: string };
+export type ScenarioResult = {
+  current: { budget: string | null; savings: string | null; projected_spending: string };
+  scenario: { budget: string | null; savings: string | null; projected_spending: string };
+  expected_change: string; fits_budget: boolean | null; headroom: string | null;
+  categories: { category: string; current: string; scenario: string; change: string }[];
+};

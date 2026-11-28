@@ -64,7 +64,10 @@ async function recognise(png) {
         words: l.words.map((w) => ({
           text: w.text,
           confidence: w.confidence,
-          symbols: w.symbols.map((s) => ({ text: s.text, confidence: s.confidence })),
+          bbox: w.bbox ? [w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1] : null, // to split lines merged across columns
+
+          symbols: w.symbols.map((s) => ({ text: s.text, confidence: s.confidence,
+            bbox: s.bbox ? [s.bbox.x0, s.bbox.y0, s.bbox.x1, s.bbox.y1] : null })), // glyph size: superscript paise / cents
         })),
       })),
     ),

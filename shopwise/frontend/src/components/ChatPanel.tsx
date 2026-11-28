@@ -89,13 +89,13 @@ export default function ChatPanel() {
     <AnimatePresence>
       {open && (
         <>
-          <motion.div className="fixed inset-0 z-[70] bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          <motion.div className="fixed inset-0 z-[70] bg-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }} onClick={() => setOpen(false)} />
           <motion.aside role="dialog" aria-label="Ask ShopWise" aria-modal="true"
-            className="fixed inset-y-0 right-0 z-[71] flex w-full flex-col bg-white text-black shadow-2xl sm:w-[440px]"
+            className="fixed inset-y-0 right-0 z-[71] flex w-full flex-col bg-surface text-ink shadow-2xl sm:w-[440px]"
             initial={{ transform: "translateX(100%)" }} animate={{ transform: "translateX(0%)" }} exit={{ transform: "translateX(100%)" }}
             transition={{ duration: 0.4, ease: EASE_OUT }}>
-            <header className="night flex items-end justify-between bg-black px-6 pb-5 pt-6 text-white">
+            <header className="night flex items-end justify-between bg-night px-6 pb-5 pt-6 text-night-ink">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-night-muted">ShopWise assistant</p>
                 <h2 className="display mt-1 text-4xl leading-none">Ask <em>ShopWise.</em></h2>
@@ -117,7 +117,7 @@ export default function ChatPanel() {
               )}
               {messages.map((m) => m.role === "user" ? (
                 <motion.div key={m.id} initial={{ opacity: 0, transform: "translateY(6px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }}
-                  transition={{ duration: 0.25, ease: EASE_OUT }} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-black px-4 py-2.5 text-sm text-white">
+                  transition={{ duration: 0.25, ease: EASE_OUT }} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-on-primary">
                   {m.text}
                 </motion.div>
               ) : (

@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Motion from "@/components/Motion";
 import ScreenAssistant from "@/components/ScreenAssistant";
 import ShopProvider from "@/components/ShopProvider";
+import { THEME_SCRIPT } from "@/components/ThemeSwitcher";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -22,7 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable} ${inter.variable} ${interTight.variable} antialiased`}>
+    // data-mode / data-theme-pref are set by THEME_SCRIPT before first paint (the server can't know them).
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${serif.variable} ${inter.variable} ${interTight.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen">
         <Motion>
           <ShopProvider>

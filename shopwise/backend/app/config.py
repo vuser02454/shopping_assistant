@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     flagsmith_experiment_id: int | None = None
     flagsmith_feature_name: str = "recommendation_experience"
     flagsmith_enabled: bool = True
+    # Second experiment: Shopping Intelligence (A) vs Shopping + Budget Intelligence (B). Created by
+    # `scripts/bootstrap_flagsmith.py --budget-experiment` and NOT started until someone reviews and starts it.
+    flagsmith_budget_feature_name: str = "budget_intelligence_experience"
+    flagsmith_budget_experiment_id: int | None = None
+    budget_experiment_version: str = "v1"
+    # Development / QA only (env var, never settable by a request): force a variant to test both interfaces.
+    budget_experiment_force: str = ""
 
     # Google Gemini. Without a key, explanations use deterministic templates and say so.
     gemini_api_key: str = ""

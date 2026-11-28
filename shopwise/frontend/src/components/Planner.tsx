@@ -108,11 +108,11 @@ export default function Planner({ prediction }: { prediction: Prediction }) {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="text-left text-xs text-night-muted">
-              <tr className="border-b border-white/10"><th className="px-5 py-3 font-medium">Item</th><th className="px-2 font-medium">Qty</th><th className="px-2 font-medium">Unit price (₹)</th><th className="px-2 text-right font-medium">Subtotal</th><th /></tr>
+              <tr className="border-b border-chapter-border"><th className="px-5 py-3 font-medium">Item</th><th className="px-2 font-medium">Qty</th><th className="px-2 font-medium">Unit price (₹)</th><th className="px-2 text-right font-medium">Subtotal</th><th /></tr>
             </thead>
             <tbody>
               {items.map((it, idx) => (
-                <motion.tr layout key={`${it.product_id ?? it.name}-${idx}`} className="border-b border-white/5">
+                <motion.tr layout key={`${it.product_id ?? it.name}-${idx}`} className="border-b border-chapter-border/50">
                   <td className="px-5 py-2.5">
                     <p className="font-medium">{it.name}</p>
                     <p className="text-[11px] text-night-muted">{it.category_group} · {it.source === "predicted" ? "Predicted" : "Added by you"}{it.price_is_estimate ? " · price is an estimate" : ""}</p>
@@ -128,7 +128,7 @@ export default function Planner({ prediction }: { prediction: Prediction }) {
               {items.length === 0 && <tr><td colSpan={5} className="px-5 py-6 text-center text-night-muted">Your plan is empty.</td></tr>}
             </tbody>
           </table>
-          <div className="grid gap-3 border-t border-white/10 p-5 sm:grid-cols-2">
+          <div className="grid gap-3 border-t border-chapter-border p-5 sm:grid-cols-2">
             <div className="flex gap-2">
               <select aria-label="Add a catalogue product" className="field min-w-0 flex-1" value={adding} onChange={(e) => setAdding(e.target.value)}>
                 <option value="">Add a product…</option>
@@ -159,7 +159,7 @@ export default function Planner({ prediction }: { prediction: Prediction }) {
               </span>
             </div>
             {budgetNum ? (
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10" aria-hidden>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-chapter-fill" aria-hidden>
                 <motion.div className="h-full rounded-full" style={{ background: status.color }} animate={{ width: `${Math.min(100, (total / budgetNum) * 100)}%` }} />
               </div>
             ) : null}
@@ -181,7 +181,7 @@ export default function Planner({ prediction }: { prediction: Prediction }) {
               })}
             </ul>
           </div>
-          <button className="btn w-full bg-violet !py-3 text-white" onClick={save} disabled={busy || (!dirty && !!saved)}>
+          <button className="btn btn-primary w-full !py-3" onClick={save} disabled={busy || (!dirty && !!saved)}>
             {busy ? "Saving…" : saved && !dirty ? "Plan saved ✓" : "Save my monthly shopping plan"}
           </button>
           {saved && <p className="text-center text-xs text-night-muted">Saved {new Date(saved.saved_at).toLocaleString("en-IN")} · {inr(saved.total, 2)}</p>}

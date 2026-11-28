@@ -1,22 +1,27 @@
 @import url("fonts/fonts.css");
 
 :root {
-  /* Same monochrome app theme as the website's internal pages. Accents unchanged. */
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f7f7f7;
-  --ink: #000000;
-  --ink-2: #111111;
-  --muted: #737373;
-  --line: #e5e5e5;
-  --accent: #000000;
-  --accent-soft: #f7f7f7;
-  --lime: #000000; /* legacy name: the emphasis colour (black on light, white on dark) */
-  --cart: #000000;
-  --bought: #000000;
-  --warn: #000000;
-  --bad: #c2413b;
-  --violet: #777777;
+  /* Same themes as the website: one continuous sandstone page (light) or royal blue (dark), white type,
+     layered cards with fine 1px lines. Follows the system light / dark setting. */
+  --bg: #b69d74;
+  --surface: #a58a62;
+  --surface-2: #ad9369;
+  --ink: #ffffff;
+  --ink-2: #ffffff;
+  --muted: #ffffff; /* secondary type stays full white on sandstone (reduced opacity would fall to ~2:1) */
+  --line: rgba(245, 245, 239, 0.34);
+  --primary: #5e4c33;
+  --primary-hover: #4e3f2a;
+  --on-primary: #ffffff;
+  --accent: #f5f5ef;
+  --accent-soft: rgba(245, 245, 239, 0.25);
+  --lime: #ffffff;
+  --cart: #ffffff;
+  --bought: #ffffff;
+  --warn: #ffffff;
+  --bad: #7a2a22;
+  --violet: #f5f5ef;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 30px -18px rgba(78, 63, 42, 0.6);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font-ui: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
   --font-heavy: "Inter Tight", "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
@@ -26,19 +31,25 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --surface: #111111;
-    --surface-2: #1a1a1a;
+    --bg: #14214d;
+    --surface: #1b2c63;
+    --surface-2: #182760;
     --ink: #ffffff;
-    --ink-2: #e5e5e5;
-    --muted: #9a9a9a;
-    --line: rgba(255, 255, 255, 0.14);
-    --accent: #ffffff;
-    --accent-soft: rgba(255, 255, 255, 0.1);
+    --ink-2: #ffffff;
+    --muted: rgba(255, 255, 255, 0.78);
+    --line: rgba(143, 176, 255, 0.22);
+    --primary: #3155a4;
+    --primary-hover: #4169c1;
+    --on-primary: #ffffff;
+    --accent: #8fb0ff;
+    --accent-soft: rgba(143, 176, 255, 0.2);
     --lime: #ffffff;
     --cart: #ffffff;
     --bought: #ffffff;
     --warn: #ffffff;
+    --bad: #c0392b;
+    --violet: #8fb0ff;
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 14px 34px -18px rgba(4, 9, 26, 0.85);
   }
 }
 h1, h2, h3, .title, .num { font-family: var(--font-heavy); letter-spacing: -0.01em; }
@@ -47,11 +58,11 @@ h1, h2, h3, .title, .num { font-family: var(--font-heavy); letter-spacing: -0.01
 html, body { margin: 0; }
 body { font-size: 13px; line-height: 1.45; }
 h1, h2, h3, p { margin: 0; }
-button { font: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; transition: transform .12s ease, opacity .12s ease; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 600; transition: transform .12s ease, opacity .12s ease; }
 button:active { transform: scale(0.97); }
 button:disabled { opacity: .45; cursor: not-allowed; }
-.primary { background: var(--ink); color: var(--bg); }
-.accent { background: var(--ink); color: var(--bg); }
+.primary, .accent { background: var(--primary); color: var(--on-primary); }
+.primary:hover:not(:disabled), .accent:hover:not(:disabled) { background: var(--primary-hover); }
 .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 input, select { font: inherit; width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
