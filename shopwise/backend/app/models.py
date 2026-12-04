@@ -251,9 +251,18 @@ class BudgetPreference(Base):
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id", ondelete="CASCADE"), primary_key=True)
     monthly_budget: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     category_limits: Mapped[dict] = mapped_column(JSON, default=dict)  # {group: amount}
+    # Budget planning (engines/budget_intelligence.py). Planned figures only: never actual spending.
+    savings_target: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    allocations: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # {CBS category: amount}
+    alert_thresholds: Mapped[list] = mapped_column(JSON, default=lambda: [70, 90, 100], server_default="[70, 90, 100]")
+    category_overrides: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")  # {txn key: CBS category}
+    acknowledged_alerts: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    estimate_decisions: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    saved_scenarios: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
     __table_args__ = (
         CheckConstraint("monthly_budget >= 0"),
+        CheckConstraint("savings_target IS NULL OR savings_target >= 0", name="ck_budget_pref_savings"),
     )
 
 
@@ -312,6 +321,9 @@ class ExperimentEvent(Base):
     value: Mapped[float | None] = mapped_column(Float)
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
     sent_to_flagsmith: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Which experiment and configuration version the event belongs to (None = the original recommendation experiment).
+    experiment: Mapped[str | None] = mapped_column(String(64))
+    experiment_version: Mapped[str | None] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
 
 

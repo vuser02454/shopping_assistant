@@ -8,7 +8,9 @@ One file per recording: datasets/quick_commerce_screen_recordings/annotations/<v
      "events": [{"id": "…", "frame_id": 25, "timestamp": 12.0, "activity": "ADDED_TO_CART",
                  "original_label": "ADDED_TO_CART", "product_name": "Toned Milk", "brand": null, "price": 27.0,
                  "currency": "INR", "quantity": 1, "merchant": "…", "notes": "",
-                 "annotation_source": "human", "verification_status": "human_verified", "created_at": "…"}]}
+                 "annotation_source": "human", "verification_status": "human_verified", "created_at": "…",
+                 "entities": [{"text": "Whiskers the Cat", "role": "DELIVERY_PERSON"},     # optional: semantic roles of
+                              {"text": "Katsu Curry", "role": "PRODUCT_RECOMMENDATION"}]}]}  # what is on the frame
 
 Labels are only ever written by a person through the labelling tool. Model output is never stored here.
 """
@@ -18,6 +20,13 @@ from __future__ import annotations
 from ml.dataset.normalize_labels import ACTIVITIES
 
 VERIFICATION = {"human_verified", "needs_review"}
+# Semantic roles of on-screen text: same taxonomy as desktop/src/semantics.cjs (ROLES).
+SEMANTIC_ROLES = {
+    "PURCHASED_PRODUCT", "VIEWED_PRODUCT", "PRODUCT_RECOMMENDATION", "WISHLIST_PRODUCT", "CART_PRODUCT", "SEARCH_RESULT_PRODUCT",
+    "ORDER_CONFIRMATION", "ORDER_STATUS", "ORDER_ID", "PAYMENT_STATUS", "PAYMENT_AMOUNT", "REFUND_INFORMATION",
+    "DELIVERY_PERSON", "RIDER_NAME", "DELIVERY_STATUS", "DELIVERY_ADDRESS", "ESTIMATED_DELIVERY_TIME", "TRACKING_INFORMATION",
+    "MERCHANT_NAME", "STORE_NAME", "BRAND_NAME", "ADVERTISEMENT", "NAVIGATION_ELEMENT", "USER_PROFILE", "QUANTITY", "PRICE", "UNKNOWN",
+}
 CURRENCIES = {"INR", "USD", "EUR", "GBP", "SEK", "NOK"}
 
 
@@ -47,6 +56,15 @@ def validate(doc: dict, n_frames: int | None = None, fps: float | None = None) -
             errs.append(f"{where}: unknown currency")
         if e.get("quantity") is not None and (not isinstance(e["quantity"], int) or e["quantity"] < 1):
             errs.append(f"{where}: quantity must be a positive integer")
+        ents = e.get("entities", [])
+        if not isinstance(ents, list):
+            errs.append(f"{where}: entities must be a list")
+            ents = []
+        for j, ent in enumerate(ents):
+            if not isinstance(ent, dict) or not str(ent.get("text") or "").strip():
+                errs.append(f"{where}: entity {j} needs text")
+            elif ent.get("role") not in SEMANTIC_ROLES:
+                errs.append(f"{where}: entity {j} has unknown role {ent.get('role')!r}")
         if e.get("id") in ids:
             errs.append(f"{where}: duplicate id")
         ids.add(e.get("id"))

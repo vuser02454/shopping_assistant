@@ -33,12 +33,29 @@ ShopWise AI is an e-commerce demo that:
    detection* (Off by default · Text only · Text and a small screenshot). When the desktop assistant saves an add to
    cart, removal, wishlist, checkout, purchase, payment or subscription, it sends that moment to the database
    (`screen_ml_samples`) for future training. Views and payment / OTP / sign-in screens are never sent. The customer's
-   confirmation or correction of the detection becomes the sample's label. Turning it off deletes everything shared.
+   confirmation or correction of the detection becomes the sample's label. Turning it off deletes everything shared,
+10. has a **personal catalogue built from confirmed purchases** (Shop → *Your catalogue*). With no confirmed purchase it
+   is empty; after one it shows what you bought, other products in the same category and products in categories the
+   catalogue lists as related (headphones → audio accessories). Views, carts, wishlists and unconfirmed detections never
+   add anything; a refund or cancellation removes it again. Clicking a card opens **product intelligence**: what ShopWise
+   read on screen, the shopping journey in order, confirmed purchases and spending, and evidence marked *AI detected*,
+   *Customer confirmed* or *Transaction verified*,
+11. has a **budget dashboard** (Dashboard → **Budget**, `/dashboard/budget`, [docs/BUDGET_INTELLIGENCE.md](docs/BUDGET_INTELLIGENCE.md)):
+   actual (confirmed only), planned (yours) and predicted spending kept apart; month-by-month history with data
+   coverage; a cost breakdown by category; a forecast chosen by backtesting four methods, with its confidence; a
+   suggested allocation that adds up to your budget; alerts; upcoming estimated expenses; price changes; needs vs
+   wants; year to date; conditional budget tips (only when a rule is met on your own data); and a what-if simulator,
+12. has a **second Flagsmith A/B experiment, *ShopWise Shopping vs Budget Intelligence*** ([docs/FLAGSMITH.md](docs/FLAGSMITH.md)).
+   Screen recording is identical in both variants. A presents the shopping intelligence (activity, purchases,
+   **Favourites** with product intelligence and related products); B adds the spending and budget views. It is
+   **created but not started**: until it is reviewed and started, nobody is enrolled and everyone sees B.
 
 The landing page (`/`) is **the ShopWise film**: your product video playing full-screen on a loop with its own
-soundtrack, one headline per loop ("Every product you look at, *wherever you shop.*" → "Spotted on your screen, *saved
-only with your OK.*" → "Your interests, *connected in real time.*" → "Next month's needs, *planned and budgeted.*"), and
-**Explore ShopWise AI** (→ `/shop`) / **See my shopping story** (→ `/me`). There is no scroll animation.
+soundtrack. All four lines are told within **one play** of the 5-second clip: the headline ("Every product you look at,
+*wherever you shop.*") shows from the start, and "Spotted on your screen, *saved only with your OK.*", "Your interests,
+*connected in real time.*" and "Next month's needs, *planned and budgeted.*" each appear at their quarter of the clip and
+stay; later loops don't restart the text. Then **Explore ShopWise AI** (→ `/shop`) / **See my shopping story** (→ `/me`).
+There is no scroll animation.
 
 Sound: browsers only autoplay muted video, so on the website the soundtrack starts with one click on **🔊 Sound on**;
 the desktop app plays it straight away. With *reduce motion* switched on, nothing plays: a still frame with all four
@@ -50,35 +67,34 @@ The customer dashboard (`/me`) opens with **Shopping activity**, then a scroll-d
 
 ### Look and feel
 
-One black-and-white design system across every page and the desktop windows.
+Two themes, switched with **Light · Dark · System** in the top bar (on phones, in the second row). The choice is saved,
+applies at once and is set before the page draws, so there is no flash of the wrong theme. *System* follows the
+computer's setting and updates live.
 
-| Token | Colour | Text on it |
+| | Light | Dark |
 |---|---|---|
-| White / off-white | `#FFFFFF` / `#F7F7F7` | Black `#000000` |
-| Black / charcoal / dark grey | `#000000` / `#111111` / `#1A1A1A` | White `#FFFFFF` |
-| Lines | Light grey `#E5E5E5` | — |
-| Muted text | `#6E6E6E` on light (the brief's `#777777`, darkened to pass 4.5:1), `#A3A3A3` on dark | — |
+| Page background (one colour for the whole page) | Sandstone brown `#B69D74` | Royal blue `#14214D` |
+| Cards | Deeper brown `#A58A62` | Lighter blue `#1B2C63` |
+| Menus, dialogs, drawers | `#8F7755` | `#233879` |
+| Buttons | Deep brown `#5E4C33` | Royal blue `#3155A4` (hover `#4169C1`) |
+| Text | White, secondary text too | White; secondary text white at 78% |
+| Lines | Cream hairline, 34% | Blue hairline, 22% |
 
+- **No split backgrounds or background blocks.** Sections are set apart by 1px hairlines, layered card surfaces and
+  soft shadows. `Split.tsx` keeps only the two-column layout.
+- **Cards:** 1px line, soft shadow, 16px corners (22px for major containers, about 10px for controls); the line
+  brightens and buttons lift slightly on hover; focus rings stay visible.
 - **Type:** **Inter** for all interface text, **Inter Tight** for bold headings, metric titles and every number,
   **Instrument Serif** (`.display`) for large editorial headlines.
-- **Split sections:** white for information, black for statements and highlights, meeting edge to edge. `/shop` opens 60/40 black|off-white; `/me` Shopping activity is 50/50;
-  `/admin` opens 60/40. On phones the halves stack and keep their own colours.
-- **Headlines cross the split.** Large editorial headlines span the whole composition instead of one column, and turn
-  black over the white half and white over the black half mid-sentence. `components/Split.tsx` paints one background for
-  the whole composition (`<Split left right at>`); `<CrossHeading>` is a single text layer with `mix-blend-mode: difference`,
-  so letters stay aligned and nothing is duplicated or clipped. The headline's supporting paragraph (Inter) sits directly
-  under it in the same block and crosses the split the same way; cards stay together on the right below it. Buttons and
-  forms stay on their own half. Keep cross headings over plain background, not over cards.
-  Used on the `/shop` opening, `/me` Shopping activity and both `/admin` screens. On phones the halves
-  stack and the headline sits on the first half's colour.
-- **Contrast rules:** cards set their own text colour, so a white card on black stays black text; anything inside `.night` (a black section) switches its
-  emphasis, buttons and category ramp to white automatically.
-- **No colour accents.** Categories use a grey ramp (always labelled in text). Red is kept only for errors, over-budget
-  warnings and the recording dot.
+- **Contrast:** white on `#B69D74` is 2.6:1 (the colour as chosen); inside cards it is 3.3:1 and in menus and dialogs 4.3:1.
+  Dark mode is 10:1 or better everywhere.
 
-Tokens live at the top of `frontend/src/app/globals.css` (`--white`, `--black`, `--off-white`, `--charcoal`,
-`--dark-grey`, `--light-grey`, `--medium-grey`, and the semantic `--bg`, `--ink`, `--muted`, `--line`, …). The desktop windows
-use the same values in `desktop/src/ui/styles.css`, with the three fonts bundled in `desktop/src/ui/fonts/`.
+Tokens live at the top of `frontend/src/app/globals.css`: one semantic set (`--background`, `--surface`,
+`--surface-secondary`, `--surface-raised`, `--primary`, `--primary-hover`, `--accent`, `--text-primary`,
+`--text-secondary`, `--border`, `--shadow` …) with a value per theme on `html[data-mode]`; components use only these
+(Tailwind `bg-bg`, `bg-surface`, `text-ink`, `bg-primary`, `text-on-primary` …). The theme switcher and the no-flash
+script are in `components/ThemeSwitcher.tsx`. The desktop windows use the same values in `desktop/src/ui/styles.css`
+(following the computer's light/dark setting), with the three fonts bundled in `desktop/src/ui/fonts/`.
 
 ```
 Discover → Understand → Predict → Plan → Save
@@ -101,14 +117,16 @@ Discover → Understand → Predict → Plan → Save
 shopwise/
 ├── backend/
 │   ├── app/
-│   │   ├── engines/        interest.py · recommend.py · recurring.py · budget.py · insights.py · chat.py (pure, unit-tested)
+│   │   ├── engines/        interest.py · recommend.py · recurring.py · budget.py · insights.py · chat.py
+│   │   │                   catalogue.py (purchase-driven catalogue) · budget_intelligence.py (budget dashboard)
+│   │   │                   screen_activity.py · expenses.py · recurring_expenses.py (pure, unit-tested)
 │   │   ├── services.py     database-backed business logic
 │   │   ├── main.py         FastAPI routes
 │   │   ├── experiment.py   Flagsmith SDK wrapper (variants, events)
 │   │   ├── flagsmith_admin.py  Flagsmith Admin API client (reused from the archived ShipSafe AI project)
 │   │   └── models.py       SQLAlchemy schema
 │   ├── alembic/            migrations
-│   ├── scripts/            seed.py · bootstrap_flagsmith.py · simulate_traffic.py
+│   ├── scripts/            seed.py · bootstrap_flagsmith.py · simulate_traffic.py · eval_budget_forecast.py
 │   ├── tests/              engine, API and live Flagsmith tests
 │   ├── ml/                 screen-activity ML pipeline (own venv: requirements-ml.txt → .venv-ml), see docs/ML.md
 │   │   ├── dataset/        fetch, inspect, parse WTL boxes, extract frames, de-duplicate, label taxonomy, splits
@@ -122,17 +140,19 @@ shopwise/
 │   │                       ShoppingActivity.tsx (recording + Interested / Added to cart / Bought) · ScreenAssistant.tsx
 │   │                       TrainingConsent.tsx (opt-in: share shopping moments for training)
 │   │                       Split.tsx (split backgrounds + crossing headlines) · ChatPanel.tsx (Ask ShopWise)
-│   │                       AppTheme.tsx · Header.tsx
+│   │                       PersonalCatalogue.tsx (catalogue + product intelligence) · BudgetDashboard.tsx
+│   │                       ThemeSwitcher.tsx (light / dark / system) · AppTheme.tsx · Header.tsx
 │   │                       OldExperience.tsx · NewExperience.tsx
 │   └── lib/                api.ts (API client) · desktop.ts (bridge to the desktop app) · motion.ts (reduced motion, easing)
 ├── frontend/public/media/  landing.mp4 (desktop) · landing-sm.mp4 (phones), both with sound · hero-app-poster.jpg · hero-app-final.jpg
 ├── desktop/                ShopWise AI desktop app (Electron): website window + screen assistant panel
 │   ├── src/                main.cjs · web-preload.cjs (website bridge) · preload.cjs · detect.cjs · ocr.cjs · mlsample.cjs · ui/
-│   └── scripts/            eval-extraction.cjs (offline: existing detector vs ML boxes on the same OCR)
+│   │                       semantics.cjs (what each line on screen is) · layout.cjs (OCR line repair) · flow.cjs (across screens)
+│   └── scripts/            eval-extraction.cjs (offline: existing detector vs ML boxes) · eval-semantics.cjs (role suite)
 ├── supabase/               accounts + privacy, screen activity and training-sample migrations (RLS) and tests; see supabase/README.md
 ├── datasets/               ML data: manifests, licences, reports (raw videos/frames/parquet git-ignored; Klarna symlinked)
 ├── docker/                 PostgreSQL for ShopWise (:5434)
-└── docs/                   ARCHITECTURE.md · API.md · DEMO.md · FLAGSMITH.md · ML.md
+└── docs/                   ARCHITECTURE.md · API.md · BUDGET_INTELLIGENCE.md · DATASET_ANNOTATION.md · DEMO.md · FLAGSMITH.md · ML.md
 ```
 
 ## Set-up
@@ -160,7 +180,7 @@ make backend              # API on http://localhost:8300 (OpenAPI docs at /docs)
 make frontend             # app on http://localhost:3000
 ```
 
-Pages: `/` landing film · `/shop` shop (recommendations, live interest engine, catalogue) · `/me` dashboard
+Pages: `/` landing film · `/shop` shop (recommendations, live interest engine, your purchase-driven catalogue, store search) · `/me` dashboard
 (Shopping activity + Old/New chapters) · `/admin` analytics (enter `ADMIN_TOKEN`). The logo goes back to `/`.
 
 `/me` opens with **Shopping activity**: a *Start recording* button (the native assistant in the desktop app, the web
@@ -171,8 +191,15 @@ screen assistant in a browser), *Recording · Pause · Stop* while it runs, and 
 
 The screen assistant (desktop app or browser) classifies what it reads into **viewed, added to cart, removed from cart,
 wishlisted, checkout started, purchase, subscription or payment**, and the website shows it at **`/dashboard`**
-(overview, activity, cart, purchases, recurring, expenses; linked from My ShopWise → Shopping activity). Pages refresh
-every 10 seconds, so a desktop detection appears without reloading.
+(overview, activity, cart, purchases, recurring, expenses, budget; linked from My ShopWise → Shopping activity). Pages
+refresh every 10 seconds, so a desktop detection appears without reloading.
+
+The **desktop assistant saves only add-to-cart and placed orders**. It still recognises product pages, checkout, payment,
+wishlist and removal screens (so a checkout is never mistaken for an order) but doesn't save them; product pages are
+remembered so the cart or order screen that follows can name the item. Before choosing a product it works out what each
+line on screen is (`desktop/src/semantics.cjs`): the bought item, a recommendation, the delivery rider, a status line, a
+menu. On a **cart page or cart drawer** every item row is read on its own (title, price, quantity, out of stock), apart
+from warranties, fees and totals, and each orderable item is saved as its own add-to-cart.
 
 Rules (enforced in `backend/app/engines/screen_activity.py`):
 - A product page, cart or checkout is **never** a purchase, and a displayed price is not proof of payment.
@@ -206,6 +233,10 @@ npm run dist:win          # Windows installer + portable .exe (built on macOS, n
 What happens when it opens: a welcome screen ("Your shopping intelligence starts here."), then the ShopWise website.
 Recording starts only from the site. The first time, a consent window explains what is read and, on macOS, asks for
 **Screen Recording** (System Settings → Privacy & Security → Screen Recording → ShopWise Assistant, then restart the app).
+
+The sidebar shows up in your own screenshots and screen shares; the assistant blanks only the sidebar's rectangle in
+what it reads, so the page around it is still read. For diagnosis, `SHOPWISE_DUMP_DIR=/some/folder npm start` saves the
+OCR text of every screen that produced a record (off unless set).
 
 **A copy of the app (for example on the Desktop or in Applications) does not update itself.** After changing anything in
 `desktop/`, run `npm run dist:mac` again and replace the copy with `desktop/dist/mac-arm64/ShopWise Assistant.app`.
@@ -246,7 +277,7 @@ ffmpeg -ss 0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 her
 ffmpeg -sseof -0.1 -i ../../../$SRC -frames:v 1 -vf "$CROP,scale=1280:-2" -q:v 3 hero-app-final.jpg   # reduce-motion still
 ```
 
-The headlines are the `LINES` list at the top of `LandingVideo.tsx`; one is shown per loop of the clip.
+The headlines are the `LINES` list at the top of `LandingVideo.tsx`; all four are shown within one play of the clip.
 
 ## Troubleshooting
 
@@ -269,11 +300,13 @@ Optional: `make traffic USERS=400` generates **simulated, labelled** shoppers fo
 ## Tests
 
 ```bash
-make test                  # 120 backend tests (engines + API on a Postgres test DB) + 8 frontend screen-text tests + TypeScript + ESLint
+make test                  # 181 backend tests (engines + API on a Postgres test DB) + 8 frontend screen-text tests + TypeScript + ESLint
 make test-live             # 2 tests against the running Flagsmith instance (adds test identities to the experiment)
-cd desktop && npm test     # 27 desktop tests: detection rules, sensitive-screen guard, purchase flow, training samples, real OCR
-supabase/tests/run.sh      # 51 SQL checks: Supabase migrations, RLS between customers, history triggers, training samples
-make ml-test               # ML pipeline tests (metrics, dataset tools, drafting rules, registry); also run by make test
+cd desktop && npm test     # 68 desktop tests: detection rules, semantic roles, cart pages, OCR repair, sensitive-screen guard, purchase flow, training samples
+cd desktop && node scripts/eval-semantics.cjs   # cross-app semantic role suite (precision, recall, false purchases)
+supabase/tests/run.sh      # 50 SQL checks: Supabase migrations, RLS between customers, history triggers, training samples
+make ml-test               # 28 ML pipeline tests (metrics, dataset tools, drafting rules, registry); also run by make test
+cd backend && .venv/bin/python -m scripts.eval_budget_forecast   # forecast backtest → datasets/reports/budget_forecast_backtest.json
 ```
 
 ## Accuracy and honesty rules (enforced in code)
@@ -283,7 +316,20 @@ make ml-test               # ML pipeline tests (metrics, dataset tools, drafting
 - Every number (intervals, quantities, prices, totals, % changes, savings) is computed by the backend. Gemini only rephrases
   computed facts; any sentence containing a number not present in its fact is discarded and replaced by the template (`engines/insights.py`).
 - Prices: last price the customer paid, else catalogue price; anything else is marked *estimate*.
+- The personal catalogue is built only from confirmed purchases (ShopWise checkouts, purchases confirmed in the screen
+  assistant, verified order references); refunded or cancelled ones drop out. Screen events are linked to a product
+  only on a near-certain match, so similar products are never merged (`engines/catalogue.py`, `services.product_intelligence`).
+- Budget: actual spending is confirmed transactions only, each payment counted once (a screen purchase that is both a
+  purchase line and a ledger row counts once), refunds and cancellations excluded, currencies never combined. Planned
+  and predicted figures are never added to it; scenarios and accepted estimates never change records
+  (`engines/budget_intelligence.py`).
+- A screen item is a purchase only when it is the order's own item on the confirmation screen; recommendations, the
+  delivery rider and products from an earlier screen never become a purchase, and the server auto-confirms only an order
+  item read on that screen (`desktop/src/semantics.cjs`, `engines/screen_activity.decide`).
 - Predictions are stored separately from purchases (`budget_predictions`, `predicted_shopping_items` vs `purchase_history`).
+- Experiment 2 never changes screen recording, detection or purchase rules; the variant only decides what is shown.
+  The variant is decided on the server from the customer id (a request can't choose it); budget tips appear only when
+  their condition holds on the customer's confirmed spending.
 - Experiment results are read from Flagsmith. A winner is shown only when Flagsmith's inference gives ≥95% chance to win and a
   95% interval above zero on the primary metric.
 - Simulated shoppers are flagged `is_simulated` and labelled in the admin dashboard. Demo accounts are labelled "(demo)".
@@ -330,7 +376,18 @@ make ml-test               # ML pipeline tests (metrics, dataset tools, drafting
 - The Windows builds were produced on macOS and haven't been run on a Windows PC.
 - The landing film is 1.2 MB on desktop and 0.6 MB on phones; on slow connections the opening frame
   (`hero-app-poster.jpg`) shows until it is ready. Its soundtrack is the 5-second one generated with the clip, looping.
-- Demo sign-in is a picker for seeded accounts, not real authentication.
+- Demo sign-in is a picker for seeded accounts, not real authentication. The catalogue and budget are filtered to the
+  signed-in customer on the server, but anyone can pick a demo account.
+- Light mode puts white text on `#B69D74` (2.6:1), below the usual readability minimum; deepening the page to
+  `#8A7250` would bring it to about 4.5:1.
+- Budget forecast accuracy is unknown on real customers: only the seeded demo account has enough history to backtest
+  (2 months; the chosen 3-month average was 61% off on average, so confidence shows 32%). Food & Dining, Household and
+  Transportation have no catalogue products, so off-catalogue spending lands in "Other" until corrected.
+- The personal catalogue gives a card only to purchases that match a catalogue product; other confirmed purchases
+  only make their category eligible. The "Popular on ShopWise" row above it is the Flagsmith experiment and still shows
+  general products.
+- Screen reading on cart pages depends on OCR: a page dimmed by a pop-up, or small coloured prices, can leave a field
+  empty (shown as "please check"), never guessed.
 - Without `GEMINI_API_KEY`, insights are deterministic templates (the UI says so).
 - The self-hosted Flagsmith free plan allows one project, so the bootstrap reuses and renames the existing project and
   creates a separate `ShopWise Development` environment.

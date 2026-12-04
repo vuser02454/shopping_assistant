@@ -1,0 +1,325 @@
+{
+ "pages": 300,
+ "name": {
+  "n": 300,
+  "old": [
+   50,
+   0.1667,
+   [
+    0.1288,
+    0.213
+   ]
+  ],
+  "new": [
+   68,
+   0.2267,
+   [
+    0.1829,
+    0.2773
+   ]
+  ],
+  "only_old": 13,
+  "only_new": 31,
+  "mcnemar_p": 0.0096
+ },
+ "price": {
+  "n": 300,
+  "old": [
+   74,
+   0.2467,
+   [
+    0.2013,
+    0.2984
+   ]
+  ],
+  "new": [
+   81,
+   0.27,
+   [
+    0.2229,
+    0.3229
+   ]
+  ],
+  "only_old": 6,
+  "only_new": 13,
+  "mcnemar_p": 0.1671
+ },
+ "action_changed": 10,
+ "named": {
+  "old": 161,
+  "new": 159
+ },
+ "name_precision_when_named": {
+  "old": 0.3106,
+  "new": 0.4277
+ },
+ "new_detect_ms_median": 1,
+ "lost": [
+  {
+   "page_id": "test/US/www.apeainthepod.com/6184",
+   "truth": "Petunia Pickle Bottom Grid Caddy Deluxe Kit",
+   "old_name": "Petunia Pickle Bottom Grid Caddy",
+   "new_name": "BE united States"
+  },
+  {
+   "page_id": "test/GB/www.alpinstore.com/6831",
+   "truth": "LOLO Softshell Jacket Odlo (black) women",
+   "old_name": "LOLO Softshell Jacket Odlo (black)",
+   "new_name": "Blog | EUR"
+  },
+  {
+   "page_id": "test/GB/www.bondara.co.uk/10007",
+   "truth": "Bondara Crystal Clear Purple Jelly Vibrating Dildo – 9 Inch",
+   "old_name": "Bondara Crystal Clear Purple Jelly Vibrating",
+   "new_name": "Billing and Packaging"
+  },
+  {
+   "page_id": "test/US/www.nordstromrack.com/2523",
+   "truth": "Hoops Elite Gym Sack",
+   "old_name": "Nike Hoops Elite Gym Sack",
+   "new_name": "AVERAGE CUSTOMER RATINGS"
+  },
+  {
+   "page_id": "test/GB/www.klarstein.co.uk/15049",
+   "truth": "Biggie Digital Fully Automatic Cooker",
+   "old_name": "Biggie Digital Fully Automatic",
+   "new_name": null
+  },
+  {
+   "page_id": "test/GB/www.klarstein.co.uk/12670",
+   "truth": "Amazonia 8 Dishwasher",
+   "old_name": "Amazonia 8 Dishwasher",
+   "new_name": null
+  },
+  {
+   "page_id": "test/GB/www.786shop.co.uk/14042",
+   "truth": "2 x Eid Milad Light (100 led Light indoor wall or Window Decoration) Islamic NEW",
+   "old_name": "2 Eid Milad Light (100 led Light indoor wall or Window Decoration) Islamic NEW",
+   "new_name": "Window Decoration) Islamic NEW"
+  },
+  {
+   "page_id": "test/US/www.biketiresdirect.com/3103",
+   "truth": "VELOpress The Cyclist's Training Bible Fourth Edition",
+   "old_name": "VELOpress The Cyclist's Training Bible",
+   "new_name": "Fourth Edition"
+  },
+  {
+   "page_id": "test/US/www.zoro.com/8666",
+   "truth": "AERO-TECH 100W,  A19 Incandescent Light Bulb",
+   "old_name": "AERO-TECH 100W, A19 Incandescent Light Bulb",
+   "new_name": "Bulb Type: Standard"
+  },
+  {
+   "page_id": "test/US/www.yandy.com/2323",
+   "truth": "Be Mine Risque Candy Hearts",
+   "old_name": "BE MINE RISQUE CANDY",
+   "new_name": "VALENTINE'S DAY SPECIALS"
+  },
+  {
+   "page_id": "test/GB/www.tvcables.co.uk/7777",
+   "truth": "HDMI to HDMI Cable 1.5m Sharpview Gold Plated 19 Pin",
+   "old_name": "HDMI to HDMI Cable 1.5m Sharpview Gold Plated 19 Pin",
+   "new_name": "Product Features"
+  },
+  {
+   "page_id": "test/GB/www.tvcables.co.uk/12755",
+   "truth": "2 Metre White HDMI High Speed with Ethernet 1.4 2.0",
+   "old_name": "2 Metre White HDMI High Speed with Ethernet 1.4 2.0 Speed with Ethernet 1.42.0",
+   "new_name": "Stock Available: 719"
+  },
+  {
+   "page_id": "test/US/www.nextdealshop.com/2799",
+   "truth": "Spinning Carousel Candle Holder",
+   "old_name": "Spinning Carousel Candle",
+   "new_name": "Next DeaL SHop"
+  }
+ ],
+ "gained": [
+  {
+   "page_id": "test/US/www.stelladot.com/4304",
+   "truth": "Crush It Bag",
+   "old_name": "SHOP NOW TRUNK SHOWS BE A STYLIST",
+   "new_name": "Crush It Bag"
+  },
+  {
+   "page_id": "test/GB/www.lovelpet.co.uk/14332",
+   "truth": "Fishy Treats 500g",
+   "old_name": "Lovel Chicken Turkey Lovel Chicken Turkey",
+   "new_name": "Fishy Treats 500g"
+  },
+  {
+   "page_id": "test/GB/www.bondara.co.uk/12596",
+   "truth": "Jessica Rabbit Vibrator",
+   "old_name": "Bondara Recommends",
+   "new_name": "Jessica Rabbit Vibrator"
+  },
+  {
+   "page_id": "test/US/m.store.manutd.com/11737",
+   "truth": "Manchester United 50th Anniversary Cuff Link Set",
+   "old_name": "this Manchester United 50th Anniversary Cuff",
+   "new_name": "MANCHESTER UNITED 50TH ANNIVERSARY CUFF LINK SET"
+  },
+  {
+   "page_id": "test/GB/www.glotech.co.uk/11689",
+   "truth": "Beko CIHG21SX CIHG21SX Gas Hob, 4 Gas Burners",
+   "old_name": "Warranty 1-year parts &",
+   "new_name": "Beko CIHG21SX CIHG21SX Gas Hob, 4 Gas Burners"
+  },
+  {
+   "page_id": "test/US/colemans.com/8894",
+   "truth": "Russian Military Mosin Nagant Cartridge Pouch",
+   "old_name": "Be the first to review this product",
+   "new_name": "RUSSIAN MILITARY MOSIN NAGANT CARTRIDGE POUCH"
+  },
+  {
+   "page_id": "test/US/www.hockeygiant.com/9794",
+   "truth": "Bauer Vapor Locker Wheeled Hockey Bag - Senior",
+   "old_name": "Normally ships Same or next business day",
+   "new_name": "Bauer Vapor Locker Wheeled Hockey Bag - Senior"
+  },
+  {
+   "page_id": "test/US/ymaa.com/4325",
+   "truth": "Wood Training Sword",
+   "old_name": "Free Shipping (US Only, * “Jon All",
+   "new_name": "Wood Training Sword"
+  },
+  {
+   "page_id": "test/GB/www.notcutts.co.uk/5355",
+   "truth": "Snowberries Embroidered Napkins X4",
+   "old_name": null,
+   "new_name": "Snowberries Embroidered Napkins"
+  },
+  {
+   "page_id": "test/GB/www.wickey.co.uk/12877",
+   "truth": "Climbing frame Wickey Smart Hero",
+   "old_name": "anchor/post Anchor (set of",
+   "new_name": "Climbing frame Wickey Smart Hero"
+  },
+  {
+   "page_id": "test/US/sweetstampshop.com/3495",
+   "truth": "Flying Squirrel Stamp Set",
+   "old_name": "quality clear photopolymer, proudly manufactured",
+   "new_name": "Flying Squirrel Stamp"
+  },
+  {
+   "page_id": "test/US/m.romwe.com/10838",
+   "truth": "Star Decorated Chain Choker",
+   "old_name": "Shipping To United States",
+   "new_name": "Star Decorated Chain Choker"
+  },
+  {
+   "page_id": "test/GB/www.appliancehouse.co.uk/7684",
+   "truth": "Gorenje, WD1410X, Warming Drawer",
+   "old_name": "No reviews",
+   "new_name": "Gorenje, WD1410X, Warming"
+  },
+  {
+   "page_id": "test/US/www.ashleyfurniture.com/12523",
+   "truth": "Sharolyn Table Lamp",
+   "old_name": null,
+   "new_name": "Sharolyn Table Lamp"
+  },
+  {
+   "page_id": "test/US/m.romwe.com/11509",
+   "truth": "Flower Pattern Headband",
+   "old_name": "Material Polyester Color Multicolor",
+   "new_name": "Flower Pattern Headband"
+  },
+  {
+   "page_id": "test/GB/www.joshuajamesjewellery.co.uk/15461",
+   "truth": "TROLLBEADS\nSilver Neverending Big Earrings TAGEA-00064",
+   "old_name": "silver Neverending Stud",
+   "new_name": "Silver Neverending Big Earrings TAGEA-"
+  },
+  {
+   "page_id": "test/US/pumpchasersclothing.com/2866",
+   "truth": "Pump Chasers Socks",
+   "old_name": "PumpChasers Logo on Ankles",
+   "new_name": "Pump Chasers Socks"
+  },
+  {
+   "page_id": "test/US/www.ohnuts.com/4128",
+   "truth": "Mini Black & White Unicorn Lollipops - 24CT",
+   "old_name": "« Flavor: Mixed Berries",
+   "new_name": "Mini Black & White Unicorn Lollipops - 24CT"
+  },
+  {
+   "page_id": "test/GB/www.lovetobakeandcraft.com/14550",
+   "truth": "Baby mold. Silicone baby mold. Tiny baby  mold. Doll mold.  Ooak baby, Ooak mold. Free shipping (1)",
+   "old_name": "Doll mold. Ooak baby, Ooak mold. Free shipping",
+   "new_name": "Baby mold. Silicone baby mold. Tiny baby mold. Doll mold. Ooak baby, Ooak mold. Free shipping"
+  },
+  {
+   "page_id": "test/US/www.filstop.com/8628",
+   "truth": "Big Bite Barquillos 12.35oz",
+   "old_name": "crumbs on other end, makes and brings back a lot",
+   "new_name": "Big Bite Barquillos 12.350z"
+  },
+  {
+   "page_id": "test/GB/www.sunglasshut.com/9569",
+   "truth": "Dolce & Gabbana",
+   "old_name": "FRAME/LENS OPTIONS: [1] ~",
+   "new_name": "DOLCE & GABBANA"
+  },
+  {
+   "page_id": "test/GB/www.parafinalia.biz/13107",
+   "truth": "Oasis Paraffin Pressure Cooker",
+   "old_name": "® UK Shipping This Item weighs 1.1",
+   "new_name": "Oasis Paraffin Pressure"
+  },
+  {
+   "page_id": "test/GB/www.glotech.co.uk/11852",
+   "truth": "90 Wide Gas Hob 6 Burner",
+   "old_name": "Contact Us = Basket @) & My Account",
+   "new_name": "llve HP9656D 90 Wide Gas Hob 6 Burner"
+  },
+  {
+   "page_id": "test/GB/www.thejewelhut.co.uk/15341",
+   "truth": "Spiritual Feather Pendant 397216",
+   "old_name": null,
+   "new_name": "SPIRITUAL FEATHER PENDANT 397216"
+  },
+  {
+   "page_id": "test/US/www.shopjustice.com/2330",
+   "truth": "Holo & Shine Choker - 4 Pack",
+   "old_name": "customers also bought",
+   "new_name": "holo & shine choker - 4 pack"
+  },
+  {
+   "page_id": "test/US/www.bookdepository.com/12491",
+   "truth": "The Dirt : Confessions of the Most Notorious Rock Band",
+   "old_name": "= Depository ir",
+   "new_name": "The Dirt : Confessions of the Most"
+  },
+  {
+   "page_id": "test/US/www.griotsgarage.com/11152",
+   "truth": "Foaming Tire Cleaner, 19 Ounces",
+   "old_name": "Unleash the power of foam to cut through brake dust",
+   "new_name": "FOAMING TIRE CLEANER, 19"
+  },
+  {
+   "page_id": "test/GB/www.whsmith.co.uk/12570",
+   "truth": "WHSmith - Blue Scientific Calculator",
+   "old_name": "Stationery | Calculators",
+   "new_name": "WHSmith - Blue Scientific"
+  },
+  {
+   "page_id": "test/GB/www.alicesgarden.co.uk/6252",
+   "truth": "Alpine 4 Mspa",
+   "old_name": "3) BY NORTON",
+   "new_name": "ALPINE 4 MSPA"
+  },
+  {
+   "page_id": "test/US/www.apc-us.com/12565",
+   "truth": "Abigaelle baseball cap",
+   "old_name": "Accessibility Privacy policy",
+   "new_name": "Abigaelle baseball"
+  },
+  {
+   "page_id": "test/GB/www.ickycat.co.uk/13805",
+   "truth": "*Original Vintage Crochet Pattern Stuffed Plush Soft Body Sheep 11''  Long",
+   "old_name": "Ladies Clothes Keynote 134 _ Crochet Patter Mens Children's Ladies Cardigan Smal",
+   "new_name": "“Original Vintage Crochet Pattern Stuffed Plush Soft Body Sheep 11\" Long"
+  }
+ ]
+}

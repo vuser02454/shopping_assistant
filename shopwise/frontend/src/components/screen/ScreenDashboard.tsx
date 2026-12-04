@@ -9,7 +9,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LabelledBars, TrendLine } from "@/components/charts";
+import Favourites from "@/components/Favourites";
+import { useShop } from "@/components/ShopProvider";
 import { api } from "@/lib/api";
+import { useBudgetExperiment } from "@/lib/experiment";
 
 // ---------------------------------------------------------------- types
 export type Detection = {
@@ -69,13 +72,18 @@ function State({ error, loading, empty, children }: { error: string | null; load
 }
 
 // ---------------------------------------------------------------- layout pieces
-const SECTIONS = [["", "Overview"], ["activity", "Activity"], ["cart", "Cart"], ["purchases", "Purchases"], ["recurring", "Recurring"], ["expenses", "Expenses"]];
+const SECTIONS = [["", "Overview"], ["activity", "Activity"], ["cart", "Cart"], ["purchases", "Purchases"], ["recurring", "Recurring"], ["expenses", "Expenses"], ["budget", "Budget"]];
+
+// Spending views, shown only in experiment 2's variant B (Shopping + Budget Intelligence).
+const BUDGET_SECTIONS = new Set(["expenses", "budget"]);
 
 export function DashboardNav() {
   const path = usePathname();
+  const { customer } = useShop();
+  const { showBudget } = useBudgetExperiment(customer?.id);
   return (
     <nav aria-label="Screen activity" className="flex gap-1 overflow-x-auto border-b border-line">
-      {SECTIONS.map(([slug, label]) => {
+      {SECTIONS.filter(([slug]) => showBudget === true || !BUDGET_SECTIONS.has(slug)).map(([slug, label]) => {
         const href = `/dashboard${slug ? `/${slug}` : ""}`;
         const active = path === href;
         return (
@@ -166,17 +174,20 @@ function RecurringCard({ r, onDone, review = true }: { r: Recurring; onDone: () 
 // ---------------------------------------------------------------- sections
 export function OverviewSection() {
   const { data: o, error, reload } = usePolled<Overview>("/screen/overview");
+  const { customer } = useShop();
+  const { showBudget } = useBudgetExperiment(customer?.id);
   const [insights, setInsights] = useState<{ insights: { fact_id: string; text: string }[]; source: string } | null>(null);
   useEffect(() => { api<typeof insights>("/screen/insights").then(setInsights).catch(() => {}); }, [o?.latest_detection_id]);
   return (
     <State error={error} loading={!o}>
       {o && (
         <div className="mt-8 space-y-10">
+          {/* Spending figures: variant B only. The confirmation queue below is the shared recording workflow. */}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <Metric label="Spent this month" value={money(o.this_month.total_spending, o.currency)} note={`${o.this_month.confirmed_count} confirmed`} />
+            {showBudget && <Metric label="Spent this month" value={money(o.this_month.total_spending, o.currency)} note={`${o.this_month.confirmed_count} confirmed`} />}
             <Metric label="Waiting for you" value={String(o.this_month.pending_confirmation.count)} note={`${money(o.this_month.pending_confirmation.total, o.currency)} not counted yet`} />
-            <Metric label="Recurring / month" value={money(o.this_month.recurring_monthly_commitment, o.currency)} note={`${o.this_month.recurring_count} recurring`} />
-            <Metric label="Upcoming (30 days)" value={money(o.this_month.upcoming_total, o.currency)} note={`${o.this_month.upcoming_payments.length} payment(s)`} />
+            {showBudget && <Metric label="Recurring / month" value={money(o.this_month.recurring_monthly_commitment, o.currency)} note={`${o.this_month.recurring_count} recurring`} />}
+            {showBudget && <Metric label="Upcoming (30 days)" value={money(o.this_month.upcoming_total, o.currency)} note={`${o.this_month.upcoming_payments.length} payment(s)`} />}
           </div>
           {!!o.pending_confirmations.length && (
             <section>
@@ -190,7 +201,8 @@ export function OverviewSection() {
               <div className="mt-3 grid gap-3 md:grid-cols-2">{o.recurring_to_review.map((r) => <RecurringCard key={r.id} r={r} onDone={reload} />)}</div>
             </section>
           )}
-          {!!insights?.insights.length && (
+          <Favourites />
+          {showBudget && !!insights?.insights.length && (
             <section>
               <h2 className="text-lg font-semibold">Insights</h2>
               <ul className="mt-3 space-y-2 text-sm">{insights.insights.map((i) => <li key={i.fact_id}>{i.text}</li>)}</ul>

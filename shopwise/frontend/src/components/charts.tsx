@@ -8,7 +8,7 @@ const axis = { fontSize: 11, fill: "currentColor", opacity: 0.6 };
 function Tip({ active, payload, label, money }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string; money?: boolean }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-[#000000] shadow-lg">
+    <div className="rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink shadow-lg">
       <p className="mb-1 font-semibold">{label}</p>
       {payload.map((p) => (
         <p key={p.name} className="num flex items-center gap-2">
@@ -83,7 +83,7 @@ export function LabelledBars({ rows, format = (v: number) => String(v), dark = f
             <span className="font-medium">{r.label}</span>
             <span className="num">{format(r.value)}{r.note ? <span className="ml-2 text-xs opacity-60">{r.note}</span> : null}</span>
           </div>
-          <div className={`h-2.5 overflow-hidden rounded-full ${dark ? "bg-white/10" : "bg-black/5"}`}>
+          <div className={`h-2.5 overflow-hidden rounded-full ${dark ? "bg-chapter-fill" : "bg-track"}`}>
             <div className="h-full rounded-full transition-[width] duration-1000 ease-out" style={{ width: `${(r.value / max) * 100}%`, background: r.color ?? groupColor(r.label) }} />
           </div>
         </li>

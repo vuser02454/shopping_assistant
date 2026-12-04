@@ -281,9 +281,9 @@ export default function LabelsPage() {
               <p className="mb-2 text-xs text-muted">Test recordings first: they are needed to compare the detectors.</p>
               {videos.map((v) => (
                 <button key={v.video_id} onClick={() => openVideo(v.video_id)} aria-current={v.video_id === video}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${v.video_id === video ? "bg-black text-white" : "hover:bg-surface-2"}`}>
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${v.video_id === video ? "bg-primary text-on-primary" : "hover:bg-surface-2"}`}>
                   <span>{v.video_id}</span>
-                  <span className={`text-xs ${v.video_id === video ? "text-white/70" : "text-muted"}`}>{v.events} · {v.split}{v.reviewed ? " ✓" : ""}</span>
+                  <span className={`text-xs ${v.video_id === video ? "text-on-primary" : "text-muted"}`}>{v.events} · {v.split}{v.reviewed ? " ✓" : ""}</span>
                 </button>
               ))}
             </nav>
@@ -295,11 +295,11 @@ export default function LabelsPage() {
                     {video} · frame {f?.frame_id}/{frames.length} · {f?.timestamp.toFixed(1)} s{f?.transition ? " · screen change" : ""}
                   </p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {img && <img src={img} alt={`${video} frame ${f?.frame_id}`} className="max-h-[68vh] max-w-full rounded-2xl border border-line bg-black" />}
+                  {img && <img src={img} alt={`${video} frame ${f?.frame_id}`} className="max-h-[68vh] max-w-full rounded-2xl border border-line bg-surface-2" />}
                   <div className="relative h-2 w-full max-w-xl" aria-hidden>
                     {drafts.filter((d) => !d.review).map((d) => (
                       <span key={d.draft_id} title={`suggestion: ${nice(d.activity)}`}
-                        className={`absolute top-0 h-2 w-0.5 ${d.draft_id === fromDraft ? "bg-black" : "bg-black/25"}`}
+                        className={`absolute top-0 h-2 w-0.5 ${d.draft_id === fromDraft ? "bg-ink" : "bg-ink/25"}`}
                         style={{ left: `${(100 * (d.frame_number - 1)) / Math.max(1, frames.length - 1)}%` }} />
                     ))}
                     {doc?.events.map((e) => (
@@ -327,7 +327,7 @@ export default function LabelsPage() {
                 <div className="mt-3 grid grid-cols-2 gap-1.5">
                   {ov.activities.map((a, k) => (
                     <button key={a} onClick={() => setAct(a)} aria-pressed={act === a}
-                      className={`rounded-xl border px-2 py-1.5 text-left text-xs ${act === a ? "border-black bg-black text-white" : "border-line hover:border-black"}`}>
+                      className={`rounded-xl border px-2 py-1.5 text-left text-xs ${act === a ? "border-primary bg-primary text-on-primary" : "border-line hover:border-accent"}`}>
                       <span className="text-muted">{(k + 1) % 10}</span> {nice(a)}
                     </button>
                   ))}
@@ -395,7 +395,7 @@ export default function LabelsPage() {
                   <ul className="mt-3 max-h-[40vh] space-y-2 overflow-y-auto">
                     {drafts.map((d) => (
                       <li key={d.draft_id} ref={(el) => { if (el && d.draft_id === fromDraft) el.scrollIntoView({ block: "nearest" }); }}
-                        className={`rounded-xl border p-2.5 text-xs ${d.review ? "border-line opacity-60" : d.draft_id === fromDraft ? "border-black ring-1 ring-black" : "border-dashed border-black/40"}`}>
+                        className={`rounded-xl border p-2.5 text-xs ${d.review ? "border-line opacity-60" : d.draft_id === fromDraft ? "border-accent ring-1 ring-accent" : "border-dashed border-line-strong"}`}>
                         <p>
                           <span className="font-medium">{nice(d.activity)}</span> · {d.timestamp_seconds.toFixed(1)} s
                           {d.action_window_start_seconds != null && <span className="text-muted"> (between {d.action_window_start_seconds.toFixed(1)}–{d.timestamp_seconds.toFixed(1)} s)</span>}

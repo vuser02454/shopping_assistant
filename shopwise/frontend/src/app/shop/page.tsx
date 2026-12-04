@@ -1,29 +1,22 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import PersonalCatalogue from "@/components/PersonalCatalogue";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Reveal, { EASE_OUT } from "@/components/Reveal";
 import { CrossHeading, Split, SplitCell } from "@/components/Split";
 import { useShop } from "@/components/ShopProvider";
 import { GroupDot, ProductArt, Stars } from "@/components/ui";
-import { api, Category, groupColor, inr, Product, Recommendations, track } from "@/lib/api";
+import { api, groupColor, inr, Product, Recommendations, track } from "@/lib/api";
 
 export default function ShopPage() {
   const { customer, activity, bump, setVariant } = useShop();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [group, setGroup] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[] | null>(null);
   const [recs, setRecs] = useState<Recommendations | null>(null);
   const [open, setOpen] = useState<{ product: Product; source: "catalog" | "search" | "recommendation" } | null>(null);
   const shownRef = useRef<{ ids: number[]; clicked: Set<number>; variant?: string }>({ ids: [], clicked: new Set() });
-
-  useEffect(() => {
-    api<Product[]>("/products").then(setProducts).catch(() => {});
-    api<Category[]>("/categories").then(setCategories).catch(() => {});
-  }, []);
 
   const loadRecs = useCallback(async () => {
     const r = await api<Recommendations>("/recommendations?limit=8");
@@ -52,24 +45,11 @@ export default function ShopPage() {
     bump();
   }
 
-  async function pickGroup(g: string | null) {
-    setGroup(g);
-    setResults(null);
-    if (g) {
-      const slug = categories.find((c) => c.group === g)?.slug;
-      if (slug) await track({ event_type: "category_view", category_slug: slug, source: "catalog" });
-      bump();
-    }
-  }
-
   function openProduct(product: Product, source: "catalog" | "search" | "recommendation") {
     if (source === "recommendation") shownRef.current.clicked.add(product.id);
     else track({ event_type: "click", product_id: product.id, source });
     setOpen({ product, source });
   }
-
-  const groups = useMemo(() => [...new Set(categories.map((c) => c.group))], [categories]);
-  const visible = results ?? products.filter((p) => !group || p.category.group === group);
 
   return (
     <>
@@ -91,7 +71,7 @@ export default function ShopPage() {
           </CrossHeading>
           <SplitCell side="left" tone="black" className="px-4 pb-12 pt-8 sm:px-10 lg:pb-0 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+1.5rem))] lg:pr-16 lg:pt-8">
             <Reveal delay={0.18} className="flex flex-wrap gap-3">
-              <a href="#catalogue" className="btn btn-primary">Start exploring</a>
+              <a href="#catalogue" className="btn btn-primary">See your catalogue</a>
               <Link href="/me" className="btn btn-ghost">See my shopping story</Link>
             </Reveal>
           </SplitCell>
@@ -106,33 +86,28 @@ export default function ShopPage() {
         <RecommendationRail recs={recs} onOpen={(p) => openProduct(p, "recommendation")} />
       </Reveal>
 
-      <section id="catalogue" className="scroll-mt-24 pt-14">
-        <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="display text-4xl">The catalogue</h2>
+      {/* The catalogue is built from confirmed purchases only (server-side); an explicit search still finds any product. */}
+      <PersonalCatalogue />
+
+      <section id="search" className="scroll-mt-24 border-t border-line pt-12 mt-16" aria-labelledby="search-title">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="search-title" className="display text-3xl">Search the store</h2>
           <form onSubmit={search} className="flex w-full gap-2 sm:w-96" role="search">
             <input className="field flex-1" placeholder="Search gaming mouse, milk, running…" value={query}
               onChange={(e) => setQuery(e.target.value)} aria-label="Search products" />
             <button className="btn btn-primary !py-2">Search</button>
           </form>
-        </Reveal>
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-2">
-          <button className={`chip shrink-0 !px-4 !py-2 text-sm ${!group && !results ? "!bg-ink text-white" : ""}`} onClick={() => pickGroup(null)}>All</button>
-          {groups.map((g) => (
-            <button key={g} className={`chip shrink-0 !px-4 !py-2 text-sm ${group === g ? "!bg-ink text-white" : ""}`} onClick={() => pickGroup(g)}>
-              <GroupDot group={g} /> {g}
-            </button>
-          ))}
         </div>
         {results && (
-          <p className="mt-3 text-sm text-muted">
-            {results.length} results for “{query}” · <button className="underline" onClick={() => setResults(null)}>clear</button>
-          </p>
+          <>
+            <p className="mt-3 text-sm text-muted">
+              {results.length} results for “{query}” · <button className="underline" onClick={() => setResults(null)}>clear</button>
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {results.map((p, i) => <ProductCard key={p.id} product={p} index={i} onOpen={() => openProduct(p, "search")} />)}
+            </div>
+          </>
         )}
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {visible.map((p, i) => (
-            <ProductCard key={p.id} product={p} index={i} onOpen={() => openProduct(p, results ? "search" : "catalog")} />
-          ))}
-        </div>
       </section>
 
       <ProductDrawer key={open?.product.id ?? "closed"} open={open} onClose={() => setOpen(null)} variant={recs?.variant} />
@@ -174,7 +149,7 @@ function InterestPanel({ recs }: { recs: Recommendations | null }) {
                     <span className="num">{Math.round(g.share * 100)}%</span>
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-black/5">
+                <div className="h-2 overflow-hidden rounded-full bg-track">
                   <motion.div layout className="h-full rounded-full" style={{ background: groupColor(g.group) }}
                     animate={{ width: `${Math.round(g.share * 100)}%` }} transition={{ type: "spring", damping: 20 }} />
                 </div>
@@ -283,7 +258,7 @@ function ProductDrawer({ open, onClose, variant }: {
     <AnimatePresence>
       {p && (
         <>
-          <motion.div className="fixed inset-0 z-50 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <motion.div className="fixed inset-0 z-50 bg-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
           <motion.div role="dialog" aria-label={p.name}
             className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90vh] max-w-3xl overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-2xl sm:bottom-6 sm:rounded-3xl"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 280 }}>

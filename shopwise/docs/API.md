@@ -130,3 +130,22 @@ purchase timeline with repeat counts, recently viewed, searches, wishlist and ca
 | POST | `/admin/labels/videos/{video_id}/events` | Add or edit (`id`) a label: `{frame_id, activity, product_name?, brand?, price?, currency?, quantity?, merchant?, notes?, verification_status}`; header `X-Annotator` |
 | DELETE | `/admin/labels/videos/{video_id}/events/{id}` | Delete a label |
 | POST | `/admin/labels/videos/{video_id}/reviewed` | `{reviewed: bool}`: the whole recording was watched; unlabelled time counts as no action |
+
+## Experiment 2, favourites and related products
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/experiments/budget-intelligence` | `{variant: shopping \| shopping_budget, enrolled, source, version}`, decided on the server from the customer id. Not enrolled → `shopping_budget` (the full experience). |
+| POST | `/experiments/budget-intelligence/events` | `{event, value?, product_id?}`. Allow-list: `budget_dashboard_view`, `budget_tip_view`, `budget_tip_action`, `budget_simulation`, `favourite_click`, `related_click`, `product_intelligence_view`. 422 for anything else, including `budget_adherence`. |
+| GET | `/shopping/favourites` | This customer's most-revisited products: screen activity matched with a near-certain match, wishlist, confirmed purchases |
+| GET | `/shopping/related/{product_id}?web=false` | See below |
+| GET | `/admin/budget-experiment` | Per-variant analytics by population (admin token) plus Flagsmith status |
+
+`GET /shopping/related/{product_id}` returns related products, each labelled by where its price comes from:
+- `catalogue`: ShopWise catalogue price;
+- `seen_on_screen`: the price read on your screen, with the exact link read, else a search link;
+- `web`: Gemini with Google Search, no prices; only with `web=true`.
+
+`GET /budget/intelligence` also returns:
+- `annual`: year to date, actual only, with coverage;
+- `tips`: conditional, each with its condition, figures, why, action and data period.

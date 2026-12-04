@@ -1,0 +1,91 @@
+{
+ "pages": 300,
+ "name": {
+  "n": 300,
+  "old": [
+   50,
+   0.1667,
+   [
+    0.1288,
+    0.213
+   ]
+  ],
+  "new": [
+   51,
+   0.17,
+   [
+    0.1317,
+    0.2166
+   ]
+  ],
+  "only_old": 2,
+  "only_new": 3,
+  "mcnemar_p": 1.0
+ },
+ "price": {
+  "n": 300,
+  "old": [
+   74,
+   0.2467,
+   [
+    0.2013,
+    0.2984
+   ]
+  ],
+  "new": [
+   76,
+   0.2533,
+   [
+    0.2074,
+    0.3055
+   ]
+  ],
+  "only_old": 0,
+  "only_new": 2,
+  "mcnemar_p": 0.5
+ },
+ "action_changed": 0,
+ "named": {
+  "old": 161,
+  "new": 161
+ },
+ "name_precision_when_named": {
+  "old": 0.3106,
+  "new": 0.3168
+ },
+ "new_detect_ms_median": 1,
+ "lost": [
+  {
+   "page_id": "test/US/www.yandy.com/2323",
+   "truth": "Be Mine Risque Candy Hearts",
+   "old_name": "BE MINE RISQUE CANDY",
+   "new_name": "VALENTINE'S DAY SPECIALS v"
+  },
+  {
+   "page_id": "test/GB/www.tvcables.co.uk/12755",
+   "truth": "2 Metre White HDMI High Speed with Ethernet 1.4 2.0",
+   "old_name": "2 Metre White HDMI High Speed with Ethernet 1.4 2.0 Speed with Ethernet 1.42.0",
+   "new_name": "2 Metre White HDMI High Speed with"
+  }
+ ],
+ "gained": [
+  {
+   "page_id": "test/US/m.romwe.com/11509",
+   "truth": "Flower Pattern Headband",
+   "old_name": "Material Polyester Color Multicolor",
+   "new_name": "Flower Pattern Headband"
+  },
+  {
+   "page_id": "test/GB/www.joshuajamesjewellery.co.uk/15461",
+   "truth": "TROLLBEADS\nSilver Neverending Big Earrings TAGEA-00064",
+   "old_name": "silver Neverending Stud",
+   "new_name": "Silver Neverending Big Earrings TAGEA-"
+  },
+  {
+   "page_id": "test/US/www.shopjustice.com/2330",
+   "truth": "Holo & Shine Choker - 4 Pack",
+   "old_name": "customers also bought",
+   "new_name": "holo & shine choker - 4 pack"
+  }
+ ]
+}

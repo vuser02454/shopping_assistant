@@ -3,46 +3,115 @@
 /* pin: desktop screens tall enough to hold a pinned (sticky, one-screen) scene without cutting it off. */
 @custom-variant pin (@media (min-width: 1024px) and (min-height: 800px));
 
-:root {
-  /* ShopWise design system: black and white only.
-     White / off-white surfaces carry black type; black / charcoal / dark grey carry white type. */
-  --white: #ffffff;
-  --black: #000000;
-  --off-white: #f7f7f7;
-  --charcoal: #111111;
-  --dark-grey: #1a1a1a;
-  --light-grey: #e5e5e5;
-  --medium-grey: #777777;
+/* ------------------------------------------------------------------ Themes
+   Two themes, one set of semantic tokens. html[data-mode] is set before first paint by the script in
+   app/layout.tsx (light / dark, from the saved choice or the system setting). Components use these tokens
+   (Tailwind: bg-bg, bg-surface, text-ink, text-muted, border-line, bg-primary, text-on-primary …), never raw colours.
 
-  --bg: var(--white);
-  --surface: var(--white);
-  --surface-2: var(--off-white);
-  --ink: var(--black);
-  --ink-2: var(--charcoal);
-  --muted: #6e6e6e; /* medium grey, darkened just enough for 4.5:1 on white and off-white */
-  --line: var(--light-grey);
-  --line-strong: rgba(0, 0, 0, 0.2);
-  --accent: var(--black); /* emphasis is black on light, white on dark (see .night) */
-  --accent-soft: var(--off-white);
-  --lime: var(--white); /* legacy name: the highlight on dark surfaces */
-  --accent-2: var(--medium-grey);
-  --night: var(--black);
-  --night-2: var(--charcoal);
-  --night-3: var(--dark-grey);
-  --night-ink: var(--white);
-  --night-muted: #a3a3a3; /* 8:1 on black */
-  --violet: var(--medium-grey);
-  --blue: var(--medium-grey);
-  --ok: var(--black);
-  --warn: var(--black);
-  --bad: #c2413b; /* errors and over-budget only */
-  /* Categories: a grey ramp (each is always labelled in text, so grey alone never carries meaning) */
-  --g-electronics: #000000;
-  --g-fitness: #404040;
-  --g-groceries: #6e6e6e;
-  --g-gaming: #9a9a9a;
-  --g-personal: #c4c4c4;
-  --tile: linear-gradient(160deg, #f7f7f7 0%, #ececec 100%);
+   Each theme is ONE continuous page background with white type; content is set apart by fine 1px lines,
+   layered card surfaces and soft shadows, never by background blocks or split halves.
+   Light: sandstone brown #b69d74 (white type 2.6:1 on the page, as chosen; cards are a deeper brown, 3.3:1,
+          and menus / dialogs deeper still, 4.3:1). Secondary type stays full white here: reduced opacity
+          would fall to about 2:1.
+   Dark:  royal blue, white type (secondary at 78%, still 9:1). */
+:root,
+:root[data-mode="light"] {
+  color-scheme: light;
+  --background: #b69d74;
+  --surface: #a58a62; /* cards: a deeper brown */
+  --surface-secondary: #ad9369; /* insets inside cards, hovers */
+  --surface-raised: #8f7755; /* menus, dialogs, popovers, the chat panel */
+  --primary: #5e4c33; /* deep brown buttons, white type 8.2:1 */
+  --primary-hover: #4e3f2a;
+  --on-primary: #ffffff;
+  --accent: #f5f5ef; /* ivory: focus rings, active markers, fine highlights */
+  --focus: #f5f5ef;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --border: rgba(245, 245, 239, 0.34); /* cream hairline */
+  --border-strong: rgba(245, 245, 239, 0.6);
+  --rule: rgba(245, 245, 239, 0.28); /* section separators */
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 2px rgba(78, 63, 42, 0.18), 0 14px 34px -18px rgba(78, 63, 42, 0.55);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 2px 4px rgba(78, 63, 42, 0.2), 0 20px 40px -18px rgba(78, 63, 42, 0.65);
+  --overlay: rgba(78, 63, 42, 0.45);
+  --track: rgba(255, 255, 255, 0.22);
+  --bad: #7a2a22; /* errors and over-budget: a deep red surface with white type 9.6:1 */
+  --on-bad: #ffffff;
+  /* Category ramp on brown (always labelled in text, so colour alone never carries meaning) */
+  --g-electronics: #ffffff;
+  --g-fitness: #f5f5ef;
+  --g-groceries: #5e4c33;
+  --g-gaming: #ddd3c2;
+  --g-personal: #8f7755;
+  --tile: linear-gradient(160deg, #ad9369 0%, #a58a62 100%);
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --background: #14214d; /* royal blue */
+  --surface: #1b2c63;
+  --surface-secondary: #182760;
+  --surface-raised: #233879;
+  --primary: #3155a4; /* white type 7.1:1 */
+  --primary-hover: #4169c1; /* 5.2:1 */
+  --on-primary: #ffffff;
+  --accent: #8fb0ff;
+  --focus: #8fb0ff;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --border: rgba(143, 176, 255, 0.22);
+  --border-strong: rgba(143, 176, 255, 0.45);
+  --rule: rgba(143, 176, 255, 0.18);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(4, 9, 26, 0.35), 0 16px 38px -18px rgba(4, 9, 26, 0.8);
+  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 4px rgba(4, 9, 26, 0.4), 0 22px 44px -18px rgba(4, 9, 26, 0.9);
+  --overlay: rgba(4, 9, 26, 0.6);
+  --track: rgba(255, 255, 255, 0.14);
+  --bad: #c0392b;
+  --on-bad: #ffffff;
+  --g-electronics: #ffffff;
+  --g-fitness: #8fb0ff;
+  --g-groceries: #4169c1;
+  --g-gaming: #c9d6ff;
+  --g-personal: #3155a4;
+  --tile: linear-gradient(160deg, #233879 0%, #1b2c63 100%);
+}
+:root {
+  /* Aliases kept for existing components. "Chapters" (.night sections) no longer get their own background:
+     every section sits on the one page background. */
+  --white: #ffffff;
+  --bg: var(--background);
+  --surface-2: var(--surface-secondary);
+  --ink: var(--text-primary);
+  --ink-2: var(--text-primary);
+  --muted: var(--text-secondary);
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --accent-soft: color-mix(in srgb, var(--focus) 30%, transparent);
+  --accent-2: var(--text-secondary);
+  --lime: var(--text-primary);
+  --violet: var(--primary);
+  --blue: var(--accent);
+  --ok: var(--text-primary);
+  --warn: var(--text-primary);
+  --panel: transparent;
+  --panel-soft: transparent;
+  --chapter: var(--background);
+  --chapter-2: var(--surface);
+  --chapter-surface: var(--surface);
+  --chapter-text: var(--text-primary);
+  --chapter-text-secondary: var(--text-secondary);
+  --chapter-border: var(--border);
+  --chapter-fill: var(--surface-secondary);
+  --chapter-btn: var(--primary);
+  --on-chapter-btn: var(--on-primary);
+  --night: var(--chapter);
+  --night-2: var(--chapter-surface);
+  --night-3: var(--chapter-2);
+  --night-ink: var(--chapter-text);
+  --night-muted: var(--chapter-text-secondary);
+  /* Radii: small controls, standard cards, major feature containers. */
+  --r-sm: 10px;
+  --r-card: 16px;
+  --r-major: 22px;
 }
 
 @theme inline {
@@ -67,6 +136,16 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-on-bad: var(--on-bad);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-overlay: var(--overlay);
+  --color-track: var(--track);
+  --color-chapter-fill: var(--chapter-fill);
+  --color-chapter-border: var(--chapter-border);
+  --color-chapter-btn: var(--chapter-btn);
+  --color-on-chapter-btn: var(--on-chapter-btn);
   --font-sans: var(--font-inter);
   --font-tight: var(--font-inter-tight);
   --font-mono: var(--font-geist-mono);
@@ -116,22 +195,58 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Layered cards: a deeper surface, a 1px hairline, a soft shadow. Hover brightens the line and lifts slightly. */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+:is(a, button).card:hover,
+.card:has(> a:hover) {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-hover);
+}
+/* Menus, dialogs and drawers float above cards. */
+[role="menu"].card,
+[role="dialog"],
+[role="listbox"],
+.surface-raised {
+  background: var(--surface-raised);
+}
+/* Major feature containers. */
+.card-major {
+  border-radius: var(--r-major);
+}
+/* Elegant section separator: a hairline, never a background block. */
+.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.split + .split,
+.split + section,
+section + .split,
+main > section + section {
+  border-top: 1px solid var(--rule);
+}
+select option,
+select optgroup {
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-secondary);
+  color: var(--ink);
 }
 
 .btn {
@@ -139,51 +254,57 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
+  border-radius: 12px;
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.btn:active {
-  transform: scale(0.97);
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
 }
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.btn-primary {
-  background: var(--ink);
-  color: white;
-}
-.btn-primary:hover {
-  background: #23252c;
-}
+/* Primary actions: sandstone with dark type (light), royal blue with white type (dark). */
+.btn-primary,
 .btn-accent {
-  background: var(--black);
-  color: var(--white);
+  background: var(--primary);
+  color: var(--on-primary);
 }
+.btn-primary:hover,
 .btn-accent:hover {
-  background: var(--charcoal);
+  background: var(--primary-hover);
 }
+/* Inside a chapter (brand-coloured section) the primary action contrasts with the chapter. */
 .night .btn-accent,
 .night .btn-primary {
-  background: var(--white);
-  color: var(--black);
+  background: var(--chapter-btn);
+  color: var(--on-chapter-btn);
 }
 .night .btn-accent:hover,
 .night .btn-primary:hover {
-  background: var(--light-grey);
+  background: color-mix(in srgb, var(--chapter-btn) 85%, var(--white));
+}
+.text-accent {
+  color: var(--text-primary); /* emphasis by weight/italic, readable in both themes */
 }
 .night .text-accent {
-  color: var(--white);
+  color: var(--chapter-text);
 }
 .btn-ghost {
   border: 1px solid var(--line-strong);
   background: transparent;
+  color: inherit;
 }
 .btn-ghost:hover {
   background: var(--surface-2);
+  border-color: var(--line-strong);
 }
 
 input,
@@ -191,84 +312,90 @@ select {
   outline: none;
 }
 .field {
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   padding: 8px 12px;
   background: var(--surface);
+  color: var(--ink);
   font-size: 14px;
 }
+.field::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.field:hover {
+  border-color: var(--line-strong);
+}
 .field:focus {
-  border-color: var(--accent);
+  border-color: var(--focus);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
+/* Chapters: brand-coloured sections (sandstone in light mode, royal blue in dark mode). */
 .night {
-  /* On black, emphasis turns white and the category ramp runs the other way. */
-  --accent: var(--white);
-  --ok: var(--white);
-  --warn: var(--white);
-  --violet: #a3a3a3;
-  --g-electronics: #ffffff;
-  --g-fitness: #cfcfcf;
-  --g-groceries: #a3a3a3;
-  --g-gaming: #777777;
-  --g-personal: #4d4d4d;
+  color: var(--chapter-text);
 }
 .night .card {
-  background: var(--charcoal);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--chapter-surface);
+  border-color: var(--chapter-border);
+  color: var(--ink);
 }
-/* A white card on black keeps black type (contrast rule). */
 .night .card-invert {
-  background: var(--white);
-  color: var(--black);
+  background: var(--surface);
+  color: var(--ink);
 }
 .night .chip {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--chapter-fill);
+  border-color: var(--chapter-border);
   color: var(--night-ink);
 }
 .night .field {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--chapter-fill);
+  border-color: var(--chapter-border);
   color: var(--night-ink);
 }
 .night .btn-ghost {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--chapter-border);
   color: var(--night-ink);
 }
 .night .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--chapter-fill);
 }
 
-/* Global header follows the dark chapter of the dashboard. */
+/* Global header follows a chapter page (landing film, dashboard chapters). */
 body[data-theme="night"] {
   background: var(--night);
 }
 body[data-theme="night"] > div > header,
 body[data-theme="night"] header {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--chapter) 90%, transparent);
+  border-color: var(--chapter-border);
   color: var(--night-ink);
 }
 body[data-theme="night"] header .btn-ghost {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--chapter-border);
 }
-body[data-theme="night"] header nav a:not(.bg-ink) {
-  color: var(--night-muted);
+body[data-theme="night"] header nav a:not(.bg-primary) {
+  color: var(--night-ink);
 }
-body[data-theme="night"] header .btn-primary {
-  background: white;
-  color: var(--night);
-}
-body[data-theme="night"] header a.bg-ink {
-  background: white;
-  color: var(--night);
+body[data-theme="night"] header .btn-primary,
+body[data-theme="night"] header a.bg-primary {
+  background: var(--chapter-btn);
+  color: var(--on-chapter-btn);
 }
 
 /* Capture indicator: a slow pulse says "live" without pulling focus. */
@@ -284,17 +411,13 @@ body[data-theme="night"] header a.bg-ink {
 }
 
 /* ------------------------------------------------------------------ App theme
-   Internal app pages (dashboard, admin, shop): monochrome backgrounds and
-   Inter (interface) · Instrument Serif (.display headlines) · Inter Tight (heavy headings, figures).
-   White backgrounds carry black type; black backgrounds carry white type. Accents are unchanged. */
+   Internal app pages (dashboard, admin, shop): the theme's page background and
+   Inter (interface) · Instrument Serif (.display headlines) · Inter Tight (heavy headings, figures). */
 .app-theme {
   background: var(--bg);
   color: var(--ink);
 }
-.btn-primary:hover {
-  background: var(--charcoal);
-}
-/* Header: solid white; over dark sections the dark-chapter rule above (more specific) turns it black. */
+/* Header: solid page colour; over a chapter the rule above (more specific) takes the chapter's colour. */
 header.app-theme {
   background: var(--bg); /* solid, so it reads the same over white and black halves */
 }
@@ -302,9 +425,8 @@ header.app-theme {
 .app-theme > header ~ * {
   scroll-margin-top: 4rem;
 }
-/* Over a dark section the header turns black, so its emphasis (the "AI" in the logo) turns white. */
 body[data-theme="night"] header .text-accent {
-  color: var(--white);
+  color: var(--night-ink);
 }
 
 /* ------------------------------------------------------------------ Split compositions (components/Split.tsx)
@@ -320,12 +442,9 @@ body[data-theme="night"] header .text-accent {
   background: var(--split-right);
   color: var(--split-right-ink);
 }
-/* Cards set their own text colour, so a white card on a black half keeps black type (and vice versa). */
+/* Cards set their own text colour, so a card inside a chapter keeps the page's type colour. */
 .card {
   color: var(--ink);
-}
-.night .card {
-  color: var(--night-ink);
 }
 @media (min-width: 1024px) {
   .split {
@@ -337,10 +456,11 @@ body[data-theme="night"] header .text-accent {
   .split-cell-right {
     background: transparent;
   }
+  /* Both halves of a split share the theme's polarity (ivory | sandstone, royal | lighter royal), so a heading
+     crossing the boundary is one plain colour: no blending needed. */
   .cross-heading {
     grid-column: 1 / -1;
-    color: #ffffff;
-    mix-blend-mode: difference; /* white → black over white, stays white over black */
+    color: var(--ink);
   }
   .cross-heading * {
     color: inherit !important;

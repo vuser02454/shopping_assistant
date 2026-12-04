@@ -33,27 +33,83 @@ function renderRecord() {
   const auto = record.status === "auto_classified";
   text($("d-chip"), auto ? `Detected: ${LABEL[a]}` : "Buy / Add to cart on screen");
   $("d-chip").style.color = a === "bought" ? "var(--bought)" : a === "added_to_cart" ? "var(--cart)" : "var(--accent)";
-  text($("d-title"), auto ? (a === "bought" ? "Looks like you bought this" : "Looks like you added this to your cart") : "What did you do with this product?");
-  text($("d-sub"), `Spotted: ${record.evidence.slice(0, 4).map((e) => `“${e}”`).join(", ")}. Check the details, then save.`);
+  text($("d-title"), a === "bought" ? "Purchase spotted: please confirm" : a === "added_to_cart" ? "Added to cart detected" : "What did you do with this product?");
+  // When the order's item couldn't be told apart from recommendations or delivery details, say so and ask.
+  const unresolved = ["bought", "payment", "subscription"].includes(a) && !record.product.name;
+  const fromEarlier = record.product_role_source === "earlier_frame" ? " The product name comes from an earlier screen: please check it." : "";
+  const orderable = (record.items ?? []).filter((i) => i.available);
+  const facts = [record.brand && `Brand ${record.brand}`, record.site].filter(Boolean).join(" · ");
+  text($("d-sub"), unresolved
+    ? "An order screen, but it doesn't show which item was bought (other names on it look like recommendations or delivery details). Type the product, or dismiss."
+    : !record.product.name && orderable.length > 1
+      ? `This cart shows ${orderable.length} items you can order. Which one did you add?`
+      : !record.product.name
+        ? `Spotted: ${record.evidence.slice(0, 4).map((e) => `“${e}”`).join(", ")}, but no product name could be read. Type it, or dismiss.`
+        : `${facts ? `${facts}. ` : ""}Read from: ${record.evidence.slice(0, 3).map((e) => `“${e}”`).join(", ")}.${fromEarlier}`);
+  // Only the fields that were read approximately, or not read, are flagged.
   const hint = $("f-hint");
-  hint.hidden = !(record.product.price_is_estimate && $("f-price").value === record.product.price);
-  hint.textContent = "Price read approximately (₹ symbol). Please check.";
+  const flags = [];
+  if (record.product.name && record.product.price_is_estimate && $("f-price").value === record.product.price) flags.push("price read approximately (₹ symbol)");
+  if (record.product.name && !record.product.price) flags.push("no price was shown for this item");
+  if ((record.uncertain_fields ?? []).includes("quantity")) flags.push("quantity not shown, 1 assumed");
+  hint.hidden = !flags.length;
+  hint.textContent = flags.length ? `Please check: ${flags.join("; ")}.` : "";
   hint.style.color = "var(--warn)";
   $("save").disabled = !["added_to_cart", "bought"].includes(a) || $("f-name").value.trim().length < 2;
+  // The action was read: no need to choose it. A cart with several items: pick one first, the form comes after.
+  const picking = !record.product.name && (record.items ?? []).some((i) => i.available);
+  $("act-cart").parentElement.style.display = (record.status === "auto_classified" && record.product.name) || picking ? "none" : "";
+  $("f-name").closest("div").style.display = picking ? "none" : "";
+}
+
+function fillFields() {
+  $("f-name").value = record.product.name ?? "";
+  $("f-price").value = record.product.price ?? "";
+  $("f-qty").value = String(record.quantity ?? 1);
+  $("f-site").value = record.site ?? "";
+}
+
+// Read-only while showing what was read; "Edit details" (or nothing read) makes the fields editable.
+function setEditable(on) {
+  for (const id of ["f-name", "f-price", "f-qty", "f-site"]) $(id).readOnly = !on;
+  $("d-edit").hidden = on;
+}
+
+/** A cart listing several items: each read item is offered as-is; picking one fills the card (nothing to type). */
+function renderItems() {
+  const ul = $("d-items");
+  const items = record.product.name ? [] : record.items ?? [];
+  ul.style.display = items.length ? "" : "none";
+  ul.replaceChildren(...items.map((i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.disabled = !i.available;
+    const meta = [i.price ? `${money(i.price, i.currency)}${i.price_is_estimate ? " (approx.)" : ""}` : "price not shown",
+      `qty ${i.quantity}`, i.brand, !i.available && "out of stock"].filter(Boolean).join(" · ");
+    b.append(Object.assign(document.createElement("span"), { textContent: i.name }), Object.assign(document.createElement("small"), { textContent: meta }));
+    b.addEventListener("click", () => {
+      record.product = { name: i.name, price: i.price, currency: i.currency, price_is_estimate: i.price_is_estimate };
+      Object.assign(record, { quantity: i.quantity, brand: i.brand, product_role: "CART_PRODUCT", product_role_confidence: i.confidence,
+        product_role_source: "this_screen", uncertain_fields: i.quantity_read ? [] : ["quantity"] });
+      fillFields(); setEditable(false); renderItems(); renderRecord();
+    });
+    li.append(b);
+    return li;
+  }));
 }
 
 function showDetection(d) {
   record = structuredClone(d);
-  $("f-name").value = d.product.name ?? "";
-  $("f-price").value = d.product.price ?? "";
-  $("f-site").value = d.site ?? "";
+  fillFields();
+  setEditable(!d.product.name);
+  renderItems();
   const box = $("detection");
   box.hidden = false;
   box.classList.remove("slide-in"); void box.offsetWidth; box.classList.add("slide-in"); // replay for each new detection
   $("result").hidden = true;
   $("d-error").hidden = true;
   renderRecord();
-  if (!d.product.name) $("f-name").focus();
+  if (!d.product.name && !(d.items ?? []).some((i) => i.available)) $("f-name").focus();
 }
 
 function render(s) {
@@ -224,6 +280,13 @@ for (const [id, key] of [["f-name", "name"], ["f-price", "price"]]) {
   });
 }
 $("f-site").addEventListener("input", (e) => { record.site = e.target.value || null; renderRecord(); });
+$("f-qty").addEventListener("input", (e) => {
+  const n = Number(e.target.value.replace(/\D/g, ""));
+  record.quantity = n >= 1 && n <= 99 ? n : 1;
+  record.uncertain_fields = (record.uncertain_fields ?? []).filter((f) => f !== "quantity");
+  renderRecord();
+});
+$("d-edit").addEventListener("click", () => { setEditable(true); $("f-name").focus(); });
 $("save").addEventListener("click", async () => {
   $("save").disabled = true;
   try {

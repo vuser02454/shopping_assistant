@@ -38,3 +38,10 @@ test("sameProduct compares words, not exact text", () => {
   assert.ok(sameProduct("phantom lightweight gaming mouse", "Phantom Lightweight Wireless Gaming Mouse (Black)"));
   assert.ok(!sameProduct("Toned Milk 1 L", "Phantom Lightweight Gaming Mouse"));
 });
+
+test("the screen recording records only add to cart and placed orders", () => {
+  const { isRecorded } = require("../src/flow.cjs");
+  assert.ok(isRecorded("added_to_cart") && isRecorded("bought"));
+  for (const a of ["viewed", "needs_choice", "wishlisted", "removed_from_cart", "checkout_started", "payment", "subscription", "sensitive"])
+    assert.equal(isRecorded(a), false, a);
+});

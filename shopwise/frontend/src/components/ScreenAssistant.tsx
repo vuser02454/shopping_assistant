@@ -91,7 +91,7 @@ function DesktopAssistant() {
             initial={{ opacity: 0, transform: "translateY(10px) scale(0.97)" }} animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
             exit={{ opacity: 0, transform: "translateY(10px) scale(0.97)" }} transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             style={{ transformOrigin: "bottom right" }}
-            className="night w-72 rounded-3xl bg-night p-4 text-night-ink shadow-2xl ring-1 ring-white/10">
+            className="night w-72 rounded-3xl bg-night p-4 text-night-ink shadow-2xl ring-1 ring-chapter-border">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-night-muted">Shopping assistant</p>
             <p className="mt-2 text-sm">{s?.status}</p>
             <p className="mt-2 text-xs text-night-muted">Screen text is read on this computer. Nothing is saved without your OK, and screenshots never leave your device.</p>
@@ -106,11 +106,11 @@ function DesktopAssistant() {
       </AnimatePresence>
       <motion.button initial={{ opacity: 0, transform: "translateY(10px)" }} animate={{ opacity: 1, transform: "translateY(0px)" }} disabled={busy}
         onClick={() => (on || paused ? setOpen((o) => !o) : run(desktop.start))}
-        className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white shadow-xl transition-transform active:scale-[0.97]"
+        className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-xl transition-transform active:scale-[0.97]"
         aria-expanded={on || paused ? open : undefined}
         aria-label={on ? "Shopping assistant is watching. Open controls" : paused ? "Shopping assistant is paused. Open controls" : "Start the shopping assistant"}>
         {on ? <><span className="live-dot h-2 w-2 rounded-full bg-lime" /> Watching your screen</>
-          : paused ? <><span className="h-2 w-2 rounded-full bg-white/40" /> Assistant paused</>
+          : paused ? <><span className="h-2 w-2 rounded-full bg-on-primary/40" /> Assistant paused</>
           : <><span aria-hidden>◎</span> Start shopping assistant</>}
       </motion.button>
     </div>
@@ -548,7 +548,7 @@ function BrowserScreenAssistant() {
       {supported && (phase === "closed" || phase === "watching" || (pipWindow && phase !== "intro" && phase !== "starting")) && (
         <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
           onClick={() => (pipWindow ? pipWindow.focus() : watching ? setPhase(phase === "watching" ? "closed" : "watching") : setPhase("intro"))}
-          className="fixed bottom-20 right-4 z-[60] flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white shadow-xl sm:bottom-6 sm:right-6"
+          className="fixed bottom-20 right-4 z-[60] flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-xl sm:bottom-6 sm:right-6"
           aria-label={watching ? "Screen assistant is watching. Open controls" : "Open screen shopping assistant"}>
           {watching ? (
             <><motion.span className="h-2 w-2 rounded-full bg-red-500" animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: 1.6 }} /> {pipWindow ? "Assistant popped out" : "Watching your screen"}</>

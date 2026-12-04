@@ -93,6 +93,15 @@ def test_annotation_validation():
         assert needle in errs, needle
 
 
+def test_annotation_semantic_roles_are_optional_and_validated():
+    ok = _event(entities=[{"text": "Whiskers the Cat", "role": "DELIVERY_PERSON"},
+                          {"text": "Katsu Curry", "role": "PRODUCT_RECOMMENDATION"}])
+    assert validate({"video_id": "sample_1", "reviewed": False, "events": [ok]}, n_frames=10, fps=2.0) == []
+    bad = _event(entities=[{"text": "Whiskers the Cat", "role": "RIDER_PRODUCT"}, {"text": " ", "role": "PRICE"}])
+    errs = " | ".join(validate({"video_id": "sample_1", "reviewed": False, "events": [bad]}, n_frames=10, fps=2.0))
+    assert "unknown role 'RIDER_PRODUCT'" in errs and "needs text" in errs
+
+
 # ---------------------------------------------------------------- annotation quality + training gate
 def test_quality_unsure_is_unknown_conflicts_missing_and_gate(tmp_path):
     import json as _json

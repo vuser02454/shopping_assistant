@@ -1,5 +1,6 @@
+import BudgetGate from "@/components/BudgetGate";
 import { ExpensesSection } from "@/components/screen/ScreenDashboard";
 
 export default function Page() {
-  return <ExpensesSection />;
+  return <BudgetGate><ExpensesSection /></BudgetGate>;
 }

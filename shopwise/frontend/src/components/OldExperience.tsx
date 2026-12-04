@@ -1,24 +1,25 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
+import { subscribeTheme } from "./ThemeSwitcher";
 import { Choices, groupColor, inr } from "@/lib/api";
 import { InterestOverTime, LabelledBars, MonthlySpend } from "./charts";
 import { Counter, Empty, GroupDot, ProductArt, Reveal, StaggerText } from "./ui";
 
-export default function OldExperience({ data, onNext }: { data: Choices | null; onNext: () => void }) {
+export default function OldExperience({ data, onNext, showBudget = true }: { data: Choices | null; onNext: () => void; showBudget?: boolean }) {
   if (!data) return <div className="mx-auto max-w-5xl px-6 py-32 text-center text-muted">Reading your shopping story…</div>;
   return (
     <main className="lg:pl-48">
-      <Identity data={data} />
-      <Interests data={data} />
+      <Identity data={data} showBudget={showBudget} />
+      <Interests data={data} showBudget={showBudget} />
       <History data={data} />
       <Transition onNext={onNext} />
     </main>
   );
 }
 
-function Identity({ data }: { data: Choices }) {
+function Identity({ data, showBudget }: { data: Choices; showBudget: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y1 = useTransform(scrollYProgress, [0, 1], [0, -80]);
@@ -47,7 +48,8 @@ function Identity({ data }: { data: Choices }) {
           { label: "Products explored", value: id.products_explored },
           { label: "Orders placed", value: id.total_purchases },
           { label: "Items purchased", value: id.items_purchased },
-          { label: "Total spent", value: Number(id.total_spend), prefix: "₹" },
+          // Spending: experiment 2's variant B only.
+          ...(showBudget ? [{ label: "Total spent", value: Number(id.total_spend), prefix: "₹" }] : []),
         ].map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08} className="card p-5">
             <p className="text-xs text-muted">{s.label}</p>
@@ -69,7 +71,7 @@ function Identity({ data }: { data: Choices }) {
   );
 }
 
-function Interests({ data }: { data: Choices }) {
+function Interests({ data, showBudget }: { data: Choices; showBudget: boolean }) {
   const groups = useMemo(() => {
     const set = new Set<string>();
     data.interest_over_time.forEach((w) => Object.keys(w).forEach((k) => k !== "week" && set.add(k)));
@@ -104,11 +106,13 @@ function Interests({ data }: { data: Choices }) {
           <p className="mb-2 text-xs text-muted">Interactions per week, by category</p>
           {data.interest_over_time.length ? <InterestOverTime data={data.interest_over_time} groups={groups} /> : <Empty>No activity yet.</Empty>}
         </Reveal>
-        <Reveal className="card p-6">
-          <h3 className="font-semibold">Monthly shopping activity</h3>
-          <p className="mb-2 text-xs text-muted">Actual spend from completed orders</p>
-          {data.monthly_activity.some((m) => m.spend) ? <MonthlySpend data={data.monthly_activity} /> : <Empty>No purchases yet.</Empty>}
-        </Reveal>
+        {showBudget && (
+          <Reveal className="card p-6">
+            <h3 className="font-semibold">Monthly shopping activity</h3>
+            <p className="mb-2 text-xs text-muted">Actual spend from completed orders</p>
+            {data.monthly_activity.some((m) => m.spend) ? <MonthlySpend data={data.monthly_activity} /> : <Empty>No purchases yet.</Empty>}
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -181,15 +185,29 @@ function ListCard({ title, items }: { title: string; items: string[] }) {
 function Transition({ onNext }: { onNext: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const bg = useTransform(scrollYProgress, [0, 0.8], ["rgba(0,0,0,0)", "rgba(0,0,0,1)"]);
-  const color = useTransform(scrollYProgress, [0.3, 0.8], ["#000000", "#ffffff"]);
+  // The page fades into the chapter colour: a chapter layer fades in, and the text moves from the page's type colour
+  // to the chapter's (both read from the active theme, and again when the theme changes).
+  const ink = useThemeColors();
+  const layer = useTransform(scrollYProgress, [0, 0.8], [0, 1]);
+  const color = useTransform(scrollYProgress, [0.3, 0.8], [ink.page, ink.chapter]);
   return (
-    <motion.section ref={ref} style={{ background: bg, color }} className="flex min-h-[90vh] flex-col items-center justify-center px-6 pb-24 text-center lg:-ml-48 lg:pl-48">
+    <motion.section ref={ref} style={{ color }} className="relative isolate flex min-h-[90vh] flex-col items-center justify-center px-6 pb-24 text-center lg:-ml-48 lg:pl-48">
+      <motion.div aria-hidden style={{ opacity: layer }} className="absolute inset-0 -z-10 bg-night" />
       <p className="display text-4xl sm:text-6xl"><StaggerText text="You know what you’ve bought." /></p>
       <p className="display mt-4 max-w-3xl text-4xl italic sm:text-6xl"><StaggerText text="But do you know what you’ll need next month?" /></p>
       <Reveal delay={0.4}>
-        <button onClick={onNext} className="btn mt-10 bg-white !px-6 !py-3 text-night">Switch to the New Experience →</button>
+        <button onClick={onNext} className="btn btn-primary mt-10 !px-6 !py-3">Switch to the New Experience →</button>
       </Reveal>
     </motion.section>
   );
+}
+
+/** The active theme's page and chapter type colours, as resolved values (motion values can't animate CSS variables). */
+function useThemeColors() {
+  const key = useSyncExternalStore(subscribeTheme, () => {
+    const st = getComputedStyle(document.documentElement);
+    return `${st.getPropertyValue("--text-primary").trim() || "#29251f"}|${st.getPropertyValue("--chapter-text").trim() || "#29251f"}`;
+  }, () => "#29251f|#29251f");
+  const [page, chapter] = key.split("|");
+  return { page, chapter };
 }

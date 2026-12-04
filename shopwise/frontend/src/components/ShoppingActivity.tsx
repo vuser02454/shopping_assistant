@@ -74,7 +74,7 @@ export default function ShoppingActivity() {
         </CrossHeading>
         <div className="hidden lg:block" aria-hidden />
         <SplitCell side="right" tone="black" className="flex flex-col px-4 py-12 sm:px-10 lg:px-14 lg:py-0 lg:pt-12">
-          <dl className="grid grid-cols-3 gap-4 border-b border-white/15 pb-8">
+          <dl className="grid grid-cols-3 gap-4 border-b border-chapter-border pb-8">
             {COLUMNS.map((c) => (
               <div key={c.action}>
                 <dt className="text-xs uppercase tracking-[0.16em] text-night-muted">{c.title}</dt>

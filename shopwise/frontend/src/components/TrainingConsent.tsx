@@ -64,7 +64,7 @@ export default function TrainingConsent() {
       <fieldset className="mt-4 grid gap-2 md:grid-cols-3" disabled={!data || busy}>
         <legend className="sr-only">Share shopping moments for training</legend>
         {OPTIONS.map((o) => (
-          <label key={o.level} className={`cursor-pointer rounded-2xl border p-3 text-xs ${data?.level === o.level ? "border-black" : "border-line hover:border-black/40"}`}>
+          <label key={o.level} className={`cursor-pointer rounded-2xl border p-3 text-xs ${data?.level === o.level ? "border-accent" : "border-line hover:border-accent/50"}`}>
             <span className="flex items-center gap-2 text-sm font-medium">
               <input type="radio" name="ml-consent" checked={data?.level === o.level} onChange={() => choose(o.level)} />
               {o.title}

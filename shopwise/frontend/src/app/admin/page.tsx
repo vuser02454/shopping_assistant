@@ -129,6 +129,7 @@ export default function AdminPage() {
       )}
 
       <ExperimentPanel exp={exp} onRefresh={refresh} refreshing={refreshing} />
+      <div className="mt-10"><BudgetExperimentPanel token={token} includeSim={includeSim} /></div>
 
       <h2 className="mt-14 text-xl font-semibold">Customer analytics</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-4">
@@ -266,5 +267,74 @@ function ExperimentPanel({ exp, onRefresh, refreshing }: { exp: Experiment | nul
         </div>
       )}
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- experiment 2: Shopping vs Shopping + Budget Intelligence
+type BudgetVariantStats = { participants: number; customers_recording: number; screen_detections: number; confirmed_screen_purchases: number;
+  events: Record<string, number>; budget_adherence: { months: number; adhered: number; rate: number | null; ci95: number[] | null };
+  correction_rate: number | null; purchase_false_positive_rate: number | null };
+type BudgetExperiment = {
+  experiment: string; primary_metric: string; note: string;
+  populations: Record<string, Record<string, BudgetVariantStats>>;
+  primary_decision_real_customers: { decided: boolean; reason?: string; difference?: number; p_value?: number };
+  flagsmith: { configured: boolean; message?: string; error?: string; experiment?: { id: number; name: string; status: string; hypothesis: string };
+    winner?: { decided: boolean; reason?: string; variant?: string } };
+};
+const B_VARIANT: Record<string, string> = { shopping: "A · Shopping", shopping_budget: "B · Shopping + Budget" };
+const pctOrDash = (v: number | null | undefined) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
+
+function BudgetExperimentPanel({ token, includeSim }: { token: string; includeSim: boolean }) {
+  const [d, setD] = useState<BudgetExperiment | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!token) return;
+    api<BudgetExperiment>(`/admin/budget-experiment?include_simulated=${includeSim}`, { admin: token }).then(setD).catch((e) => setErr(e.message));
+  }, [token, includeSim]);
+  if (err) return <Panel title="Shopping vs Budget Intelligence"><p className="text-sm">{err}</p></Panel>;
+  if (!d) return null;
+  const fs = d.flagsmith;
+  const rows: [string, (v: BudgetVariantStats) => string][] = [
+    ["Participants", (v) => String(v.participants)],
+    ["Customers recording", (v) => String(v.customers_recording)],
+    ["Screen detections", (v) => String(v.screen_detections)],
+    ["Confirmed screen purchases", (v) => String(v.confirmed_screen_purchases)],
+    ["Budget dashboard visits", (v) => String(v.events.budget_dashboard_view ?? 0)],
+    ["Budget tips viewed / acted on", (v) => `${v.events.budget_tip_view ?? 0} / ${v.events.budget_tip_action ?? 0}`],
+    ["Favourite / related clicks", (v) => `${v.events.favourite_click ?? 0} / ${v.events.related_click ?? 0}`],
+    ["Budget adherence (primary)", (v) => v.budget_adherence.months ? `${pctOrDash(v.budget_adherence.rate)} of ${v.budget_adherence.months} customer-months${v.budget_adherence.ci95 ? ` (95% CI ${pctOrDash(v.budget_adherence.ci95[0])}–${pctOrDash(v.budget_adherence.ci95[1])})` : ""}` : "no closed months yet"],
+    ["Customer correction rate", (v) => pctOrDash(v.correction_rate)],
+    ["Purchase false-positive rate", (v) => pctOrDash(v.purchase_false_positive_rate)],
+  ];
+  return (
+    <Panel title="Shopping vs Budget Intelligence (experiment 2)">
+      <p className="text-sm">
+        Flagsmith: {fs.configured ? (fs.error ?? `“${fs.experiment?.name}” · status ${fs.experiment?.status}`) : fs.message}
+      </p>
+      {fs.experiment?.status && fs.experiment.status !== "running" && (
+        <p className="mt-1 text-xs text-muted">Not started: nobody is enrolled and every customer sees the full experience until it is reviewed and started.</p>
+      )}
+      <p className="mt-1 text-xs text-muted">Screen recording, detection and purchase confirmation are identical in both variants. Primary metric: {d.primary_metric}.</p>
+      {Object.keys(d.populations).length === 0 ? <p className="mt-4 text-sm text-muted">No enrolled customers yet.</p> : Object.entries(d.populations).map(([pop, variants]) => (
+        <div key={pop} className="mt-5 overflow-x-auto">
+          <h3 className="text-sm font-semibold capitalize">{pop} customers</h3>
+          <table className="mt-2 w-full min-w-[560px] text-sm">
+            <thead><tr className="text-left text-[11px] uppercase tracking-wider text-muted"><th className="pb-2 font-medium">Metric</th>
+              {Object.keys(variants).sort().map((v) => <th key={v} className="pb-2 text-right font-medium">{B_VARIANT[v] ?? v}</th>)}</tr></thead>
+            <tbody>{rows.map(([label, f]) => (
+              <tr key={label} className="border-t border-line"><td className="py-1.5">{label}</td>
+                {Object.keys(variants).sort().map((v) => <td key={v} className="num py-1.5 text-right">{f(variants[v])}</td>)}</tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ))}
+      <p className="mt-4 text-sm">
+        {d.primary_decision_real_customers.decided
+          ? `Budget adherence differs between variants (difference ${pctOrDash(d.primary_decision_real_customers.difference)}, p = ${d.primary_decision_real_customers.p_value}).`
+          : `No decision: ${d.primary_decision_real_customers.reason}`}
+        {fs.winner && !fs.winner.decided ? ` Flagsmith: ${fs.winner.reason}` : ""}
+      </p>
+      <p className="mt-1 text-xs text-muted">{d.note}</p>
+    </Panel>
   );
 }

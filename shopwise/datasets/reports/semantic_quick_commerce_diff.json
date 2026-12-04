@@ -1,0 +1,1374 @@
+{
+ "frames": 6359,
+ "records_old": 452,
+ "records_new": 452,
+ "action_changed": 0,
+ "name_changed": 124,
+ "name_dropped": 25,
+ "name_added": 0,
+ "by_action": {
+  "none": {
+   "frames": 5907,
+   "named_old": 0,
+   "named_new": 0
+  },
+  "sensitive": {
+   "frames": 91,
+   "named_old": 0,
+   "named_new": 0
+  },
+  "checkout_started": {
+   "frames": 27,
+   "named_old": 23,
+   "named_new": 20
+  },
+  "needs_choice": {
+   "frames": 289,
+   "named_old": 289,
+   "named_new": 275
+  },
+  "added_to_cart": {
+   "frames": 37,
+   "named_old": 37,
+   "named_new": 37
+  },
+  "bought": {
+   "frames": 8,
+   "named_old": 8,
+   "named_new": 0
+  }
+ },
+ "roles": {
+  "CART_PRODUCT": 369,
+  "ESTIMATED_DELIVERY_TIME": 295,
+  "PRICE": 203,
+  "PAYMENT_STATUS": 10,
+  "VIEWED_PRODUCT": 1383,
+  "PRODUCT_RECOMMENDATION": 404,
+  "NAVIGATION_ELEMENT": 156,
+  "DELIVERY_ADDRESS": 50,
+  "PAYMENT_AMOUNT": 21,
+  "QUANTITY": 8,
+  "USER_PROFILE": 1,
+  "ADVERTISEMENT": 19,
+  "UNKNOWN": 70,
+  "ORDER_CONFIRMATION": 8,
+  "REFUND_INFORMATION": 9,
+  "SEARCH_RESULT_PRODUCT": 6,
+  "MERCHANT_NAME": 1
+ },
+ "ms_old": {
+  "median": 0.03,
+  "p95": 0.23
+ },
+ "ms_new": {
+  "median": 0.02,
+  "p95": 0.38
+ },
+ "changes": [
+  {
+   "video": "sample_1",
+   "frame": 495,
+   "action": "checkout_started",
+   "old": "Additional ¥77 cashback",
+   "new": "Preferred Payment",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "video": "sample_1",
+   "frame": 497,
+   "action": "checkout_started",
+   "old": "Additional ¥77 cashback",
+   "new": "Preferred Payment",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "video": "sample_1",
+   "frame": 508,
+   "action": "checkout_started",
+   "old": "Additional ¥77 cashback",
+   "new": "Preferred Payment",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "video": "sample_10",
+   "frame": 9,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Fresh Milk (Pouch) Pouch",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 10,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Fresh Milk (Pouch) Pouch",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 11,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Fresh Milk (Pouch) Pouch",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 13,
+   "action": "needs_choice",
+   "old": "Drinks Kitchen Chocolates Vege",
+   "new": "HEART DAY {£]",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_10",
+   "frame": 14,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "HEART DAY (£]",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 15,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 16,
+   "action": "needs_choice",
+   "old": "Salted cen]",
+   "new": "Amul Taaza Toned Coconut Grated Nandini T",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_10",
+   "frame": 161,
+   "action": "needs_choice",
+   "old": "Veg Snacks",
+   "new": "< = Type v Brand v Momos",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Top Picks\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_10",
+   "frame": 162,
+   "action": "needs_choice",
+   "old": "Veg Snacks P od",
+   "new": "$ = Type v Brand v a Momos",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Top Picks\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_10",
+   "frame": 544,
+   "action": "checkout_started",
+   "old": "Delivering to Home - 11, , Ramkrishan Nagar, Renuka Nag..",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 545,
+   "action": "checkout_started",
+   "old": "Delivering to Home - 11, , Ramkrishan Nagar, Renuka Nag..",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_10",
+   "frame": 546,
+   "action": "checkout_started",
+   "old": "Delivering to Home - 11, , Ramkrishan Nagar, Renuka Nag...",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_12",
+   "frame": 139,
+   "action": "needs_choice",
+   "old": "Skullcandy Riff The Ear Wireless Wirec",
+   "new": "Noise Two Wireless Headpho..",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Similar Products\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 140,
+   "action": "needs_choice",
+   "old": "Similar Products",
+   "new": "Blurtooth Headphone",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_12",
+   "frame": 142,
+   "action": "needs_choice",
+   "old": "ADD ADD |",
+   "new": "Product Type Blurtooth Headphone",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_12",
+   "frame": 146,
+   "action": "needs_choice",
+   "old": "Skullcandy Riff The Ear Wireless Wirec",
+   "new": "read the batch and manufacturing",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Similar Products\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 147,
+   "action": "needs_choice",
+   "old": "Skullcandy Riff The Ear Wireless Wirec",
+   "new": "Customer Care In case of any issue, contact us",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Similar Products\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 149,
+   "action": "needs_choice",
+   "old": "Skullcandy Riff The Ear Wireless Wirec",
+   "new": "Noise Two Wireless Headpho..",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Similar Products\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 150,
+   "action": "needs_choice",
+   "old": "Skullcandy Riff The Ear Wireless Wirec",
+   "new": "Noise Two Wireless Headpho..",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Similar Products\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 374,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 376,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 377,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 381,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 384,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 385,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 386,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 392,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Status Contract Ice Velvel Mat 2 ft x 4 ft - Dsn-4",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 393,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Product Type Door Mat",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 394,
+   "action": "needs_choice",
+   "old": "View all Status products",
+   "new": "Brand Status",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_12",
+   "frame": 395,
+   "action": "needs_choice",
+   "old": "Similar Products",
+   "new": "Brand Status",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_12",
+   "frame": 396,
+   "action": "needs_choice",
+   "old": "Status Ice Velvel Mat 2 Status Kids Pvc Mat 45 Statu:",
+   "new": "Product Type Door Mat",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 9,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Vanilla Cream Bun Semi Ripe Bread",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 10,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Vanilla Cream Bun Semi Ripe Bread",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 11,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 71,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 72,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Vanilla Cream Bun Semi Ripe Bread",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 73,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 74,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 77,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 78,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 116,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 119,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 120,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 130,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 131,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 132,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_15",
+   "frame": 162,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_18",
+   "frame": 122,
+   "action": "added_to_cart",
+   "old": "&s Delicious Apple ©8 MINS",
+   "new": "Washington Red Mini Orange",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_18",
+   "frame": 289,
+   "action": "added_to_cart",
+   "old": "(] Free Movie Voucher unlocked! x 1/2",
+   "new": "€ Chips & Namkeen Q",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_18",
+   "frame": 398,
+   "action": "needs_choice",
+   "old": "@ Handling charge Ad",
+   "new": "eo Add GSTIN 5",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_18",
+   "frame": 404,
+   "action": "bought",
+   "old": "Donate to Feeding India ©",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_18",
+   "frame": 431,
+   "action": "bought",
+   "old": "Donate to Feeding India ©",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_2",
+   "frame": 400,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 401,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 402,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Mangaldeep Temple Divinity Sandalwood & Saffron Incense Sticks /",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 403,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Explore all products",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 405,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Explore all products",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 407,
+   "action": "needs_choice",
+   "old": "Sticks / Agarba.. Camphor & Am... Incense Sticks /...",
+   "new": "Explore all products",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 408,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Explore all products",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 413,
+   "action": "needs_choice",
+   "old": "Top products in this category",
+   "new": "One Incense Sanctum Natural Masala Sticks / Agarba.. Camphor & Am... Incense Sticks /...",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Trending EEE A i J i lie\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_2",
+   "frame": 429,
+   "action": "needs_choice",
+   "old": "People also bought",
+   "new": "0 Add GSTIN N",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_2",
+   "frame": 430,
+   "action": "needs_choice",
+   "old": "Homelites Dhuno / Dhoop Oil by VVV",
+   "new": "o Add GSTIN N",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_2",
+   "frame": 431,
+   "action": "needs_choice",
+   "old": "by Mangalam Shubhkart L 8 MINS",
+   "new": "Small Round Ghee Diya Batti Pooja Flower Mix Camphor / Kapur (Wicks) by (Hoovu Mix)",
+   "old_name_role_now": [
+    "ESTIMATED_DELIVERY_TIME",
+    null,
+    [
+     "delivery time"
+    ]
+   ]
+  },
+  {
+   "video": "sample_2",
+   "frame": 472,
+   "action": "needs_choice",
+   "old": "Matchbox by Yellow White",
+   "new": "Move to wishlist",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"You might also like\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_20",
+   "frame": 359,
+   "action": "bought",
+   "old": "& Nilesh, Paschim Chowbaga, Bihari para, China man.. Change",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_20",
+   "frame": 368,
+   "action": "bought",
+   "old": "El Nilesh, Paschim Chowbaga, Bihari para, China man... Change",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_20",
+   "frame": 373,
+   "action": "needs_choice",
+   "old": "& Dellvery charge ¥30 FREE |",
+   "new": "i Handling charge hid",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_20",
+   "frame": 380,
+   "action": "needs_choice",
+   "old": "Delivering to Home",
+   "new": "[| Nilesh, Paschim Chowbaga, Bihar para, Ching man... “hange",
+   "old_name_role_now": [
+    "DELIVERY_ADDRESS",
+    null,
+    [
+     "delivery address"
+    ]
+   ]
+  },
+  {
+   "video": "sample_20",
+   "frame": 391,
+   "action": "needs_choice",
+   "old": "Ue Move to wishlist 74 ¥58",
+   "new": "ik Brown Coconut",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "video": "sample_21",
+   "frame": 12,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto Savest Cafe | Fashion | Electro",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_21",
+   "frame": 13,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "2 Festiv Sal Fresh Pharmacy G",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_21",
+   "frame": 14,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Vanilla Cream Bun Ripe 480",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_21",
+   "frame": 16,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "Vanilla Cream Bun Ripe 48",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_21",
+   "frame": 218,
+   "action": "needs_choice",
+   "old": "View all Being Brand products",
+   "new": "Being Bania Moong Dal Wadi | Mangodi",
+   "old_name_role_now": [
+    "NAVIGATION_ELEMENT",
+    null,
+    [
+     "navigation / button"
+    ]
+   ]
+  },
+  {
+   "video": "sample_21",
+   "frame": 332,
+   "action": "needs_choice",
+   "old": "Showing results for \"diet coke’",
+   "new": "<{ Diet coke",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 100,
+   "action": "needs_choice",
+   "old": "Chi Kurkure Masala Parle Hide",
+   "new": "=z Brand v Type v Flavour v @p Lay's",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"You might also like\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 113,
+   "action": "needs_choice",
+   "old": "Chocolate Biscuits",
+   "new": "Ed Brand v Type v Flavour v @» Lay's",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"You might also like\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 121,
+   "action": "needs_choice",
+   "old": "Select by Flavour",
+   "new": "= Brand v Type v Flavour v @p Lay's",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 140,
+   "action": "needs_choice",
+   "old": "ADD or ] ADD #4 2options I 3 options",
+   "new": "zepto Super Saver",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 225,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ay Cafe Fashion [Ml Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 226,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ay Cafe Fashion [Ml Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 228,
+   "action": "needs_choice",
+   "old": "All Items Snacks & Grocery & Dairy Beal Drinks Kitchen Products Perso",
+   "new": "zepto ay Cafe Fashion [Ml Electron",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 229,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ay Cafe Fashion [Ml Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 230,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto Prk | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 232,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ATEN | Cafe Fashion | Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 236,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "All Festivals Sale Fresh Pharmacy C",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 237,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVEN Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 256,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto aE | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 257,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVE] Cafe Fashion [Ml Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 258,
+   "action": "needs_choice",
+   "old": "ich Ponni Rice Fresh 48",
+   "new": "zepto aE J Cafe Fashion Electron",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 259,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto Pry Cafe | Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 261,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto | Pra | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 262,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto Brak Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 263,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVE] Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 265,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ATEN | Cafe Fashion | Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 266,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVE] Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 268,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVE] | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 269,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto aE | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 270,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto ay J Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 272,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "P SAVER ) afe ashion | ectron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 273,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVE] Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 274,
+   "action": "needs_choice",
+   "old": "Buy Again",
+   "new": "zepto SAVEN | Cafe Fashion Electron",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_22",
+   "frame": 275,
+   "action": "needs_choice",
+   "old": "ree Flowing",
+   "new": "zepto SAVEN | Cafe | Fashion Electron",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"Buy Again\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_22",
+   "frame": 435,
+   "action": "checkout_started",
+   "old": "Delivering to Other - 5-4, sai gents pg, Kalaignar Street...",
+   "new": "+ Add New UPI ID",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_4",
+   "frame": 762,
+   "action": "bought",
+   "old": "Donate to Feeding India ©",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_4",
+   "frame": 763,
+   "action": "bought",
+   "old": "Donate to Feeding India ©",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_4",
+   "frame": 778,
+   "action": "bought",
+   "old": "Cancellation Policy",
+   "new": null,
+   "old_name_role_now": [
+    "UNKNOWN",
+    [
+     "PURCHASED_PRODUCT",
+     "PRODUCT_RECOMMENDATION"
+    ],
+    [
+     "several unstructured items on the screen"
+    ]
+   ]
+  },
+  {
+   "video": "sample_4",
+   "frame": 784,
+   "action": "bought",
+   "old": "@ Handling charge 7",
+   "new": null,
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_6",
+   "frame": 146,
+   "action": "needs_choice",
+   "old": "Lunch Bag (Largé 1ITEM ch Box, Vertic...",
+   "new": "RUSH 5 Mtr Anti WonderStand Bulfyss",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_6",
+   "frame": 151,
+   "action": "needs_choice",
+   "old": "Sinale Wall Lock Baa ~ Travel Kit (3 Itrs)",
+   "new": "\\/ Full Houz Bag - Small (Jute) QQ Q wu",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_6",
+   "frame": 162,
+   "action": "needs_choice",
+   "old": "Single Wall Lock Bag - Travel Kit (3 Itrs)",
+   "new": "\\/ Full Houz Bag - Small (Jute) QQ Q wu",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_6",
+   "frame": 179,
+   "action": "needs_choice",
+   "old": "Milton Comet 1000 Crystal Slide Zip Travalate Toiletry Single Wall Lock Bag - Travel Kit (3 Itrs)",
+   "new": "Po) Add GSTIN 5",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_6",
+   "frame": 270,
+   "action": "needs_choice",
+   "old": "App | oh ADD",
+   "new": "aim GST credit of 5% on this product",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_6",
+   "frame": 271,
+   "action": "needs_choice",
+   "old": "People also bought",
+   "new": "Liner Organizer (Metal) Liner Mat",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_6",
+   "frame": 272,
+   "action": "needs_choice",
+   "old": "Navum Jute Boldfit Shoe Travel Borosil Borosilicate",
+   "new": "RUSH 5 Mtr Anti WonderStand Bulfyss",
+   "old_name_role_now": [
+    "PRODUCT_RECOMMENDATION",
+    null,
+    [
+     "section \"People also bought\""
+    ]
+   ]
+  },
+  {
+   "video": "sample_6",
+   "frame": 273,
+   "action": "needs_choice",
+   "old": "People also bought",
+   "new": "RUSH 5 Mtr Anti WonderStand Bulfyss",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_6",
+   "frame": 466,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Fabelle Open Secret Milk Chocolate Bar 0]",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_6",
+   "frame": 473,
+   "action": "needs_choice",
+   "old": "Similar products",
+   "new": "Fabelle Open Secret Milk Chocolate Bar °",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_7",
+   "frame": 518,
+   "action": "needs_choice",
+   "old": "¥86 MRP (incl. of all taxes)",
+   "new": "Quaker Oats",
+   "old_name_role_now": null
+  },
+  {
+   "video": "sample_9",
+   "frame": 532,
+   "action": "checkout_started",
+   "old": "GST and Charges 32.68",
+   "new": "Handling Fee 21490",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  },
+  {
+   "video": "sample_9",
+   "frame": 545,
+   "action": "checkout_started",
+   "old": "GST and Charges 32.68",
+   "new": "Handling Fee %1490",
+   "old_name_role_now": [
+    "PRICE",
+    null,
+    [
+     "price"
+    ]
+   ]
+  }
+ ]
+}
